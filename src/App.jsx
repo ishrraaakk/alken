@@ -1,0 +1,148 @@
+import { useState, useEffect, useRef } from 'react';
+import Header from './components/Header';
+import Footer from './components/Footer';
+import CursorGridBackgroundComponent from './components/CursorGridBackground';
+import CartDrawer from './components/CartDrawer';
+import Checkout from './components/Checkout';
+import Home from './pages/Home';
+import Shop from './pages/Shop';
+import RepairServices from './pages/RepairServices';
+import BookRepair from './pages/BookRepair';
+import About from './pages/About';
+import Contact from './pages/Contact';
+import Account from './pages/Account';
+import Admin from './pages/Admin';
+import { AuthDB } from './auth';
+import { CartState } from './cart';
+
+/* Pro Max Fix B: view <-> hash deep linking (#9 Navigation).
+   Hash values like #shop / #repair-services / #book-repair keep browser
+   Back/Forward, deep links and shareable URLs working in this SPA.
+   Legacy in-page anchors (Home #about / #contact) are preserved via
+   pendingScrollRef and never sent through the router. */
+const HASH_TO_VIEW = {
+  '#/': 'home',
+  '/': 'home',
+  '#': 'home',
+  '': 'home',
+  '': 'home',
+  '#catalog': 'shop',
+  '#shop': 'shop',
+  '#repair-services': 'repair',
+  '#repair': 'repair',
+  '#book-repair': 'book',
+  '#book': 'book',
+  '#about': 'about',
+  '#contact': 'contact',
+  '#account': 'account',
+  '#admin': 'admin',
+};
+const VIEW_TO_HASH = {
+  home: '#/',
+  shop: '#catalog',
+  repair: '#repair-services',
+  book: '#book-repair',
+  about: '#about',
+  contact: '#contact',
+  account: '#account',
+  admin: '#admin',
+};
+function viewFromHash() {
+  return HASH_TO_VIEW[window.location.hash] || 'home';
+}
+
+export default function App() {
+  const [view, setView] = useState(() => viewFromHash());
+  const [pageKey, setPageKey] = useState(0);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [checkoutOpen, setCheckoutOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(CartState.count());
+  const [wishlistCount, setWishlistCount] = useState(() => {
+    try { return (JSON.parse(localStorage.getItem('crouton_alpha_wishlist') || '[]')).length; } catch (_) { return 0; }
+  });
+  const [isAdmin] = useState(AuthDB.isAdmin());
+  const pendingScrollRef = useRef(null);
+  const viewRef = useRef(view);
+  viewRef.current = view;
+
+  const navigate = (newView) => {
+    const hash = VIEW_TO_HASH[newView] || '#/';
+    /* Only push a history entry when the target differs — prevents
+       duplicate stack entries on repeated clicks / same-view nav. */
+    if (window.location.hash !== hash) {
+      window.location.hash = hash; // triggers hashchange -> single source of truth
+    } else {
+      setView(newView);
+      setPageKey((k) => k + 1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
+  /* Browser Back/Forward + manual hash edits. */
+  useEffect(() => {
+    const onHash = () => {
+      const next = viewFromHash();
+      if (next !== viewRef.current) {
+        setView(next);
+        setPageKey((k) => k + 1);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    window.addEventListener('hashchange', onHash);
+    return () => window.removeEventListener('hashchange', onHash);
+  }, []);
+
+  useEffect(() => {
+    const unsubCart = CartState.subscribe(() => setCartCount(CartState.count()));
+    return () => { unsubCart?.(); };
+  }, []);
+
+  useEffect(() => {
+    const unsubWishlist = CartState.subscribe(() => {
+      try { setWishlistCount((JSON.parse(localStorage.getItem('crouton_alpha_wishlist') || '[]')).length); } catch (_) { setWishlistCount(0); }
+    });
+    return () => { unsubWishlist?.(); };
+  }, []);
+
+  useEffect(() => {
+    const target = pendingScrollRef.current;
+    if (!target) return;
+    pendingScrollRef.current = null;
+    const t = setTimeout(() => {
+      const el = document.getElementById(target);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+    return () => clearTimeout(t);
+  }, [view]);
+
+  const openCart = () => setCartOpen(true);
+  const closeCart = () => setCartOpen(false);
+  const goToCheckout = () => { setCartOpen(false); setCheckoutOpen(true); };
+  const goBackToCart = () => setCheckoutOpen(false);
+
+  const renderView = () => {
+    switch (view) {
+      case 'shop': return <Shop onNavigate={navigate} />;
+      case 'repair': return <RepairServices onNavigate={navigate} />;
+      case 'book': return <BookRepair onNavigate={navigate} />;
+      case 'about': return <About onNavigate={navigate} />;
+      case 'contact': return <Contact onNavigate={navigate} />;
+      case 'account': return <Account onNavigate={navigate} />;
+      case 'admin': return <Admin onNavigate={navigate} />;
+      default: return <Home onNavigate={navigate} />;
+    }
+  };
+
+  return (
+    <>
+      <CursorGridBackgroundComponent />
+      <Header view={view} onNavigate={navigate} cartCount={cartCount} wishlistCount={wishlistCount} isAdmin={isAdmin} onCartClick={openCart} />
+      <div key={pageKey} className="page-enter">
+        {renderView()}
+      </div>
+      <Footer onNavigate={navigate} view={view} />
+      <CartDrawer isOpen={cartOpen} onClose={closeCart} onCheckout={goToCheckout} />
+      <Checkout isOpen={checkoutOpen} onClose={closeCart} onBack={goBackToCart} />
+    </>
+  );
+}

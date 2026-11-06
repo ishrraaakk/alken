@@ -1,0 +1,61 @@
+/* ============================================================
+   CursorGrid visibility fixes — ensures WebGL2 canvas
+   renders on top of transparent backgrounds but underneath
+   interactive UI sections.
+   ============================================================ */
+
+/* Force Alken brand background over any stale porcelain override */
+html, body {
+  background-color: #120F17 !important;
+}
+
+/* Background canvas stack: fixed at bottom */
+.cursor-grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: transparent;
+}
+
+.cursor-grid__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Section surfaces stay transparent so the grid shines through visually */
+.hero, .catalog, .collection-strip, .editorial, .site-footer,
+.account, .repair-page {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Content sits above the grid — must be clickable */
+body > #root { position: relative; z-index: 2; pointer-events: auto; }
+body > #root main,
+body > #root header,
+body > #root footer {
+  position: relative;
+  z-index: 2;
+  pointer-events: auto;
+}
+
+/* Forms inside main must be clickable — pointer-events:none on grid must not leak */
+main, main * { pointer-events: auto; }
+main select, main input, main textarea, main button, main a {
+  pointer-events: auto !important;
+  position: relative;
+  z-index: 3;
+}
+
+#root { isolation: isolate; }
+
+/* Select dropdown arrow must be visible */
+select {
+  appearance: auto !important;
+  -webkit-appearance: auto !important;
+}

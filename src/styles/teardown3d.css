@@ -1,0 +1,83 @@
+/* ============================================================
+   Teardown3D Component Styles
+   ============================================================ */
+.teardown3d {
+  position: relative;
+  width: 100%;
+  border-radius: var(--radius-md, 8px);
+  background: radial-gradient(circle at center, var(--color-surface, #241F2B) 0%, var(--color-porcelain, #120F17) 100%);
+  border: 1px solid var(--color-divider, #342D3B);
+  overflow: hidden;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  margin: 2rem 0;
+}
+
+.teardown3d--empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  color: var(--color-charcoal-soft, #B9B0C0);
+  font-family: var(--font-sans);
+  font-size: var(--text-body-sm);
+}
+
+.teardown3d__caption {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 0.8rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-charcoal-soft, #B9B0C0);
+  pointer-events: none;
+  z-index: 10;
+}
+
+.teardown3d__scrub {
+  position: absolute;
+  bottom: 0.75rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 10;
+  background: rgba(18, 15, 23, 0.8);
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid var(--color-divider, #342D3B);
+  backdrop-filter: blur(8px);
+}
+
+.teardown3d__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-divider-strong, #3f3547);
+  border: none;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  padding: 0;
+}
+
+.teardown3d__dot:hover {
+  background: var(--color-charcoal-soft, #B9B0C0);
+  transform: scale(1.2);
+}
+
+.teardown3d__dot--active {
+  background: var(--color-accent, #1BBBC5);
+  width: 24px;
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(27, 187, 197, 0.6);
+}
+
+.home-teardown, .about-gallery__teardown {
+  width: 100%;
+  max-width: var(--max-width-content, 1280px);
+  margin: 0 auto;
+  padding: var(--space-section, 6rem) var(--space-gutter, 2rem);
+}

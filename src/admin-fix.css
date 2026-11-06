@@ -1,0 +1,24 @@
+/* ============================================================
+   ADMIN INVENTORY CARD WRAPPING & BUTTON ALIGNMENT
+   ============================================================ */
+
+.inv-actions {
+  display: flex;
+  flex-wrap: wrap;          /* allow buttons to wrap to next line instead of overflowing */
+  gap: 0.5rem;
+  margin-top: 1rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.inv-actions .btn--sm {
+  flex: 1 1 calc(50% - 0.25rem); /* share the row neatly in pairs */
+  min-width: 0;
+  box-sizing: border-box;
+  text-align: center;
+  padding: 0.5rem 0.4rem;
+  font-size: 0.68rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

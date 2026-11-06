@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python \"C:\\\\Users\\\\Ishrak\\\\.claude\\\\skills\\\\ui-ux-pro-max\\\\scripts\\\\search.py\" \"luxury minimal tech ecommerce dark premium\" --design-system -p \"Alken Tech\" --variance 3 --motion 4 --density 3)"
+    ]
+  }
+}

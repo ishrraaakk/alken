@@ -1,0 +1,50 @@
+/* ============================================================
+   CursorGrid background canvas CSS — guaranteed visible
+   ============================================================ */
+
+/* Force porcelain background on html so we can see through transparent body */
+html { background-color: #FAFAF8 !important; }
+
+/* Body transparent so the fixed canvas shows through */
+body { background-color: transparent !important; }
+
+/* All major sections transparent so the grid shines through */
+.hero, .catalog, .collection-strip, .editorial, .site-footer,
+.account, .repair-page, #shop-view, #repair-view, #book-view,
+#account-view, #wishlist-view, #admin-view, #about-view, #contact-view {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* Fixed background canvas at very bottom */
+.cursor-grid-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.cursor-grid__canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  display: block;
+}
+
+/* All content above the grid */
+body > :not(.cursor-grid-bg) {
+  position: relative;
+  z-index: 1;
+}
+.site-header { z-index: 100; }
+.drawer, .checkout, .success, .mobile-menu { z-index: 600; }
+
+/* Accent color sync */
+:root { --color-accent: #1bbbc5; --color-accent-hover: #179ea8; }
+.btn--primary:hover { background: #179ea8; box-shadow: 0 4px 20px rgba(27, 187, 197, 0.25); }
+.device-card.is-selected { border-color: #1bbbc5 !important; background: rgba(27, 187, 197, 0.06) !important; }
+.chip-grid button.is-selected { background: #1bbbc5 !important; border-color: #1bbbc5 !important; color: #ffffff !important; }
+.chip-grid--multi button.is-selected { background: #1bbbc5 !important; border-color: #1bbbc5 !important; }

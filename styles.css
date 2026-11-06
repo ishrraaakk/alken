@@ -1,0 +1,147 @@
+/* ============================================================
+   CROUTO ALPHA — GLOBAL DESIGN TOKENS & FOUNDATION
+   Clean editorial aesthetic
+   ============================================================ */
+
+:root {
+  /* Color Tokens — locked monochromatic editorial system
+     Backgrounds: uniform porcelain white. Borders: subtle 1px charcoal.
+     Primary actionable text: high-contrast slate. */
+  --color-porcelain:        #FAFAF8;  /* uniform porcelain background */
+  --color-porcelain-soft:   #F4F4F1;  /* subtle alternate surface */
+  --color-charcoal:         #1A1A1E;  /* high-contrast slate (primary text/CTA) */
+  --color-charcoal-soft:    #4A4A52;  /* muted charcoal for secondary text */
+  --color-charcoal-mute:    #8E8E96;  /* tertiary / hint text */
+  --color-divider:          #D9D9D2;  /* subtle 1px charcoal layout dividers */
+  --color-divider-strong:   #B9B9B0;  /* 1px charcoal for interactive borders */
+  --color-accent:           #1A1A1E;  /* primary CTA / interactive */
+  --color-accent-hover:     #33333A;
+  --color-surface:          #FAFAF8;  /* cards pinned to uniform porcelain */
+  --color-badge-bg:         #1A1A1E;
+  --color-badge-text:       #FAFAF8;
+
+  /* Typography Scale — crisp modern editorial. Explicit line-height
+     ratio on every level eliminates structural text crowding. */
+  --font-sans: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: "Georgia", "Times New Roman", serif;
+  --text-display:  clamp(2.75rem, 6vw, 5.25rem);
+  --text-h1:      clamp(2rem, 4vw, 3.25rem);
+  --text-h2:      clamp(1.5rem, 2.5vw, 2rem);
+  --text-h3:      1.125rem;
+  --text-body:    1rem;
+  --text-body-sm: 0.875rem;
+  --text-caption: 0.75rem;
+  --leading-display: 1.12;  /* explicit ratio, was 1.05 (crowded) */
+  --leading-h1:      1.16;  /* was 1.10–1.12 inline */
+  --leading-body:    1.65;  /* explicit ratio on all body copy */
+  --leading-sm:      1.55;  /* small text ratio */
+  --tracking-display: -0.02em;
+  --tracking-label:   0.12em;
+
+  /* Spacing / Layout — symmetrical section gaps, clamped per breakpoint */
+  --space-section: clamp(3.5rem, 10vw, 8rem);   /* was 5–10rem (asymmetric spread) */
+  --space-block:   clamp(2rem, 5vw, 4rem);      /* was 2.5–5rem */
+  --space-gutter:  clamp(1.25rem, 4vw, 3.5rem);
+  --space-inline:  clamp(1.5rem, 3vw, 2.5rem);
+  --max-width:     1440px;
+  --max-width-content: 1280px;
+  --nav-height:    72px;
+
+  /* Borders & Radius */
+  --border: 1px solid var(--color-divider);
+  --border-strong: 1px solid var(--color-divider-strong);
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 180ms;
+  --duration-med: 320ms;
+
+  /* Elevation (kept minimal for editorial aesthetic) */
+  --shadow-subtle: 0 1px 2px rgba(26, 26, 30, 0.04);
+}
+
+/* ---------- Base / Reset ---------- */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
+  overflow-x: hidden;  /* prevents extra page width on the right side */
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-charcoal);
+  background-color: var(--color-porcelain); /* uniform porcelain everywhere */
+  overflow-x: hidden;  /* hard lock against horizontal scroll */
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+h1, h2, h3, h4 { line-height: var(--leading-display); } /* explicit ratio, no crowding */
+h1 { font-size: var(--text-display); }
+h2 { font-size: var(--text-h2); }
+h3 { font-size: var(--text-h3); }
+
+/* ---------- Form controls: typed text must be high-contrast ----------
+   Backgrounds are porcelain/surface — inputs inherit the page's charcoal
+   slate text color unless a browser default (often a pale gray or even
+   white-on-light) washes it out. These rules pin every input type. */
+input, select, textarea {
+  color: var(--color-charcoal) !important;
+  background-color: var(--color-surface) !important;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--color-charcoal-mute) !important; /* visible faint hint, not invisible */
+}
+input:autofill, textarea:autofill, select:autofill {
+  -webkit-text-fill-color: var(--color-charcoal) !important;
+  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
+  caret-color: var(--color-charcoal) !important;
+}
+input[type="number"] { color-scheme: light; }
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+  background: none;
+  border: none;
+  color: inherit;
+}
+
+img, svg { display: block; max-width: 100%; }
+ul, ol { list-style: none; }
+
+/* ---------- Accessibility ---------- */
+
+:focus-visible {
+  outline: 2px solid var(--color-charcoal);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

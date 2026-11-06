@@ -1,0 +1,116 @@
+/* ============================================================
+   CROUTO ALPHA — ACCOUNT PORTAL + PROFILE DASHBOARD
+   ============================================================ */
+
+/* Hard-hide the portal whenever it's not explicitly opened.
+   The hidden attribute alone isn't enough: .account sets `display`
+   which overrides the browser's [hidden] default (display:none). */
+.account {
+  min-height: calc(100dvh - var(--nav-height));
+  background: var(--color-porcelain);
+  display: grid; place-items: center;
+  padding: var(--space-block) var(--space-gutter);
+}
+.account[hidden], .repair-page[hidden] { display: none; }
+.site-main[hidden] { display: none; }
+
+/* Dedicated Shop page — same grid as home catalog */
+#shop-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { #shop-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 768px) { #shop-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { #shop-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* About + Contact sections */
+.about__inner { max-width: 760px; margin: 0 auto; padding: var(--space-section) var(--space-gutter); }
+.about__values { display: flex; flex-direction: column; gap: 0.85rem; margin-top: 2.5rem; text-align: left; }
+.about__values li { padding: 1rem 1.25rem; border: var(--border); background: var(--color-surface); font-size: var(--text-body-sm); color: var(--color-charcoal-soft); line-height: 1.65; }
+.about__values strong { color: var(--color-charcoal); }
+.contact { background: transparent; border-top: var(--border); }
+.contact__inner { max-width: var(--max-width); margin: 0 auto; padding: var(--space-section) var(--space-gutter); }
+.contact__title { font-size: var(--text-h1); font-weight: 700; letter-spacing: var(--tracking-display); margin-bottom: 0.6rem; }
+.contact__sub { color: var(--color-charcoal-soft); max-width: 52ch; margin-bottom: 2.5rem; }
+.contact__grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1px; background: var(--color-divider); border: var(--border); }
+.contact__card { background: var(--color-porcelain); padding: 1.75rem 1.5rem; display: flex; flex-direction: column; gap: 0.4rem; transition: background var(--duration-fast) var(--ease-out); }
+.contact__card:hover { background: var(--color-porcelain-soft); }
+.contact__card strong { font-size: 0.95rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.contact__card span { font-size: var(--text-body-sm); color: var(--color-charcoal-soft); }
+@media (max-width: 960px) { .contact__grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 520px) { .contact__grid { grid-template-columns: 1fr; } }
+
+.wishlist-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+@media (max-width: 768px) { .wishlist-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .wishlist-grid { grid-template-columns: minmax(0, 1fr); } }
+.account__card {
+  width: min(880px, 100%);
+  background: var(--color-surface); border: var(--border);
+  padding: clamp(2rem, 5vw, 3.5rem);
+}
+.account__card--dashboard { width: min(1080px, 100%); }
+
+.account__eyebrow { font-size: var(--text-caption); font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-charcoal-mute); margin-bottom: 0.75rem; }
+.account__title { font-size: var(--text-h1); font-weight: 700; letter-spacing: var(--tracking-display); margin-bottom: 0.6rem; }
+.account__sub { color: var(--color-charcoal-soft); margin-bottom: 2.25rem; max-width: 52ch; }
+
+/* Tabs */
+.account__tabs {
+  display: flex; gap: 0; border-bottom: var(--border-strong); margin-bottom: 2.25rem;
+}
+.account__tab {
+  flex: 1; padding: 0.9rem 0.5rem; font-size: var(--text-body-sm); font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--color-charcoal-mute);
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
+}
+.account__tab:hover { color: var(--color-charcoal); }
+.account__tab--active { color: var(--color-charcoal); border-bottom-color: var(--color-charcoal); }
+
+.account .field input { height: 50px; color: var(--color-charcoal); }
+.account .field input::placeholder { color: var(--color-charcoal-mute); opacity: 0.9; }
+.account__error {
+  display: none; border: 1px solid var(--color-error); color: var(--color-error-text);
+  background: rgba(239, 68, 68, 0.1); padding: 0.8rem 1rem; font-size: 0.9rem; margin-bottom: 1.5rem;
+}
+.account__error.is-show { display: block; }
+.account__hint { font-size: 0.85rem; color: var(--color-charcoal-soft); background: var(--color-porcelain-soft); border: var(--border); padding: 0.9rem 1rem; margin-bottom: 1.5rem; line-height: 1.6; }
+.account__hint code { background: var(--color-surface); padding: 0.1rem 0.35rem; border: var(--border); font-size: 0.8rem; }
+
+/* Dashboard */
+.dash__grid { display: grid; grid-template-columns: 300px 1fr; gap: 3rem; align-items: start; }
+.dash__panel { border: var(--border); background: var(--color-surface); padding: 1.6rem; }
+.dash__panel h3 { font-size: 0.8rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-charcoal-mute); margin-bottom: 1.1rem; }
+.dash__row { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 0; border-bottom: var(--border); font-size: 0.9rem; }
+.dash__row:last-child { border-bottom: none; }
+.dash__row span { color: var(--color-charcoal-mute); font-size: 0.82rem; }
+.dash__row strong { font-weight: 600; text-align: right; word-break: break-all; }
+
+.dash__stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--color-divider); border: var(--border); margin-bottom: 1.5rem; }
+.dash__stat { background: var(--color-surface); padding: 1.6rem; }
+.dash__stat strong { display: block; font-size: 1.9rem; font-weight: 700; letter-spacing: var(--tracking-display); }
+.dash__stat span { font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-charcoal-mute); }
+
+/* Order history */
+.order-grid { display: flex; flex-direction: column; gap: 1.25rem; }
+.order-card { border: var(--border); background: var(--color-surface); padding: 1.4rem 1.6rem; }
+.order-card__head {
+  display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  padding-bottom: 0.9rem; margin-bottom: 0.9rem; border-bottom: var(--border);
+}
+.order-card__id { font-weight: 700; letter-spacing: 0.04em; }
+.order-card__date { font-size: 0.82rem; color: var(--color-charcoal-mute); margin-top: 0.15rem; }
+.order-card__status {
+  align-self: flex-start; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+  border: 1px solid var(--color-charcoal); border-radius: 999px; padding: 0.3rem 0.75rem;
+}
+.order-item { display: flex; justify-content: space-between; gap: 1rem; font-size: 0.9rem; padding: 0.4rem 0; color: var(--color-charcoal-soft); }
+.order-item strong { color: var(--color-charcoal); font-weight: 600; }
+.order-card__total { display: flex; justify-content: space-between; border-top: var(--border); margin-top: 0.8rem; padding-top: 0.9rem; font-weight: 700; }
+
+.dash__actions { display: flex; gap: 0.75rem; flex-wrap: wrap; margin-top: 2rem; }
+.dash__empty { border: 1px dashed var(--color-divider-strong); padding: 2.5rem 1.5rem; text-align: center; color: var(--color-charcoal-mute); font-size: var(--text-body-sm); line-height: 1.65; }
+.dash__note { font-size: 0.78rem; color: var(--color-charcoal-mute); margin-top: 1rem; line-height: 1.55; }
+
+@media (max-width: 860px) {
+  .dash__grid { grid-template-columns: 1fr; }
+  .dash__stats { grid-template-columns: 1fr; }
+  .account { padding: 1.5rem 1rem; }
+}

@@ -1,0 +1,316 @@
+/* ============================================================
+   CROUTO ALPHA — CATALOG SECTION
+   Filter pills + responsive product grid
+   Sits directly beneath the Hero.
+   ============================================================ */
+
+.catalog {
+  background: var(--color-porcelain);
+  border-bottom: var(--border);
+}
+
+.catalog__inner {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-section) var(--space-gutter);
+}
+
+/* ---------- Catalog Header ---------- */
+
+.catalog__header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 2.5rem;
+}
+
+.catalog__title {
+  font-size: var(--text-h1);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-charcoal);
+}
+
+.catalog__count {
+  font-size: var(--text-body-sm);
+  color: var(--color-charcoal-mute);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  padding-bottom: 0.35rem;
+}
+
+/* ---------- Filter Pills ---------- */
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding-bottom: var(--space-block);
+  border-bottom: var(--border);
+  margin-bottom: var(--space-block);
+}
+
+.filter-pill {
+  appearance: none;
+  font-size: var(--text-body-sm);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  padding: 0.55rem 1.15rem;
+  border-radius: 999px;
+  border: var(--border-strong);
+  background: var(--color-surface);
+  color: var(--color-charcoal-soft);
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out),
+              border-color var(--duration-fast) var(--ease-out);
+}
+
+.filter-pill:hover {
+  border-color: var(--color-charcoal);
+  color: var(--color-charcoal);
+}
+
+.filter-pill:focus-visible {
+  outline: 2px solid var(--color-charcoal);
+  outline-offset: 2px;
+}
+
+.filter-pill--active {
+  background: var(--color-charcoal);
+  border-color: var(--color-charcoal);
+  color: var(--color-porcelain);
+}
+
+.filter-pill__count {
+  font-size: 0.72rem;
+  opacity: 0.65;
+  margin-left: 0.3rem;
+}
+
+/* ---------- Product Grid ---------- */
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.5rem;
+  box-sizing: border-box;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;              /* allow grid children to shrink inside the column */
+  background: var(--color-surface);
+  border: var(--border);
+  overflow: hidden;
+  transition: border-color var(--duration-fast) var(--ease-out),
+              transform var(--duration-med) var(--ease-out),
+              box-shadow var(--duration-med) var(--ease-out);
+}
+
+.product-card:hover {
+  border-color: var(--color-divider-strong);
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-subtle);
+}
+
+.product-card__image-wrap {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-porcelain-soft);
+}
+
+.product-card__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 600ms var(--ease-out);
+}
+
+.product-card:hover .product-card__image {
+  transform: scale(1.04);
+}
+
+.product-card__category {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  background: rgba(250, 250, 248, 0.92);
+  border: var(--border);
+  border-radius: 999px;
+  padding: 0.3rem 0.7rem;
+  color: var(--color-charcoal);
+}
+
+.product-card__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  box-sizing: border-box;
+  padding: 1.35rem;          /* uniform internal padding on all sides */
+  min-width: 0;
+}
+
+.product-card__title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--color-charcoal);
+  margin-bottom: 0.5rem;
+}
+
+.product-card__description {
+  font-size: var(--text-body-sm);
+  line-height: 1.6;
+  color: var(--color-charcoal-soft);
+  margin-bottom: 1.1rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Footer baseline: price + actions share the bottom edge on every card.
+   margin-top:auto pins it; the flex container itself has a fixed min-height
+   so short descriptions can't let the row drift. */
+.product-card__footer {
+  display: flex;
+  align-items: center;        /* price, wish heart and buttons vertically centered on one baseline */
+  justify-content: space-between;
+  gap: 0.75rem;
+  box-sizing: border-box;
+  margin-top: auto;           /* pin to card bottom regardless of description length */
+  padding-top: 1rem;
+  border-top: var(--border);
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+}
+
+.product-card__price { flex-shrink: 0; }
+
+/* FIX 1 — button container: wraps cleanly, never overflows the card edge.
+   Heart + View Details + Add stay on one row when space allows, and
+   wrap to a second row instead of clipping past the right edge. */
+.product-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: auto;
+}
+.product-card__actions .btn--details,
+.product-card__actions .btn--add { flex: 0 1 auto; max-width: 100%; box-sizing: border-box; }
+
+.product-card__stock {
+  font-size: 0.78rem;
+  letter-spacing: 0.05em;
+  color: var(--color-charcoal-mute);
+  margin-bottom: 0.85rem;
+}
+.product-card__stock--out { color: #B3261E; font-weight: 700; text-transform: uppercase; font-size: 0.7rem; letter-spacing: 0.12em; }
+
+.product-card__price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-charcoal);
+}
+
+.product-card__price span {
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--color-charcoal-mute);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- View Details Button ---------- */
+
+.btn--details {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  padding: 0.55rem 0.8rem;   /* tighter so Details + Add fit side-by-side in narrow columns */
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-charcoal);
+  background: var(--color-charcoal);
+  color: var(--color-porcelain);
+  white-space: nowrap;
+  box-sizing: border-box;
+  transition: background var(--duration-fast) var(--ease-out),
+              color var(--duration-fast) var(--ease-out);
+}
+
+.btn--details:hover {
+  background: transparent;
+  color: var(--color-charcoal);
+}
+
+/* ---------- Empty State ---------- */
+
+.catalog__empty {
+  text-align: center;
+  padding: var(--space-block) 0;
+  color: var(--color-charcoal-mute);
+  font-size: var(--text-body-sm);
+  letter-spacing: 0.04em;
+}
+
+/* ---------- Load-in animation ---------- */
+
+@keyframes catalogFadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.product-card {
+  animation: catalogFadeIn var(--duration-med) var(--ease-out) both;
+}
+
+.product-card:nth-child(1) { animation-delay: 0ms; }
+.product-card:nth-child(2) { animation-delay: 40ms; }
+.product-card:nth-child(3) { animation-delay: 80ms; }
+.product-card:nth-child(4) { animation-delay: 120ms; }
+.product-card:nth-child(5) { animation-delay: 160ms; }
+.product-card:nth-child(6) { animation-delay: 200ms; }
+.product-card:nth-child(7) { animation-delay: 240ms; }
+.product-card:nth-child(8) { animation-delay: 280ms; }
+.product-card:nth-child(9) { animation-delay: 320ms; }
+.product-card:nth-child(10) { animation-delay: 360ms; }
+.product-card:nth-child(11) { animation-delay: 400ms; }
+.product-card:nth-child(12) { animation-delay: 440ms; }
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 1100px) {
+  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+  .catalog__header { flex-direction: column; align-items: flex-start; gap: 0.6rem; }
+  /* Buttons stack full-width on narrow columns instead of clipping */
+  .product-card__actions { width: 100%; margin-left: 0; justify-content: stretch; }
+  .product-card__actions .btn--details,
+  .product-card__actions .btn--add { flex: 1 1 0; justify-content: center; display: inline-flex; align-items: center; }
+}
+
+@media (max-width: 480px) {
+  .product-grid { grid-template-columns: minmax(0, 1fr); }
+  .product-card { max-width: 100%; }
+  .filter-bar { gap: 0.5rem; }
+  .filter-pill { padding: 0.5rem 0.95rem; }
+}

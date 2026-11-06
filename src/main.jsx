@@ -1,0 +1,20 @@
+import { createRoot } from 'react-dom/client';
+import App from './App';
+import './styles.css';
+import './components.css';
+import './layout.css';
+import './catalog.css';
+import './cart.css';
+import './accounts.css';
+import './admin.css';
+import './admin-fix.css';
+import './responsive.css';
+import './swipe-row.css';
+import './repair.css';
+import './about-contact.css';
+import './cursor-grid.css';
+import './cursor-grid-fix.css';
+import './motion.css';
+import './styles/teardown3d.css';
+
+createRoot(document.getElementById('root')).render(<App />);
