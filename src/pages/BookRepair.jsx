@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { REPAIR_DB } from '../repair-db';
+import { REPAIR_DB } from '../lib/repair-db';
 import GlideSelect from '../components/GlideSelect';
 
 const STEPS = ['Device', 'Problem', 'Contact', 'Handover', 'Review'];

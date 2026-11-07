@@ -12,8 +12,8 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Account from './pages/Account';
 import Admin from './pages/Admin';
-import { AuthDB } from './auth';
-import { CartState } from './cart';
+import { AuthDB } from './lib/auth';
+import { CartState } from './lib/cart';
 
 /* Pro Max Fix B: view <-> hash deep linking (#9 Navigation).
    Hash values like #shop / #repair-services / #book-repair keep browser

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { ProductDB } from '../database';
-import { CartState } from '../cart';
+import { ProductDB } from '../lib/database';
+import { CartState } from '../lib/cart';
 
 export default function Shop({ onNavigate }) {
   const [category, setCategory] = useState('All');
