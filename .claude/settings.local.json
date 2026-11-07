@@ -1,7 +1,16 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python \"C:\\\\Users\\\\Ishrak\\\\.claude\\\\skills\\\\ui-ux-pro-max\\\\scripts\\\\search.py\" \"luxury minimal tech ecommerce dark premium\" --design-system -p \"Alken Tech\" --variance 3 --motion 4 --density 3)"
+      "Bash(python \"C:\\\\Users\\\\Ishrak\\\\.claude\\\\skills\\\\ui-ux-pro-max\\\\scripts\\\\search.py\" \"luxury minimal tech ecommerce dark premium\" --design-system -p \"Alken Tech\" --variance 3 --motion 4 --density 3)",
+      "Bash(git add *)",
+      "Bash(git commit -m 'Remove fade gradient mask from GradientASCII component *)",
+      "Bash(git push *)",
+      "Bash(gh pr create --title 'Remove fade gradient mask from GradientASCII component' --body 'The GradientASCII.css previously had a mask-image with linear-gradient that created a fade effect at the top of the component \\(transparent 0% to black 150px\\). This has been removed so GradientASCII renders without any fade/transparency at the top edge. *)",
+      "Bash(powershell.exe -Command 'gh pr create --title '\\\\''Remove fade gradient mask from GradientASCII component'\\\\'' --body '\\\\''The GradientASCII.css previously had a mask-image with linear-gradient that created a fade effect at the top of the component \\(transparent 0% to black 150px\\). This has been removed so GradientASCII renders without any fade/transparency at the top edge. *)",
+      "Bash(where gh *)",
+      "Read(//c/Program Files/GitHub CLI/**)",
+      "Read(//c/Users/Ishrak/AppData/Local/Microsoft/WinGet/**)",
+      "Bash(find /c -name \"gh.exe\")"
     ]
   }
 }
