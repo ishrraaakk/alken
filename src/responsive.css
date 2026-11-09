@@ -93,7 +93,7 @@
 .mobile-menu__scrim { position: absolute; inset: 0; background: rgba(26,26,30,0.42); opacity: 0; transition: opacity var(--duration-med) var(--ease-out); }
 .mobile-menu.is-open .mobile-menu__scrim { opacity: 1; }
 .mobile-menu__panel {
-  position: absolute; top: 0; left: 0; width: min(340px, 88vw); height: 100dvh;
+  position: absolute; top: var(--header-height); left: 0; width: min(340px, 88vw); height: calc(100dvh - var(--header-height));
   background: var(--color-porcelain); border-right: var(--border-strong);
   display: flex; flex-direction: column;
   transform: translateX(-100%);
@@ -183,7 +183,8 @@
   .drawer-item { flex-direction: row; }
   .qty button { width: 44px; height: 44px; }
   .qty span { min-width: 36px; }
-  .drawer__close { width: 44px; height: 44px; }
+  .drawer__close { width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: transparent; border: none; font-size: 1.5rem; line-height: 1; padding: 0; cursor: pointer; color: var(--color-charcoal); }
+.drawer__close:hover { color: var(--color-accent); }
   .btn--checkout { min-height: 52px; font-size: 0.9rem; }
 
   /* Checkout stacks into a single column; summary drops below form */

@@ -114,3 +114,56 @@
   .dash__stats { grid-template-columns: 1fr; }
   .account { padding: 1.5rem 1rem; }
 }
+
+/* ---------- Shop page two-column layout ---------- */
+
+.shop-layout {
+  display: grid;
+  grid-template-columns: 300px 1fr;
+  gap: 3rem;
+  align-items: start;
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+.shop-layout__sidebar {
+  min-width: 300px;
+  max-width: 300px;
+}
+
+.shop-layout__content {
+  min-width: 0;
+}
+
+.shop-layout__header {
+  margin-bottom: 1.5rem;
+}
+
+.shop-layout__header .account__eyebrow { margin-bottom: 0.75rem; }
+.shop-layout__header .account__sub { max-width: 70ch; }
+
+@media (max-width: 1024px) {
+  .shop-layout {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    width: 100%;
+  }
+  .shop-layout__sidebar {
+    min-width: auto;
+    max-width: none;
+    width: 100%;
+    border-bottom: var(--border);
+    padding-bottom: 1.5rem;
+  }
+  .shop-layout__header .account__sub { max-width: 100%; }
+}
+
+@media (max-width: 768px) {
+  .shop-layout {
+    gap: 1rem;
+  }
+  .shop-layout__header { margin-bottom: 1rem; }
+  .shop-layout__header .account__eyebrow { margin-bottom: 0.5rem; }
+  .admin__search { margin-bottom: 0.75rem; }
+}

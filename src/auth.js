@@ -147,7 +147,7 @@ export const AuthDB = (() => {
       const u = users.find((x) => x.email.toLowerCase() === String(email || "").trim().toLowerCase());
       if (!u || u.passHash !== hash(password)) throw new Error("Invalid email or password.");
       session = { userId: u.id, at: Date.now() }; write(SESSION_KEY, session);
-      return pub(u);
+      return Promise.resolve(pub(u));
     },
     signOut() { session = null; localStorage.removeItem(SESSION_KEY); },
     currentUser() { return session ? pub(users.find((u) => u.id === session.userId) ?? null) : null; },
@@ -191,11 +191,18 @@ export const AuthDB = (() => {
       const order = {
         orderId: "CA-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
         userId: session.userId,
-        items, subtotal, total: subtotal, status: "Processing",
-        shipping, placedAt: new Date().toISOString(),
+        items,
+        subtotal: payload.subtotal,
+        total: payload.total,
+        discount: payload.discount || 0,
+        status: "Processing",
+        shipping: { ...shipping, ...payload.shippingInfo },
+        paymentMethod: payload.paymentMethod,
+        coupon: payload.coupon,
+        placedAt: new Date().toISOString(),
       };
       orders.unshift(order); persistOrders();
-      return order;
+      return Promise.resolve(order);
     },
     myOrders() {
       if (!session) return [];

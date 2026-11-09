@@ -5,6 +5,7 @@ import './components.css';
 import './layout.css';
 import './catalog.css';
 import './cart.css';
+import './checkout.css';
 import './accounts.css';
 import './admin.css';
 import './admin-fix.css';

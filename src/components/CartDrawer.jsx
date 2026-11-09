@@ -8,20 +8,20 @@ export default function CartDrawer({ isOpen, onClose, onCheckout }) {
   const [, setTick] = useState(0);
 
   useEffect(() => {
-    if (!isOpen) return;
     const unsub = CartState.subscribe(() => setTick((t) => t + 1));
     return () => { unsub?.(); };
-  }, [isOpen]);
+  }, []);
 
   useEffect(() => {
-    if (!isOpen) return;
     const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    document.addEventListener('keydown', onKey);
-    document.body.classList.add('is-locked');
+    if (isOpen) {
+      document.addEventListener('keydown', onKey);
+      document.body.classList.add('is-locked');
+    } else {
+      document.body.classList.remove('is-locked');
+    }
     return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('is-locked'); };
   }, [isOpen, onClose]);
-
-  if (!isOpen) return null;
 
   const lines = CartState.details();
   const subtotal = CartState.subtotal();
@@ -38,7 +38,7 @@ export default function CartDrawer({ isOpen, onClose, onCheckout }) {
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
 
   return (
-    <div className="drawer is-open" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+    <div className={`drawer ${isOpen ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-labelledby="drawer-title">
       <div className="drawer__scrim" onClick={onClose} />
       <aside className="drawer__panel">
         <div className="drawer__header">

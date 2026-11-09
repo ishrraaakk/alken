@@ -35,13 +35,24 @@ html, body {
 }
 
 /* Content sits above the grid — must be clickable */
-body > #root { position: relative; z-index: 2; pointer-events: auto; }
+/* Sticky positioning requires: no transform on ancestors, no overflow:hidden/auto on scroll ancestors */
+body > #root { position: static; z-index: 2; pointer-events: auto; }
 body > #root main,
-body > #root header,
 body > #root footer {
-  position: relative;
+  position: static;
   z-index: 2;
   pointer-events: auto;
+}
+/* Header needs sticky positioning - don't force relative */
+body > #root header {
+  z-index: 1000;
+  pointer-events: auto;
+}
+
+/* html/body must NOT have overflow:auto - that makes them the scroll container
+   and breaks sticky positioning for elements inside #root */
+html, body {
+  overflow: visible !important;
 }
 
 /* Forms inside main must be clickable — pointer-events:none on grid must not leak */
@@ -52,7 +63,7 @@ main select, main input, main textarea, main button, main a {
   z-index: 3;
 }
 
-#root { isolation: isolate; }
+/* #root { isolation: isolate; }  -- REMOVED: breaks sticky positioning for header, hero, sidebar */
 
 /* Select dropdown arrow must be visible */
 select {

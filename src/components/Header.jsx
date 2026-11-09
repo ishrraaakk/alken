@@ -18,10 +18,8 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
     { id: 'home', label: 'Home', path: '#/' },
     { id: 'shop', label: 'Shop', path: '#catalog' },
     { id: 'repair', label: 'Repair Services', path: '#repair-services' },
-    { id: 'book', label: 'Book a Repair', path: '#book-repair' },
     { id: 'about', label: 'About Us', path: '#about' },
     { id: 'contact', label: 'Contact', path: '#contact' },
-    { id: 'account', label: 'Account', path: '#account' },
   ];
   if (isAdmin) navItems.push({ id: 'admin', label: 'Admin', path: '#admin' });
 
@@ -167,6 +165,16 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
                 {item.label}
               </a>
             ))}
+            <a
+              href="#account"
+              className={view === 'account' ? 'nav__link--active' : ''}
+              onClick={(e) => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+                if (view === 'account') { e.preventDefault(); handleNavClick('account'); }
+              }}
+            >
+              Account
+            </a>
           </nav>
           <div className="mobile-menu__utils">
             <button type="button" className="btn btn--primary" onClick={() => handleNavClick('shop')}>
