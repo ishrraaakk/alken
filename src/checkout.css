@@ -37,7 +37,7 @@
   border-bottom: var(--checkout-border);
 }
 
-.checkout-header__inner {
+.checkout-header__bar {
   max-width: 1440px;
   margin: 0 auto;
   padding: 0 var(--space-gutter);
@@ -45,33 +45,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-inline);
-}
-
-.checkout-header__logo {
-  flex-shrink: 0;
-}
-
-.checkout-header__logo .brand__mark {
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--color-accent);
-  background: rgba(27, 187, 197, 0.08);
-  color: var(--color-accent);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  border-radius: 4px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-transform: uppercase;
-  transition: opacity var(--duration-fast) var(--ease-out);
-}
-
-.checkout-header__logo:hover .brand__mark {
-  opacity: 0.72;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .checkout-header__secure {
@@ -1323,92 +1298,6 @@
    COMPONENT STYLES (from components.css - needed for checkout)
    ============================================================ */
 
-/* Site Header (checkout-header uses similar styles) */
-.checkout-header {
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  width: 100%;
-  max-width: 100%;
-  height: 72px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 clamp(24px, 5vw, 60px);
-  background: var(--color-porcelain);
-  border-bottom: 1px solid var(--color-divider);
-  transition: background var(--duration-med) var(--ease-out),
-              border-color var(--duration-med) var(--ease-out);
-  box-sizing: border-box;
-  flex-wrap: nowrap;
-}
-
-.checkout-header .checkout-header__secure {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-charcoal-mute);
-  padding: 0.5rem 0.75rem;
-  background: var(--color-surface);
-  border: var(--checkout-border);
-  border-radius: var(--checkout-radius);
-}
-
-.checkout-header__secure svg {
-  color: var(--color-accent);
-  flex-shrink: 0;
-}
-
-.checkout-header__back {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-charcoal-soft);
-  padding: 0.5rem 0.75rem;
-  background: var(--color-surface);
-  border: var(--checkout-border);
-  border-radius: var(--checkout-radius);
-  transition: color var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
-}
-
-.checkout-header__back:hover {
-  color: var(--color-accent);
-  border-color: var(--color-accent);
-}
-
-.checkout-header__back svg {
-  flex-shrink: 0;
-}
-
-.brand__mark {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--color-accent);
-  background: rgba(27, 187, 197, 0.08);
-  color: var(--color-accent);
-  font-size: 0.78rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  line-height: 1;
-  border-radius: 4px;
-  flex-shrink: 0;
-  box-sizing: border-box;
-}
-
-.brand__mark:hover {
-  opacity: 0.72;
-}
 
 /* Form Controls */
 input, select, textarea {
