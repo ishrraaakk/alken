@@ -427,21 +427,22 @@
 }
 
 .wishlist-dropdown__remove {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 28px; height: 28px;
-  border-radius: 50%;
-  background: transparent;
+  background: var(--color-dark-surface);
+  color: var(--color-light-text);
   border: 1px solid var(--color-divider);
-  color: var(--color-charcoal-mute);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
   cursor: pointer;
-  transition: background var(--duration-fast), color var(--duration-fast), border-color var(--duration-fast);
+  transition: background var(--duration-fast), color var(--duration-fast);
+  white-space: nowrap;
 }
 .wishlist-dropdown__remove:hover {
   background: var(--color-error);
-  border-color: var(--color-error);
-  color: var(--color-porcelain);
+  color: #fff;
 }
 
 .wishlist-dropdown__footer {
@@ -587,25 +588,18 @@
 }
 
 .wishlist-card__remove {
-  position: absolute;
-  top: 0.75rem;
-  right: 0.75rem;
-  width: 36px; height: 36px;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.6);
-  border: none;
-  color: #fff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  background: var(--color-dark-surface);
+  color: var(--color-light-text);
+  border: 1px solid var(--color-divider);
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 0.4rem 0.75rem;
+  border-radius: 4px;
   cursor: pointer;
-  opacity: 0;
-  transform: translateY(-4px);
-  transition: all var(--duration-fast);
-}
-.wishlist-card:hover .wishlist-card__remove {
-  opacity: 1;
-  transform: translateY(0);
+  transition: background var(--duration-fast), color var(--duration-fast);
+  white-space: nowrap;
 }
 .wishlist-card__remove:hover {
   background: var(--color-error);

@@ -69,6 +69,8 @@ export default function CheckoutPage({ onNavigate, onClose }) {
   const [orderPlaced, setOrderPlaced] = useState(null);
   const [orderError, setOrderError] = useState(null);
   const [couponError, setCouponError] = useState('');
+  const [cartLoaded, setCartLoaded] = useState(false);
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
   const formRef = useRef(null);
 
   // Sync cart state
@@ -94,6 +96,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
     setSubtotal(s);
     setShipping(ship);
     setTotal(s + ship);
+    setCartLoaded(true);
   }, []);
 
   // Pre-fill user info if logged in
@@ -216,7 +219,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
         await AuthDB.signIn({ email: 'demo@crouton-alpha.example', password: 'demo1234' });
       }
 
-      const order = AuthDB.placeOrder({
+      const order = await AuthDB.placeOrder({
         items: lines.map(l => ({ id: l.id, qty: l.qty })),
         subtotal,
         total,
@@ -243,9 +246,12 @@ export default function CheckoutPage({ onNavigate, onClose }) {
         coupon: appliedCoupon?.code || null,
       });
 
+      // Set orderPlaced BEFORE clearing cart and navigating
+      // This prevents the component from returning null during the transition
+      setOrderPlaced(order);
+      setShowSuccessModal(true);
+
       CartState.clear();
-      // Redirect to order confirmation page instead of showing inline success
-      onNavigate('order-confirmation', order.orderId);
       setLoading(false);
     } catch (e) {
       setOrderError(e.message || 'Failed to place order. Please try again.');
@@ -253,7 +259,19 @@ export default function CheckoutPage({ onNavigate, onClose }) {
     }
   };
 
-  if (!orderPlaced && lines.length === 0) return null;
+  const handleModalClose = () => {
+    setShowSuccessModal(false);
+    onNavigate('order-confirmation', orderPlaced?.orderId);
+  };
+
+  const handleModalTrackOrder = () => {
+    setShowSuccessModal(false);
+    onNavigate('track-order', orderPlaced?.orderId);
+  };
+
+  // Only show empty cart if no order was placed, cart is empty, and cart has been loaded
+  // If orderPlaced is set, show the success screen even if cart is empty
+  if (!orderPlaced && lines.length === 0 && cartLoaded) return null;
 
   const currentStep = STEPS[step];
   const progress = ((step) / (STEPS.length - 1)) * 100;
@@ -334,7 +352,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                 </div>
                 <div className="checkout-success__row">
                   <span className="checkout-success__label">Order Total</span>
-                  <span className="checkout-success__value checkout-success__total">{formatPrice(orderPlaced.total)}</span>
+                  <span className="checkout-success__value checkout-success__total">{formatPrice(orderPlaced?.total || 0)}</span>
                 </div>
                 <div className="checkout-success__row">
                   <span className="checkout-success__label">Delivery</span>
@@ -352,6 +370,47 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                 </button>
                 <button type="button" className="btn btn--ghost btn--large" onClick={() => onNavigate('account')}>
                   Track Your Order
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Order Success Modal */}
+        {showSuccessModal && orderPlaced && (
+          <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div className="modal-container">
+              <div className="modal-icon">
+                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+                </svg>
+              </div>
+              <h2 id="modal-title" className="modal-title">Order Confirmed!</h2>
+              <p className="modal-subtext">Thank you for your purchase. We sent a receipt to <strong>{formData.email}</strong>.</p>
+
+              <div className="modal-details">
+                <div className="modal-detail-row">
+                  <span className="modal-detail-label">Order ID:</span>
+                  <div className="modal-detail-value">
+                    <span className="modal-order-id">{orderPlaced.orderId}</span>
+                    <button className="btn-copy" onClick={() => { navigator.clipboard.writeText(orderPlaced.orderId); }}>
+                      Copy
+                    </button>
+                  </div>
+                </div>
+                <div className="modal-divider"></div>
+                <div className="modal-detail-row">
+                  <span className="modal-detail-label">Total Paid:</span>
+                  <span className="modal-detail-value modal-total">{formatPrice(orderPlaced?.total || 0)}</span>
+                </div>
+              </div>
+
+              <div className="modal-actions">
+                <button className="btn btn--primary btn--large" onClick={handleModalTrackOrder}>
+                  Track Order Details
+                </button>
+                <button className="btn btn--ghost btn--large" onClick={handleModalClose}>
+                  Continue Shopping
                 </button>
               </div>
             </div>
@@ -668,7 +727,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                           <p><strong>Method:</strong> Store Pickup (Free)</p>
                         ) : (
                           <>
-                            <p><strong>Method:</strong> Home Delivery ({formatPrice(shipping)})</p>
+                            <p><strong>Method:</strong> Home Delivery ({formatPrice(shipping || 0)})</p>
                             <p><strong>Address:</strong> {formData.streetAddress}, {formData.area}, {formData.district}, {formData.division}</p>
                             {formData.apartment && <p><strong>Apt/Building:</strong> {formData.apartment}</p>}
                             {formData.deliveryInstructions && <p><strong>Instructions:</strong> {formData.deliveryInstructions}</p>}
@@ -753,7 +812,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                       ) : (
                         <>
                           Place Order
-                          <span className="btn__total">{formatPrice(total)}</span>
+                          <span className="btn__total">{formatPrice(total || 0)}</span>
                         </>
                       )}
                     </button>
@@ -825,7 +884,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                   </div>
                   <div className="summary-line summary-total">
                     <span>Total</span>
-                    <span>{formatPrice(total)}</span>
+                    <span>{formatPrice(total || 0)}</span>
                   </div>
                 </div>
 

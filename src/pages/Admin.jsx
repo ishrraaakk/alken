@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ProductDB, LOW_STOCK_THRESHOLD, CANONICAL_CATEGORIES } from '../database';
 import { AuthDB } from '../auth';
 import GlideSelect from '../components/GlideSelect';
@@ -31,10 +31,33 @@ export default function Admin({ onNavigate }) {
 
   const metrics = AuthDB.metrics();
   const allOrders = AuthDB.allOrders();
+
+  const FILTER_OPTIONS = ['All','New','Awaiting Confirmation','Confirmed','Processing','Ready for Dispatch','Shipped','Out for Delivery','Delivered','On Hold','Cancelled'];
+
+  // Compute counts for each filter option
+  const filterCounts = FILTER_OPTIONS.map((f) => {
+    if (f === 'All') return { label: f, count: allOrders.length };
+    if (f === 'New / Awaiting') return { label: f, count: allOrders.filter(o => o.status === 'New' || o.status === 'Awaiting Confirmation').length };
+    if (f === 'Processing') return { label: f, count: allOrders.filter(o => o.status === 'Confirmed' || o.status === 'Processing' || o.status === 'Ready for Dispatch').length };
+    if (f === 'Shipped / Out for Delivery') return { label: f, count: allOrders.filter(o => o.status === 'Shipped' || o.status === 'Out for Delivery').length };
+    return { label: f, count: allOrders.filter(o => o.status === f).length };
+  });
   const [selectedOrder, setSelectedOrder] = useState(null);
   const [orderDetailOpen, setOrderDetailOpen] = useState(false);
   const [statusNote, setStatusNote] = useState('');
   const [internalNote, setInternalNote] = useState('');
+
+  // Listen for storage changes from other tabs (e.g., when new orders are placed)
+  useEffect(() => {
+    const handleStorageChange = (e) => {
+      if (e.key === 'alken_orders' || e.key === 'alken_users') {
+        setRenderKey((k) => k + 1);
+        force((n) => n + 1);
+      }
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
 
   const filteredOrders = allOrders.filter((o) =>
     (filter === 'All' || o.status === filter) &&
@@ -190,9 +213,23 @@ export default function Admin({ onNavigate }) {
               <input type="search" placeholder="Search order # / customer / email…" value={search} onChange={(e) => setSearch(e.target.value.toLowerCase())} />
             </div>
             <div className="admin__status-filters">
-              {['All','New','Awaiting Confirmation','Confirmed','Processing','Ready for Dispatch','Shipped','Out for Delivery','Delivered','On Hold','Cancelled'].map((s) => (
-                <button key={s} type="button" className={`filter-pill ${filter === s ? 'filter-pill--active' : ''}`} onClick={() => setFilter(s)}>{s}</button>
-              ))}
+              <div className="filter-pill-wrap">
+                {FILTER_OPTIONS.map((s) => {
+                  const countObj = filterCounts.find(c => c.label === s);
+                  const count = countObj ? countObj.count : 0;
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      className={`filter-pill ${filter === s ? 'filter-pill--active' : ''}`}
+                      onClick={() => setFilter(s)}
+                    >
+                      {s}
+                      {count > 0 && <span className="filter-pill__count">{count}</span>}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
           <div className="admin__table-wrap">

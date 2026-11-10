@@ -22,10 +22,23 @@ export default function OrderConfirmation({ orderId, onNavigate, onClose }) {
   useEffect(() => {
     const fetchOrder = async () => {
       try {
-        if (!AuthDB.isAuthed()) {
-          await AuthDB.signIn({ email: 'demo@crouton-alpha.example', password: 'demo1234' });
+        const user = AuthDB.currentUser();
+        let orders = [];
+
+        if (user) {
+          orders = AuthDB.myOrders();
+        } else {
+          // For guest users, check localStorage
+          try {
+            const stored = localStorage.getItem('alken_orders');
+            if (stored) {
+              orders = JSON.parse(stored);
+            }
+          } catch (_) {
+            orders = [];
+          }
         }
-        const orders = AuthDB.myOrders();
+
         const found = orders.find(o => o.orderId === orderId);
         if (found) {
           setOrder(found);

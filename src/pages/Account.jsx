@@ -64,6 +64,13 @@ export default function Account({ onNavigate }) {
                 <div className="dash__stat"><strong>{formatPrice(totalSpent)}</strong><span>Lifetime spend</span></div>
               </div>
               <div className="dash__actions">
+                <button className="btn btn--primary btn--large" type="button" onClick={() => onNavigate('track-order')}>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <path d="M12 16v-4M12 8h.01"/>
+                  </svg>
+                  Track Order
+                </button>
                 <button className="btn btn--primary btn--large" type="button" onClick={() => onNavigate('home')}>Back to Store</button>
                 <button className="btn btn--ghost btn--large" type="button" onClick={handleSignOut}>Sign Out</button>
               </div>

@@ -240,7 +240,7 @@ export default function Shop({ onNavigate }) {
                       aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                     >
                       <svg width="18" height="18" viewBox="0 0 24 24" fill={isWishlisted ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                        <path d="M12 21s-7.5-4.6-10-9C.4 8.9 2.2 5.5 5.4 5c1.9-.3 3.7.5 4.6 2.1.9-1.6 2.7-2.4 4.6-2.1 3.2.5 5 3.9 3.4 7-2.5 4.4-6 9-6 9z" />
+                        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
                       </svg>
                     </button>
                     <img

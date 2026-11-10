@@ -1295,6 +1295,191 @@
 }
 
 /* ============================================================
+   ORDER SUCCESS MODAL
+   ============================================================ */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  background: rgba(18, 15, 23, 0.85);
+  backdrop-filter: blur(8px);
+  animation: modalFadeIn 200ms var(--ease-out) both;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.modal-container {
+  width: 100%;
+  max-width: 420px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-divider-strong);
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  text-align: center;
+  animation: modalSlideIn 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.5);
+}
+
+@keyframes modalSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.modal-icon {
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  background: rgba(27, 187, 197, 0.1);
+  border: 1px solid rgba(27, 187, 197, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-accent);
+  animation: modalPop 500ms cubic-bezier(0.34, 1.56, 0.64, 1) 100ms both;
+}
+
+@keyframes modalPop {
+  from { opacity: 0; transform: scale(0.5); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-charcoal);
+  margin-bottom: 0.5rem;
+}
+
+.modal-subtext {
+  font-size: 0.9rem;
+  color: var(--color-charcoal-soft);
+  line-height: 1.6;
+  margin-bottom: 1.75rem;
+}
+
+.modal-subtext strong {
+  color: var(--color-charcoal);
+  font-weight: 600;
+}
+
+.modal-details {
+  background: var(--color-porcelain);
+  border: 1px solid var(--color-divider);
+  border-radius: 10px;
+  padding: 1.25rem;
+  margin-bottom: 1.75rem;
+  text-align: left;
+}
+
+.modal-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.modal-detail-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-charcoal-mute);
+}
+
+.modal-detail-value {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+  text-align: right;
+}
+
+.modal-order-id {
+  font-family: monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--color-accent);
+}
+
+.btn-copy {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.375rem 0.75rem;
+  background: var(--color-porcelain);
+  border: 1px solid var(--color-divider-strong);
+  border-radius: 999px;
+  color: var(--color-charcoal-soft);
+  transition: all var(--duration-fast) var(--ease-out);
+  white-space: nowrap;
+}
+
+.btn-copy:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-porcelain);
+}
+
+.modal-divider {
+  height: 1px;
+  background: var(--color-divider);
+  margin: 0.75rem 0;
+}
+
+.modal-total {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--color-charcoal);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+@media (min-width: 480px) {
+  .modal-actions {
+    flex-direction: row;
+    justify-content: center;
+  }
+  .modal-actions .btn {
+    flex: 1;
+    max-width: 200px;
+  }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .modal-overlay,
+  .modal-container,
+  .modal-icon {
+    animation: none !important;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ============================================================
    COMPONENT STYLES (from components.css - needed for checkout)
    ============================================================ */
 
