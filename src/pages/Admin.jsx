@@ -31,7 +31,12 @@ export default function Admin({ onNavigate }) {
 
   const metrics = AuthDB.metrics();
   const allOrders = AuthDB.allOrders();
-  const orders = allOrders.filter((o) =>
+  const [selectedOrder, setSelectedOrder] = useState(null);
+  const [orderDetailOpen, setOrderDetailOpen] = useState(false);
+  const [statusNote, setStatusNote] = useState('');
+  const [internalNote, setInternalNote] = useState('');
+
+  const filteredOrders = allOrders.filter((o) =>
     (filter === 'All' || o.status === filter) &&
     (!search || (o.orderId + ' ' + (o.shipping?.firstName || '') + ' ' + (o.shipping?.email || '')).toLowerCase().includes(search))
   );
@@ -41,9 +46,6 @@ export default function Admin({ onNavigate }) {
 
   const refresh = () => { setRenderKey((k) => k + 1); force((n) => n + 1); };
 
-  /* React-typed category draft per product row (GlideSelect is controlled).
-     Stock/price/image stay as DOM reads until "Save" so concurrent edits
-     don't clobber each other. */
   const [invDrafts, setInvDrafts] = useState({});
 
   const handleSaveInv = (id) => {
@@ -131,7 +133,7 @@ export default function Admin({ onNavigate }) {
     } catch (_) { alert('Could not delete message.'); }
   };
 
-  return (
+  const renderMainContent = () => (
     <main className="account" aria-labelledby="admin-title">
       <div className="account__card account__card--dashboard" key={renderKey}>
         <p className="account__eyebrow">Admin Dashboard</p>
@@ -151,47 +153,92 @@ export default function Admin({ onNavigate }) {
 
         <div className="admin__section">
           <h3 className="admin__section-title">Order Management</h3>
+
+          <div className="admin__order-stats">
+            <div className="admin__stat">
+              <span className="admin__stat-value">{allOrders.length}</span>
+              <span className="admin__stat-label">Total Orders</span>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-value">{allOrders.filter(o => o.status === 'New' || o.status === 'Awaiting Confirmation').length}</span>
+              <span className="admin__stat-label">New / Awaiting</span>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-value">{allOrders.filter(o => o.status === 'Confirmed' || o.status === 'Processing' || o.status === 'Ready for Dispatch').length}</span>
+              <span className="admin__stat-label">Processing</span>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-value">{allOrders.filter(o => o.status === 'Shipped' || o.status === 'Out for Delivery').length}</span>
+              <span className="admin__stat-label">Shipped / Out for Delivery</span>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-value">{allOrders.filter(o => o.status === 'Delivered').length}</span>
+              <span className="admin__stat-label">Delivered</span>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-value">{allOrders.filter(o => o.status === 'Cancelled').length}</span>
+              <span className="admin__stat-label">Cancelled</span>
+            </div>
+            <div className="admin__stat">
+              <span className="admin__stat-value">{allOrders.filter(o => o.paymentStatus === 'Pending' || (o.paymentMethod === 'cod' && o.paymentStatus !== 'Paid')).length}</span>
+              <span className="admin__stat-label">Pending Payments</span>
+            </div>
+          </div>
+
           <div className="admin__controls">
             <div className="admin__search">
               <input type="search" placeholder="Search order # / customer / email…" value={search} onChange={(e) => setSearch(e.target.value.toLowerCase())} />
             </div>
             <div className="admin__status-filters">
-              {['All','Processing','Shipped','Delivered'].map((s) => (
+              {['All','New','Awaiting Confirmation','Confirmed','Processing','Ready for Dispatch','Shipped','Out for Delivery','Delivered','On Hold','Cancelled'].map((s) => (
                 <button key={s} type="button" className={`filter-pill ${filter === s ? 'filter-pill--active' : ''}`} onClick={() => setFilter(s)}>{s}</button>
               ))}
             </div>
           </div>
           <div className="admin__table-wrap">
             <table className="admin__table">
-              <thead><tr><th>Order</th><th>Customer</th><th>Payment</th><th>Total</th><th>Status</th></tr></thead>
+              <thead><tr><th>Order</th><th>Customer</th><th>Phone</th><th>Products</th><th>Date</th><th>Total</th><th>Payment</th><th>Status</th><th>Action</th></tr></thead>
               <tbody>
-                {orders.map((o) => (
-                  <tr key={o.orderId}>
+                {filteredOrders.map((o) => (
+                  <tr key={o.orderId} onClick={() => { setSelectedOrder(o); setOrderDetailOpen(true); }}>
                     <td data-label="Order"><strong>{o.orderId}</strong></td>
-                    <td data-label="Customer">{o.shipping?.firstName || 'Customer'}<br />{o.shipping?.email || ''}</td>
-                    <td data-label="Payment">{o.shipping?.payment === 'cod' ? 'Cash on Delivery' : '—'}</td>
+                    <td data-label="Customer">{o.shipping?.firstName || 'Customer'} {o.shipping?.lastName || ''}<br /><small>{o.shipping?.email || ''}</small></td>
+                    <td data-label="Phone">{o.shipping?.phone || '—'}</td>
+                    <td data-label="Products">{o.items?.length} item{ o.items?.length !== 1 ? 's' : '' }</td>
+                    <td data-label="Date">{new Date(o.placedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</td>
                     <td data-label="Total"><strong>{formatPrice(o.total)}</strong></td>
+                    <td data-label="Payment">
+                      {o.paymentMethod === 'cod' ? (
+                        <span className="admin__payment-cod">COD</span>
+                      ) : (
+                        <span className="admin__payment-online">{o.paymentMethod?.toUpperCase()}</span>
+                      )}
+                    </td>
                     <td data-label="Status">
-                      <GlideSelect
-                        options={['Processing', 'Shipped', 'Delivered']}
-                        value={o.status}
-                        onChange={(val) => { AuthDB.setOrderStatus(o.orderId, val); refresh(); }}
-                        size="sm"
-                        ariaLabel="Order Status"
-                       
-                      />
-                      {o.statusUpdated && <p className="admin__audit">{o.statusUpdated}</p>}
+                      <span className={`admin__status-badge admin__status-${o.status?.toLowerCase().replace(/\s+/g, '-')}`}>
+                        {o.status}
+                      </span>
+                    </td>
+                    <td data-label="Action">
+                      <button
+                        type="button"
+                        className="btn--sm admin__view-btn"
+                        onClick={(e) => { e.stopPropagation(); setSelectedOrder(o); setOrderDetailOpen(true); }}
+                        aria-label="View order details"
+                      >
+                        View
+                      </button>
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            {orders.length === 0 && <p className="admin__empty">No orders match this filter.</p>}
+            {filteredOrders.length === 0 && <p className="admin__empty">No orders match this filter.</p>}
           </div>
 
           <div className="admin__bulkbar" style={{ marginTop: '1rem' }}>
-            <button type="button" className="btn--sm btn--sm-ghost" onClick={() => { AuthDB.allOrders().forEach((o) => { if (o.status !== 'Delivered') AuthDB.setOrderStatus(o.orderId, 'Shipped'); }); refresh(); }}>Mark all shipped ready</button>
-            <button type="button" className="btn--sm btn--sm-ghost" onClick={() => { AuthDB.allOrders().forEach((o) => AuthDB.setOrderStatus(o.orderId, 'Delivered')); refresh(); }}>Mark all delivered</button>
+            <button type="button" className="btn--sm btn--sm-ghost" onClick={() => { AuthDB.allOrders().forEach((o) => { if (!['Delivered', 'Cancelled'].includes(o.status)) AuthDB.setOrderStatus(o.orderId, 'Shipped', { note: 'Bulk action: marked shipped' }); }); refresh(); }}>Mark all shipped ready</button>
+            <button type="button" className="btn--sm btn--sm-ghost" onClick={() => { AuthDB.allOrders().forEach((o) => { if (!['Delivered', 'Cancelled'].includes(o.status)) AuthDB.setOrderStatus(o.orderId, 'Delivered', { note: 'Bulk action: marked delivered' }); }); refresh(); }}>Mark all delivered</button>
           </div>
         </div>
 
@@ -334,5 +381,214 @@ export default function Admin({ onNavigate }) {
         </div>
       </div>
     </main>
+  );
+
+  const renderOrderDetail = () => {
+    if (!orderDetailOpen || !selectedOrder) return null;
+
+    return (
+      <div className="admin__order-detail-overlay" onClick={() => { setOrderDetailOpen(false); setSelectedOrder(null); }}>
+        <div className="admin__order-detail-panel" onClick={(e) => e.stopPropagation()}>
+          <header className="admin__order-detail-header">
+            <h3 className="admin__order-detail-title">Order <strong>{selectedOrder.orderId}</strong></h3>
+            <button
+              type="button"
+              className="admin__order-detail-close"
+              onClick={() => { setOrderDetailOpen(false); setSelectedOrder(null); }}
+              aria-label="Close order details"
+            >
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <line x1="18" y1="6" x2="6" y2="18"/>
+                <line x1="6" y1="6" x2="18" y2="18"/>
+              </svg>
+            </button>
+          </header>
+
+          <div className="admin__order-detail-content">
+            <section className="admin__order-detail-section">
+              <h4 className="admin__order-detail-section-title">Customer Information</h4>
+              <div className="admin__order-detail-grid">
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Name</span>
+                  <span className="admin__order-detail-value">
+                    {selectedOrder.shipping?.firstName || ''} {selectedOrder.shipping?.lastName || ''}
+                  </span>
+                </div>
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Email</span>
+                  <span className="admin__order-detail-value">{selectedOrder.shipping?.email || '—'}</span>
+                </div>
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Phone</span>
+                  <span className="admin__order-detail-value">{selectedOrder.shipping?.phone || '—'}</span>
+                </div>
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Customer ID</span>
+                  <span className="admin__order-detail-value">{selectedOrder.userId || 'Guest'}</span>
+                </div>
+              </div>
+            </section>
+
+            <section className="admin__order-detail-section">
+              <h4 className="admin__order-detail-section-title">Delivery Information</h4>
+              <div className="admin__order-detail-grid">
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Method</span>
+                  <span className="admin__order-detail-value">
+                    {selectedOrder.shippingInfo?.method === 'pickup' ? 'Store Pickup' : 'Home Delivery'}
+                  </span>
+                </div>
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Address</span>
+                  <span className="admin__order-detail-value">
+                    {selectedOrder.shipping?.address || ''}, {selectedOrder.shipping?.city || ''}
+                    {selectedOrder.shippingInfo?.district && ', ' + selectedOrder.shippingInfo?.district}
+                    {selectedOrder.shippingInfo?.division && ', ' + selectedOrder.shippingInfo?.division}
+                  </span>
+                </div>
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Apt/Building</span>
+                  <span className="admin__order-detail-value">{selectedOrder.shippingInfo?.apartment || '—'}</span>
+                </div>
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Instructions</span>
+                  <span className="admin__order-detail-value">{selectedOrder.shippingInfo?.instructions || '—'}</span>
+                </div>
+              </div>
+            </section>
+
+            <section className="admin__order-detail-section">
+              <h4 className="admin__order-detail-section-title">Products ({selectedOrder.items?.length || 0} items)</h4>
+              <div className="admin__order-items">
+                {selectedOrder.items?.map((item) => (
+                  <div key={item.id} className="admin__order-item">
+                    <img src={item.imageUrl} alt={item.title} className="admin__order-item-img" loading="lazy" width="64" height="64" />
+                    <div className="admin__order-item-info">
+                      <span className="admin__order-item-name">{item.title}</span>
+                      <span className="admin__order-item-meta">Qty: {item.qty} × {formatPrice(item.price)}</span>
+                    </div>
+                    <span className="admin__order-item-subtotal">{formatPrice(item.price * item.qty)}</span>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section className="admin__order-detail-section">
+              <h4 className="admin__order-detail-section-title">Financial Summary</h4>
+              <div className="admin__order-financials">
+                <div className="admin__order-financial-row">
+                  <span>Subtotal</span>
+                  <span>{formatPrice(selectedOrder.subtotal)}</span>
+                </div>
+                {selectedOrder.discount > 0 && (
+                  <div className="admin__order-financial-row admin__financial-discount">
+                    <span>Discount</span>
+                    <span>-{formatPrice(selectedOrder.discount)}</span>
+                  </div>
+                )}
+                <div className="admin__order-financial-row">
+                  <span>Delivery</span>
+                  <span>{selectedOrder.shippingInfo?.method === 'pickup' ? 'Free' : formatPrice(selectedOrder.total - selectedOrder.subtotal + (selectedOrder.discount || 0))}</span>
+                </div>
+                <div className="admin__order-financial-row admin__financial-total">
+                  <span>Total</span>
+                  <span>{formatPrice(selectedOrder.total)}</span>
+                </div>
+              </div>
+            </section>
+
+            <section className="admin__order-detail-section">
+              <h4 className="admin__order-detail-section-title">Payment Information</h4>
+              <div className="admin__order-detail-grid">
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Method</span>
+                  <span className="admin__order-detail-value">
+                    {selectedOrder.paymentMethod === 'cod' ? 'Cash on Delivery' : selectedOrder.paymentMethod?.toUpperCase() || '—'}
+                  </span>
+                </div>
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Payment Status</span>
+                  <span className="admin__order-detail-value admin__payment-status">
+                    {selectedOrder.paymentStatus || (selectedOrder.paymentMethod === 'cod' ? 'Cash on Delivery' : 'Pending')}
+                  </span>
+                </div>
+                <div className="admin__order-detail-field">
+                  <span className="admin__order-detail-label">Order Status</span>
+                  <span className={`admin__order-detail-value admin__order-status-badge admin__status-${selectedOrder.status?.toLowerCase().replace(/\s+/g, '-')}`}>
+                    {selectedOrder.status}
+                  </span>
+                </div>
+              </div>
+            </section>
+
+            <section className="admin__order-detail-section">
+              <h4 className="admin__order-detail-section-title">Update Order Status</h4>
+              <div className="admin__status-management">
+                <div className="admin__status-controls">
+                  <GlideSelect
+                    options={['New', 'Awaiting Confirmation', 'Confirmed', 'Processing', 'Ready for Dispatch', 'Shipped', 'Out for Delivery', 'Delivered', 'On Hold', 'Cancelled']}
+                    value={selectedOrder.status}
+                    onChange={(val) => {
+                      AuthDB.setOrderStatus(selectedOrder.orderId, val, { note: statusNote, internalNote });
+                      refresh();
+                      setOrderDetailOpen(false);
+                      setSelectedOrder(null);
+                    }}
+                    size="md"
+                    ariaLabel="Order Status"
+                  />
+                </div>
+                <div className="admin__status-notes">
+                  <label>
+                    <span className="admin__note-label">Customer Note (visible to customer)</span>
+                    <textarea
+                      value={statusNote}
+                      onChange={(e) => setStatusNote(e.target.value)}
+                      placeholder="Add a note for the customer about this status change..."
+                      rows="2"
+                    />
+                  </label>
+                  <label>
+                    <span className="admin__note-label">Internal Note (admin only)</span>
+                    <textarea
+                      value={internalNote}
+                      onChange={(e) => setInternalNote(e.target.value)}
+                      placeholder="Add an internal note for the team..."
+                      rows="2"
+                    />
+                  </label>
+                </div>
+                {selectedOrder.statusHistory && selectedOrder.statusHistory.length > 0 && (
+                  <div className="admin__status-history">
+                    <h5>Status History</h5>
+                    <div className="admin__history-list">
+                      {selectedOrder.statusHistory.slice().reverse().map((h, idx) => (
+                        <div key={idx} className="admin__history-item">
+                          <div className="admin__history-main">
+                            <span className="admin__history-status">
+                              {h.prevStatus} → <strong>{h.newStatus}</strong>
+                            </span>
+                            <span className="admin__history-time">{new Date(h.timestamp).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</span>
+                          </div>
+                          {h.note && <p className="admin__history-note">Customer note: {h.note}</p>}
+                          {h.internalNote && <p className="admin__history-internal-note">Internal: {h.internalNote}</p>}
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    );
+  };
+
+  return (
+    <>
+      {renderMainContent()}
+      {renderOrderDetail()}
+    </>
   );
 }

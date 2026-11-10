@@ -1,10 +1,18 @@
 import { useState, useEffect } from 'react';
+import WishlistDropdown from './WishlistDropdown';
 
 export default function Header({ view, onNavigate, cartCount, wishlistCount, isAdmin, onCartClick }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
+  const [wishlistOpen, setWishlistOpen] = useState(false);
+
+  const closeAllDropdowns = () => {
+    setWishlistOpen(false);
+    setSearchOpen(false);
+    setMobileMenuOpen(false);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
@@ -24,8 +32,7 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
   if (isAdmin) navItems.push({ id: 'admin', label: 'Admin', path: '#admin' });
 
   const handleNavClick = (id) => {
-    setMobileMenuOpen(false);
-    setSearchOpen(false);
+    closeAllDropdowns();
     onNavigate(id);
   };
 
@@ -34,8 +41,7 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
     if (searchQuery.trim()) {
       try { localStorage.setItem('alken_catalog_search', searchQuery.trim()); } catch (_) {}
     }
-    setSearchOpen(false);
-    setMobileMenuOpen(false);
+    closeAllDropdowns();
     onNavigate('shop');
   };
 
@@ -94,10 +100,22 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
             <button type="button" className="icon-btn" aria-label="Search products" aria-expanded={searchOpen} onClick={() => setSearchOpen((s) => !s)}>
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
             </button>
-            <button type="button" className="icon-btn" aria-label="Wishlist" onClick={() => onNavigate('shop')}>
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9C.4 8.9 2.2 5.5 5.4 5c1.9-.3 3.7.5 4.6 2.1.9-1.6 2.7-2.4 4.6-2.1 3.2.5 5 3.9 3.4 7-2.5 4.4-6 9-6 9z"/></svg>
-              {wishlistCount > 0 && <span className="wishlist-count" aria-live="polite">{wishlistCount}</span>}
-            </button>
+            {/* Wishlist with Dropdown */}
+            <div className="wishlist-trigger" onClick={() => { closeAllDropdowns(); setWishlistOpen(!wishlistOpen); }}>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Wishlist"
+                aria-expanded={wishlistOpen}
+                aria-haspopup="true"
+              >
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                </svg>
+                {wishlistCount > 0 && <span className="wishlist-count" aria-live="polite">{wishlistCount}</span>}
+              </button>
+              <WishlistDropdown isOpen={wishlistOpen} onClose={() => setWishlistOpen(false)} onNavigate={onNavigate} />
+            </div>
             <button type="button" className="icon-btn" aria-label="Account" onClick={() => onNavigate('account')}>
               <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
             </button>
@@ -136,7 +154,7 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
 
       {/* Mobile Slide-out Menu */}
       <div className={`mobile-menu ${mobileMenuOpen ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-label="Navigation menu">
-        <div className="mobile-menu__scrim" onClick={() => setMobileMenuOpen(false)} />
+        <div className="mobile-menu__scrim" onClick={closeAllDropdowns} />
         <div className="mobile-menu__panel">
           <div className="mobile-menu__header">
             <span className="brand" style={{ pointerEvents: 'none' }}>
@@ -145,7 +163,7 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
             <button
               type="button"
               className="drawer__close"
-              onClick={() => setMobileMenuOpen(false)}
+              onClick={closeAllDropdowns}
               aria-label="Close menu"
             >
               ×

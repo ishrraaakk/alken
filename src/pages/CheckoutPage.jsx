@@ -123,7 +123,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
       // Information step
       if (!formData.fullName.trim()) newErrors.fullName = 'Full name is required';
       if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
-      else if (!/^(\+880|01)[0-9]{9}$/.test(formData.phone.replace(/\s/g, ''))) newErrors.phone = 'Enter a valid Bangladeshi mobile number';
+      else if (!/^(\+8801|01)[0-9]{9}$/.test(formData.phone.replace(/[\s-]/g, ''))) newErrors.phone = 'Enter a valid Bangladeshi mobile number';
       if (!formData.email.trim()) newErrors.email = 'Email is required';
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Enter a valid email address';
     } else if (stepIndex === 1) {
@@ -136,8 +136,10 @@ export default function CheckoutPage({ onNavigate, onClose }) {
       }
       if (!formData.paymentMethod) newErrors.paymentMethod = 'Select a payment method';
     } else if (stepIndex === 2) {
-      // Review step - terms acceptance
+      // Review step - terms acceptance + ensure email is present
       if (!formData.termsAccepted) newErrors.terms = 'You must accept the Terms & Conditions';
+      if (!formData.email.trim()) newErrors.email = 'Email is required';
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Enter a valid email address';
     }
 
     setErrors(newErrors);
@@ -221,13 +223,17 @@ export default function CheckoutPage({ onNavigate, onClose }) {
         discount,
         shipping,
         paymentMethod: formData.paymentMethod,
-        shippingInfo: {
+        shipping: {
           firstName: formData.fullName.split(' ')[0] || '',
           lastName: formData.fullName.split(' ').slice(1).join(' ') || '',
           email: formData.email,
           phone: formData.phone,
           address: formData.streetAddress,
-          area: formData.area,
+          city: formData.area,
+          zip: '',
+          country: 'Bangladesh',
+        },
+        shippingInfo: {
           district: formData.district,
           division: formData.division,
           apartment: formData.apartment,
@@ -238,7 +244,8 @@ export default function CheckoutPage({ onNavigate, onClose }) {
       });
 
       CartState.clear();
-      setOrderPlaced(order);
+      // Redirect to order confirmation page instead of showing inline success
+      onNavigate('order-confirmation', order.orderId);
       setLoading(false);
     } catch (e) {
       setOrderError(e.message || 'Failed to place order. Please try again.');
@@ -642,8 +649,9 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                       <div className="review-card__content">
                         <p><strong>Name:</strong> {formData.fullName}</p>
                         <p><strong>Phone:</strong> {formData.phone}</p>
-                        <p><strong>Email:</strong> {formData.email}</p>
+                        <p><strong>Email:</strong> {formData.email || <span className="field__error">Email is required</span>}</p>
                       </div>
+                      {errors.email && <span className="field__error">{errors.email}</span>}
                       <button type="button" className="review-card__edit" onClick={() => setStep(0)}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
                           <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>

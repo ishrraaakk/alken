@@ -15,6 +15,11 @@ import Admin from './pages/Admin';
 import CheckoutPage from './pages/CheckoutPage';
 import { AuthDB } from './auth';
 import { CartState } from './cart';
+import { WishlistState } from './wishlist';
+
+import Wishlist from './pages/Wishlist';
+import OrderConfirmation from './pages/OrderConfirmation';
+import TrackOrder from './pages/TrackOrder';
 
 /* Pro Max Fix B: view <-> hash deep linking (#9 Navigation).
    Hash values like #shop / #repair-services / #book-repair keep browser
@@ -37,6 +42,9 @@ const HASH_TO_VIEW = {
   '#account': 'account',
   '#admin': 'admin',
   '#checkout': 'checkout',
+  '#wishlist': 'wishlist',
+  '#track-order': 'track-order',
+  '#order-confirmation': 'order-confirmation',
 };
 const VIEW_TO_HASH = {
   home: '#/',
@@ -49,9 +57,16 @@ const VIEW_TO_HASH = {
   admin: '#admin',
   signin: '#signin',
   checkout: '#checkout',
+  wishlist: '#wishlist',
+  'track-order': '#track-order',
+  'order-confirmation': '#order-confirmation',
 };
 function viewFromHash() {
-  return HASH_TO_VIEW[window.location.hash] || 'home';
+  const hash = window.location.hash;
+  if (hash.startsWith('#order-confirmation/')) {
+    return 'order-confirmation';
+  }
+  return HASH_TO_VIEW[hash] || 'home';
 }
 
 export default function App() {
@@ -59,16 +74,17 @@ export default function App() {
   const [pageKey, setPageKey] = useState(0);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartCount, setCartCount] = useState(CartState.count());
-  const [wishlistCount, setWishlistCount] = useState(() => {
-    try { return (JSON.parse(localStorage.getItem('crouton_alpha_wishlist') || '[]')).length; } catch (_) { return 0; }
-  });
+  const [wishlistCount, setWishlistCount] = useState(WishlistState.count());
   const [isAdmin] = useState(AuthDB.isAdmin());
   const pendingScrollRef = useRef(null);
   const viewRef = useRef(view);
   viewRef.current = view;
 
-  const navigate = (newView) => {
-    const hash = VIEW_TO_HASH[newView] || '#/';
+  const navigate = (newView, orderId) => {
+    let hash = VIEW_TO_HASH[newView] || '#/';
+    if (newView === 'order-confirmation' && orderId) {
+      hash = `#order-confirmation/${orderId}`;
+    }
     /* Only push a history entry when the target differs — prevents
        duplicate stack entries on repeated clicks / same-view nav. */
     if (window.location.hash !== hash) {
@@ -107,9 +123,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const unsubWishlist = CartState.subscribe(() => {
-      try { setWishlistCount((JSON.parse(localStorage.getItem('crouton_alpha_wishlist') || '[]')).length); } catch (_) { setWishlistCount(0); }
-    });
+    const unsubWishlist = WishlistState.subscribe(() => setWishlistCount(WishlistState.count()));
     return () => { unsubWishlist?.(); };
   }, []);
 
@@ -129,6 +143,10 @@ export default function App() {
   const goToCheckout = () => { closeCart(); navigate('checkout'); };
 
   const renderView = () => {
+    const orderId = view === 'order-confirmation'
+      ? window.location.hash.replace('#order-confirmation/', '')
+      : null;
+
     switch (view) {
       case 'shop': return <Shop onNavigate={navigate} />;
       case 'repair': return <RepairServices onNavigate={navigate} />;
@@ -138,6 +156,9 @@ export default function App() {
       case 'account': return <Account onNavigate={navigate} />;
       case 'admin': return <Admin onNavigate={navigate} />;
       case 'checkout': return <CheckoutPage onNavigate={navigate} onClose={() => navigate('shop')} />;
+      case 'wishlist': return <Wishlist onNavigate={navigate} />;
+      case 'track-order': return <TrackOrder onNavigate={navigate} />;
+      case 'order-confirmation': return <OrderConfirmation orderId={orderId} onNavigate={navigate} />;
       default: return <Home onNavigate={navigate} />;
     }
   };

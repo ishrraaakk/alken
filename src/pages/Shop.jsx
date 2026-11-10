@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { ProductDB } from '../database';
 import { CartState } from '../cart';
+import { WishlistState } from '../wishlist';
 import FilterSidebar from '../components/FilterSidebar';
 import '../components/FilterSidebar.css';
 
@@ -23,9 +24,7 @@ export default function Shop({ onNavigate }) {
   const [sortBy, setSortBy] = useState('featured');
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  const [wishlist, setWishlist] = useState(() => {
-    try { return JSON.parse(localStorage.getItem('crouton_alpha_wishlist') || '[]'); } catch (_) { return []; }
-  });
+  const [wishlist, setWishlist] = useState(() => WishlistState.list());
 
   const allProducts = useMemo(() => ProductDB.list('All'), [],);
   const maxPrice = useMemo(() => Math.max(...allProducts.map(p => p.price), 0), [allProducts]);
@@ -39,13 +38,14 @@ export default function Shop({ onNavigate }) {
     return Array.from(set).sort();
   }, [allProducts]);
 
+  useEffect(() => {
+    const unsub = WishlistState.subscribe(setWishlist);
+    return unsub;
+  }, []);
+
   const toggleWishlist = (id, e) => {
     e?.stopPropagation();
-    setWishlist(prev => {
-      const next = prev.includes(id) ? prev.filter(i => i !== id) : [...prev, id];
-      try { localStorage.setItem('crouton_alpha_wishlist', JSON.stringify(next)); } catch (_) {}
-      return next;
-    });
+    WishlistState.toggle(id);
   };
 
   const items = useMemo(() => {

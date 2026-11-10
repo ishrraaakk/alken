@@ -277,27 +277,30 @@
   right: 0.85rem;
   width: 32px;
   height: 32px;
-  border-radius: 50%;
-  background: rgba(18, 15, 23, 0.75);
-  border: var(--border);
-  color: var(--color-charcoal-soft);
+  background: none;
+  border: none;
+  color: rgba(255, 255, 255, 0.7);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
   z-index: 2;
-  transition: background var(--duration-fast) ease, color var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  transition: color var(--duration-fast) ease, transform var(--duration-fast) ease;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5));
 }
 
 .product-card__wishlist-btn:hover {
-  background: var(--color-surface);
-  color: var(--color-charcoal);
-  border-color: var(--color-accent);
+  color: #fff;
+  transform: scale(1.15);
 }
 
 .product-card__wishlist-btn.is-wishlisted {
-  color: var(--color-error-text);
-  border-color: var(--color-error-text);
+  color: var(--color-error);
+}
+
+.product-card__wishlist-btn.is-wishlisted:hover {
+  color: var(--color-error);
+  transform: scale(1.15);
 }
 
 .product-card__content {
