@@ -19,9 +19,7 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
     { id: 'shop', label: 'Shop', path: '#catalog' },
     { id: 'repair', label: 'Repair Services', path: '#repair-services' },
     { id: 'book', label: 'Book a Repair', path: '#book-repair' },
-    { id: 'about', label: 'About Us', path: '#about' },
     { id: 'contact', label: 'Contact', path: '#contact' },
-    { id: 'account', label: 'Account', path: '#account' },
   ];
   if (isAdmin) navItems.push({ id: 'admin', label: 'Admin', path: '#admin' });
 

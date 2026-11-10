@@ -142,11 +142,11 @@
   .site-header { padding: 0 24px; }
   .brand { margin-right: 0; }
   .header-utils { margin-left: auto; }
-  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .product-grid:not(.product-grid--shop) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1024px) {
-  .product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .product-grid:not(.product-grid--shop) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 
 /* Tablet portrait / large phone (≤768) */
@@ -159,7 +159,7 @@
 @media (max-width: 768px) {
   :root { --nav-height: 64px; --space-gutter: 1.1rem; }
 
-  .product-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+  .product-grid:not(.product-grid--shop) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
   .catalog__inner, .collection-strip__inner, .editorial__inner, .hero__inner {
     padding-left: var(--space-gutter); padding-right: var(--space-gutter);
   }
