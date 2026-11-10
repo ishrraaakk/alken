@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { ProductDB, LOW_STOCK_THRESHOLD, CANONICAL_CATEGORIES } from '../database';
-import { AuthDB } from '../auth';
+import { useState } from 'react';
+import { ProductDB, LOW_STOCK_THRESHOLD, CANONICAL_CATEGORIES } from '../lib/database';
+import { AuthDB } from '../lib/auth';
 import GlideSelect from '../components/GlideSelect';
 
 export default function Admin({ onNavigate }) {

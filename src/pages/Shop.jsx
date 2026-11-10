@@ -1,11 +1,6 @@
-import { useState, useEffect, useMemo } from 'react';
-import { ProductDB } from '../database';
-import { CartState } from '../cart';
-import { WishlistState } from '../wishlist';
-import FilterSidebar from '../components/FilterSidebar';
-import '../components/FilterSidebar.css';
-
-const DEFAULT_PRICE_RANGE = { min: 0, max: 5000 };
+import { useState, useEffect } from 'react';
+import { ProductDB } from '../lib/database';
+import { CartState } from '../lib/cart';
 
 export default function Shop({ onNavigate }) {
   const [category, setCategory] = useState('All');

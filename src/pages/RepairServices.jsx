@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { REPAIR_DB } from '../repair-db';
+import { REPAIR_DB } from '../lib/repair-db';
 import Reveal from '../components/Reveal';
 
 const STEPS = ['Device', 'Brand', 'Model', 'Issue', 'Price'];
