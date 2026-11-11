@@ -3,7 +3,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import CursorGridBackgroundComponent from './components/CursorGridBackground';
 import CartDrawer from './components/CartDrawer';
-import Checkout from './components/Checkout';
+import SignIn from './components/SignIn';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ProductDetail from './pages/ProductDetail';
@@ -13,6 +13,10 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Account from './pages/Account';
 import Admin from './pages/Admin';
+import CheckoutPage from './pages/CheckoutPage';
+import Wishlist from './pages/Wishlist';
+import TrackOrderPage from './pages/TrackOrder';
+import OrderConfirmation from './pages/OrderConfirmation';
 import { AuthDB } from './lib/auth';
 import { CartState } from './lib/cart';
 import { saveShopFilters } from './lib/shop-filters';
@@ -36,6 +40,10 @@ const HASH_TO_VIEW = {
   '#contact': 'contact',
   '#account': 'account',
   '#admin': 'admin',
+  '#checkout': 'checkout',
+  '#wishlist': 'wishlist',
+  '#track-order': 'track-order',
+  '#order-confirmation': 'order-confirmation',
 };
 const VIEW_TO_HASH = {
   home: '#/',
@@ -46,6 +54,11 @@ const VIEW_TO_HASH = {
   contact: '#contact',
   account: '#account',
   admin: '#admin',
+  signin: '#signin',
+  checkout: '#checkout',
+  wishlist: '#wishlist',
+  'track-order': '#track-order',
+  'order-confirmation': '#order-confirmation',
 };
 
 function parseRoute(hash = window.location.hash) {
@@ -80,11 +93,8 @@ export default function App() {
   const [shopCategoryHint, setShopCategoryHint] = useState(initial.shopCategory);
   const [pageKey, setPageKey] = useState(0);
   const [cartOpen, setCartOpen] = useState(false);
-  const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [cartCount, setCartCount] = useState(CartState.count());
-  const [wishlistCount, setWishlistCount] = useState(() => {
-    try { return (JSON.parse(localStorage.getItem('crouton_alpha_wishlist') || '[]')).length; } catch (_) { return 0; }
-  });
+  const [wishlistCount, setWishlistCount] = useState(WishlistState.count());
   const [isAdmin] = useState(AuthDB.isAdmin());
   const pendingScrollRef = useRef(null);
   const viewRef = useRef(view);
@@ -141,15 +151,20 @@ export default function App() {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  /* Auto-close cart drawer when navigating to checkout (via hash change or direct navigation) */
+  useEffect(() => {
+    if (view === 'checkout') {
+      closeCart();
+    }
+  }, [view]);
+
   useEffect(() => {
     const unsubCart = CartState.subscribe(() => setCartCount(CartState.count()));
     return () => { unsubCart?.(); };
   }, []);
 
   useEffect(() => {
-    const unsubWishlist = CartState.subscribe(() => {
-      try { setWishlistCount((JSON.parse(localStorage.getItem('crouton_alpha_wishlist') || '[]')).length); } catch (_) { setWishlistCount(0); }
-    });
+    const unsubWishlist = WishlistState.subscribe(() => setWishlistCount(WishlistState.count()));
     return () => { unsubWishlist?.(); };
   }, []);
 
@@ -166,12 +181,15 @@ export default function App() {
 
   const openCart = () => setCartOpen(true);
   const closeCart = () => setCartOpen(false);
-  const goToCheckout = () => { setCartOpen(false); setCheckoutOpen(true); };
-  const goBackToCart = () => setCheckoutOpen(false);
+  const goToCheckout = () => { closeCart(); navigate('checkout'); };
 
   const headerView = view === 'product' ? 'shop' : view;
 
   const renderView = () => {
+    const orderId = view === 'order-confirmation'
+      ? window.location.hash.replace('#order-confirmation/', '')
+      : null;
+
     switch (view) {
       case 'shop':
         return (
@@ -196,6 +214,10 @@ export default function App() {
       case 'contact': return <Contact onNavigate={navigate} />;
       case 'account': return <Account onNavigate={navigate} />;
       case 'admin': return <Admin onNavigate={navigate} />;
+      case 'checkout': return <CheckoutPage onNavigate={navigate} onClose={() => navigate('shop')} />;
+      case 'wishlist': return <Wishlist onNavigate={navigate} />;
+      case 'track-order': return <TrackOrderPage onNavigate={navigate} />;
+      case 'order-confirmation': return <OrderConfirmation orderId={orderId} onNavigate={navigate} />;
       default: return <Home onNavigate={navigate} />;
     }
   };
@@ -209,7 +231,6 @@ export default function App() {
       </div>
       <Footer onNavigate={navigate} view={headerView} />
       <CartDrawer isOpen={cartOpen} onClose={closeCart} onCheckout={goToCheckout} />
-      <Checkout isOpen={checkoutOpen} onClose={closeCart} onBack={goBackToCart} />
     </>
   );
 }
