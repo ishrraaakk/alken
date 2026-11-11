@@ -259,6 +259,7 @@
   position: absolute;
   top: 0.85rem;
   left: 0.85rem;
+  z-index: 1;
   font-size: 0.68rem;
   font-weight: 600;
   letter-spacing: 0.12em;
