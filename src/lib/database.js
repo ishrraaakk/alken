@@ -87,12 +87,30 @@ export const DB_PRODUCTS = [
   { id: "CA-PSU-002", title: "Apex Volt 650W Bronze", description: "Semi-modular 80+ Bronze for mid-range gaming builds.", price: 79, category: "Power Supply", brand: "Apex", imageUrl: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&q=80&auto=format&fit=crop", stock: 40 },
   { id: "CA-PSU-003", title: "Monolith Rail 1000W Platinum", description: "Premium modular PSU for high-end multi-GPU / creator rigs.", price: 229, category: "Power Supply", brand: "Monolith", imageUrl: "https://images.unsplash.com/photo-1555617981-dac3880eac6e?w=800&q=80&auto=format&fit=crop", stock: 8 },
 
-  /* —— Accessories —— */
-  { id: "CA-ACC-001", title: "Vertex Desk Mat XL", description: "900×400mm stitched-edge cloth pad, water-resistant surface.", price: 29, category: "Accessories", brand: "Vertex", imageUrl: "https://images.unsplash.com/photo-1615663245857-ac93bb7cde72?w=800&q=80&auto=format&fit=crop", stock: 80 },
-  { id: "CA-ACC-002", title: "Halo USB-C Hub 7-in-1", description: "HDMI 4K, SD/microSD, dual USB-A, 100W pass-through charging.", price: 49, category: "Accessories", brand: "Halo", imageUrl: "https://images.unsplash.com/photo-1625948515291-69613efd103f?w=800&q=80&auto=format&fit=crop", stock: 45 },
-  { id: "CA-ACC-003", title: "Arctic Headset Stand RGB", description: "Weighted aluminum stand with USB hub and ambient RGB base.", price: 34, category: "Accessories", brand: "Arctic", imageUrl: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800&q=80&auto=format&fit=crop", stock: 22 },
-  { id: "CA-ACC-004", title: "Monolith Cable Kit White", description: "Sleeved extension kit for clean builds — 24-pin, EPS, PCIe.", price: 45, category: "Accessories", brand: "Monolith", imageUrl: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800&q=80&auto=format&fit=crop", stock: 18 },
-  { id: "CA-ACC-005", title: "Slate Tool Kit + Thermal Paste", description: "PC builder toolkit with magnetic bits and 3.5g thermal paste.", price: 24, category: "Accessories", brand: "Slate", imageUrl: "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?w=800&q=80&auto=format&fit=crop", stock: 37 },
+  /* —— Keyboard Switches —— */
+  { id: "CA-KSW-001", title: "Vertex Linear Switch Pack 70", description: "Pre-lubed linear switches, POM stem, factory film — drop-in for hot-swap boards.", price: 32, category: "Keyboard Switches", brand: "Vertex", imageUrl: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=800&q=80&auto=format&fit=crop", stock: 64 },
+  { id: "CA-KSW-002", title: "Arctic Tactile Thock Set 90", description: "Deep tactile switches with nylon housing for a muted thocky feel.", price: 39, category: "Keyboard Switches", brand: "Arctic", imageUrl: "https://images.unsplash.com/photo-1595225476474-87563907a212?w=800&q=80&auto=format&fit=crop", stock: 41 },
+  { id: "CA-KSW-003", title: "Monolith Silent Linear 35", description: "Silent linear switches for office builds — dampened stem rails.", price: 28, category: "Keyboard Switches", brand: "Monolith", imageUrl: "https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=800&q=80&auto=format&fit=crop", stock: 55 },
+
+  /* —— Mouse Switches —— */
+  { id: "CA-MSW-001", title: "Vertex Optical Switch Pair", description: "Optical click switches for ultralight mice — near-instant actuation.", price: 12, category: "Mouse Switches", brand: "Vertex", imageUrl: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80&auto=format&fit=crop", stock: 90 },
+  { id: "CA-MSW-002", title: "Apex TTC Gold Encoder Kit", description: "Hot-swap mouse main-click switches + scroll encoder refresh kit.", price: 18, category: "Mouse Switches", brand: "Apex", imageUrl: "https://images.unsplash.com/photo-1615663245857-ac93bb7cde72?w=800&q=80&auto=format&fit=crop", stock: 47 },
+  { id: "CA-MSW-003", title: "Halo Silent Click Pair", description: "Low-noise mechanical mouse switches for office and late-night play.", price: 14, category: "Mouse Switches", brand: "Halo", imageUrl: "https://images.unsplash.com/photo-1563297007-f6aa4c2e1a9a?w=800&q=80&auto=format&fit=crop", stock: 0 },
+
+  /* —— Keycaps —— */
+  { id: "CA-KEY-001", title: "Monolith PBT Doubleshot Set", description: "Cherry profile PBT set, doubleshot legends, 135 keys for most layouts.", price: 79, category: "Keycaps", brand: "Monolith", imageUrl: "https://images.unsplash.com/photo-1511467687778-d6d7acbdf2d6?w=800&q=80&auto=format&fit=crop", stock: 33 },
+  { id: "CA-KEY-002", title: "Arctic Cream MDA Kit", description: "MDA profile cream keycaps with complementary novelties and artisans blanks.", price: 95, category: "Keycaps", brand: "Arctic", imageUrl: "https://images.unsplash.com/photo-1601445638532-3c6f6c3aa1d6?w=800&q=80&auto=format&fit=crop", stock: 16 },
+  { id: "CA-KEY-003", title: "Vertex Shine-Through RGB Set", description: "ABS shine-through set optimized for south-facing RGB boards.", price: 45, category: "Keycaps", brand: "Vertex", imageUrl: "https://images.unsplash.com/photo-1541140532154-b024d705b90a?w=800&q=80&auto=format&fit=crop", stock: 52 },
+
+  /* —— Mouse Skates —— */
+  { id: "CA-SKT-001", title: "Vertex PTFE Skate Set", description: "0.8mm pure PTFE dots and rings for popular competitive mice.", price: 11, category: "Mouse Skates", brand: "Vertex", imageUrl: "https://images.unsplash.com/photo-1527814050087-3793815479db?w=800&q=80&auto=format&fit=crop", stock: 120 },
+  { id: "CA-SKT-002", title: "Apex Glass Skate Dots", description: "UHMWPE / glass hybrid skates for fast control pad tracking.", price: 16, category: "Mouse Skates", brand: "Apex", imageUrl: "https://images.unsplash.com/photo-1605773527852-c546a8583260?w=800&q=80&auto=format&fit=crop", stock: 68 },
+  { id: "CA-SKT-003", title: "Halo Tiger Ice V2 Kit", description: "Pre-cut tiger-style ice skates with alcohol wipe included.", price: 13, category: "Mouse Skates", brand: "Halo", imageUrl: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80&auto=format&fit=crop", stock: 74 },
+
+  /* —— Mouse Grip —— */
+  { id: "CA-GRP-001", title: "Vertex Grip Tape Kit", description: "DIY cut grip tape sheets for claw / fingertip shapes.", price: 9, category: "Mouse Grip", brand: "Vertex", imageUrl: "https://images.unsplash.com/photo-1615663245857-ac93bb7cde72?w=800&q=80&auto=format&fit=crop", stock: 95 },
+  { id: "CA-GRP-002", title: "Apex Pre-cut Side Grips", description: "Pre-cut rubber side grips for common esports shells.", price: 15, category: "Mouse Grip", brand: "Apex", imageUrl: "https://images.unsplash.com/photo-1563297007-f6aa4c2e1a9a?w=800&q=80&auto=format&fit=crop", stock: 58 },
+  { id: "CA-GRP-003", title: "Monolith Soft-Touch Sleeve", description: "Removable soft-touch grip sleeve — washable, no residue.", price: 19, category: "Mouse Grip", brand: "Monolith", imageUrl: "https://images.unsplash.com/photo-1527814050087-3793815479db?w=800&q=80&auto=format&fit=crop", stock: 27 },
 ];
 
 /* Derived category list for filter pills — keeps DB as single source of truth.
@@ -100,22 +118,24 @@ export const DB_PRODUCTS = [
    Admin (Add Product / edit item) always show the full set, even before
    any admin-added product exists. */
 export const CANONICAL_CATEGORIES = Object.freeze([
-  "Keyboard",
-  "Mouse",
   "CPU",
   "GPU",
-  "PC",
-  "Laptop",
-  "Monitor",
+  "Motherboard",
   "RAM",
   "Storage",
-  "Motherboard",
   "Cooling",
   "Case",
   "Power Supply",
-  "Accessories",
-  "Home",
-  "Tech",
+  "Laptop",
+  "PC",
+  "Keyboard",
+  "Mouse",
+  "Monitor",
+  "Keyboard Switches",
+  "Mouse Switches",
+  "Keycaps",
+  "Mouse Skates",
+  "Mouse Grip",
 ]);
 export const DB_CATEGORIES = Object.freeze([
   "All",
