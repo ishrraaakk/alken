@@ -3,18 +3,12 @@
    Demo build: localStorage-backed accounts + seeded demo data.
    ============================================================ */
 
+import { ProductDB } from './database.js';
+
 export const AuthDB = (() => {
   const USERS_KEY  = "alken_users";
   const ORDERS_KEY = "alken_orders";
   const SESSION_KEY = "alken_session";
-  let _ProductDB = null;
-  try {
-    import('./database.js').then((m) => { _ProductDB = m.ProductDB; globalThis.__PRODUCT_DB__ = m.ProductDB; }).catch(() => {});
-  } catch (_) {}
-  function ProductDBRef() {
-    if (_ProductDB) return _ProductDB;
-    try { return globalThis.__PRODUCT_DB__ || null; } catch (_) { return null; }
-  }
 
   /* ---------- robust sync hash with random salt ---------- */
   function hash(str, salt = "alken-salt-2026") {
@@ -147,7 +141,7 @@ export const AuthDB = (() => {
       const u = users.find((x) => x.email.toLowerCase() === String(email || "").trim().toLowerCase());
       if (!u || u.passHash !== hash(password)) throw new Error("Invalid email or password.");
       session = { userId: u.id, at: Date.now() }; write(SESSION_KEY, session);
-      return pub(u);
+      return Promise.resolve(pub(u));
     },
     signOut() { session = null; localStorage.removeItem(SESSION_KEY); },
     currentUser() { return session ? pub(users.find((u) => u.id === session.userId) ?? null) : null; },
@@ -165,14 +159,14 @@ export const AuthDB = (() => {
       const items = [];
       let subtotal = 0;
       for (const raw of payload.items || []) {
-        const it = ProductDBRef()?.getById(raw.id);
+        const it = ProductDB.getById(raw.id);
         if (!it) throw new Error(`Unknown product ${raw.id}.`);
         const qty = Math.max(0, Math.floor(Number(raw.qty) || 0));
         if (qty === 0) throw new Error(`${it.title} is out of stock or invalid quantity.`);
         if (qty > it.stock) throw new Error(`Not enough stock for ${it.title} (only ${it.stock} available).`);
         subtotal += it.price * qty;
-        it.stock -= qty;                    // ← deduct before persisting
-        items.push({ id: it.id, title: it.title, price: it.price, qty });
+        ProductDB.setStock(it.id, it.stock - qty);   // deduct + persist to localStorage
+        items.push({ id: it.id, title: it.title, price: it.price, qty, imageUrl: it.imageUrl });
       }
       if (subtotal === 0) throw new Error("Cart is empty or out of stock.");
 
@@ -188,14 +182,38 @@ export const AuthDB = (() => {
       };
       if (!shipping.email) throw new Error("An email is required to receive the receipt.");
 
+      const paymentMethod = String(payload.paymentMethod || "cod");
       const order = {
         orderId: "CA-" + Math.random().toString(36).slice(2, 8).toUpperCase(),
         userId: session.userId,
-        items, subtotal, total: subtotal, status: "Processing",
-        shipping, placedAt: new Date().toISOString(),
+        items,
+        subtotal: payload.subtotal,
+        total: payload.total,
+        discount: payload.discount || 0,
+        status: "New",
+        shipping,
+        shippingInfo: {
+          method: String(payload.shippingInfo?.method || "home"),
+          division: String(payload.shippingInfo?.division || ""),
+          district: String(payload.shippingInfo?.district || ""),
+          apartment: String(payload.shippingInfo?.apartment || ""),
+          instructions: String(payload.shippingInfo?.instructions || ""),
+        },
+        paymentMethod,
+        paymentStatus: paymentMethod === "cod" ? "Pending" : "Paid",
+        coupon: payload.coupon,
+        statusHistory: [{
+          prevStatus: null,
+          newStatus: "New",
+          timestamp: new Date().toISOString(),
+          adminId: session.userId,
+          note: "Order received",
+          internalNote: "",
+        }],
+        placedAt: new Date().toISOString(),
       };
       orders.unshift(order); persistOrders();
-      return order;
+      return Promise.resolve(order);
     },
     myOrders() {
       if (!session) return [];
@@ -213,13 +231,50 @@ export const AuthDB = (() => {
       if (!AuthDB.isAdmin()) throw new Error("Admin access required.");
       return [...orders].sort((a, b) => new Date(b.placedAt) - new Date(a.placedAt));
     },
-    setOrderStatus(orderId, status) {
+    setOrderStatus(orderId, status, options = {}) {
       if (!AuthDB.isAdmin()) throw new Error("Admin access required.");
-      if (!["Processing", "Shipped", "Delivered"].includes(status)) throw new Error("Invalid status.");
+      const validStatuses = [
+        "New",
+        "Awaiting Confirmation",
+        "Confirmed",
+        "Processing",
+        "Ready for Dispatch",
+        "Shipped",
+        "Out for Delivery",
+        "Delivered",
+        "On Hold",
+        "Cancelled"
+      ];
+      if (!validStatuses.includes(status)) throw new Error("Invalid status.");
       const o = orders.find((x) => x.orderId === orderId);
       if (!o) throw new Error("Order not found.");
+
+      // Record status history
+      const prevStatus = o.status;
+      if (!o.statusHistory) o.statusHistory = [];
+      o.statusHistory.push({
+        prevStatus,
+        newStatus: status,
+        timestamp: new Date().toISOString(),
+        adminId: session?.userId || 'admin',
+        note: options.note || '',
+        internalNote: options.internalNote || ''
+      });
+
       o.status = status;
       o.statusUpdated = `Updated by admin · ${new Date().toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}`;
+
+      // Handle special statuses
+      if (status === 'Delivered') {
+        o.deliveredAt = new Date().toISOString();
+      }
+      if (status === 'Cancelled') {
+        o.cancellationReason = options.cancellationReason || '';
+      }
+      if (status === 'On Hold') {
+        o.holdReason = options.holdReason || '';
+      }
+
       persistOrders();
       return o;
     },
@@ -228,7 +283,7 @@ export const AuthDB = (() => {
       return {
         grossRevenue: orders.reduce((s, o) => s + (o.total || 0), 0),
         totalOrders: orders.length,
-        lowStockCount: ProductDBRef() ? ProductDBRef().lowStockCount() : 0,
+        lowStockCount: ProductDB.lowStockCount(),
       };
     },
   };

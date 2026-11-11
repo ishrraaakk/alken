@@ -30,10 +30,10 @@
     "semantic_hash": "57dd169b6bca4f42ff71ef0249c828fa"
   },
   "package.json": {
-    "mtime": 1793922580.695137,
-    "seen": 1793955832.3890846,
-    "ast_hash": "d202fe9866a56fe0f19580f3c448c418",
-    "semantic_hash": "d202fe9866a56fe0f19580f3c448c418"
+    "mtime": 1793976796.1918044,
+    "seen": 1794151288.8712523,
+    "ast_hash": "b991d606c959e0c310babf57fcc02cfd",
+    "semantic_hash": "b991d606c959e0c310babf57fcc02cfd"
   },
   "repair-db.js": {
     "mtime": 1793896245.949655,
@@ -78,10 +78,10 @@
     "semantic_hash": "51c6ebaa266746b694c23301c9c1d22e"
   },
   "src/components/Footer.jsx": {
-    "mtime": 1793953895.603678,
-    "seen": 1793955832.389093,
-    "ast_hash": "c14531722df5e220405a24f92ffc4137",
-    "semantic_hash": "c14531722df5e220405a24f92ffc4137"
+    "mtime": 1793969329.7222164,
+    "seen": 1794151288.8712692,
+    "ast_hash": "883e691b91b91ed436cfcbabe78dea87",
+    "semantic_hash": "883e691b91b91ed436cfcbabe78dea87"
   },
   "src/components/GlideSelect.jsx": {
     "mtime": 1793955294.1562417,
@@ -90,10 +90,10 @@
     "semantic_hash": "135d631cc18ab32647951bb163abde17"
   },
   "src/components/Header.jsx": {
-    "mtime": 1793953883.8312843,
-    "seen": 1793955832.3890948,
-    "ast_hash": "b1d95f64ed2c7775da2b1f5971a0cde0",
-    "semantic_hash": "b1d95f64ed2c7775da2b1f5971a0cde0"
+    "mtime": 1793991726.9343388,
+    "seen": 1794151288.8712728,
+    "ast_hash": "0c06c78fc7b61cd00fe8b7215a7aeab1",
+    "semantic_hash": "0c06c78fc7b61cd00fe8b7215a7aeab1"
   },
   "src/components/Reveal.jsx": {
     "mtime": 1793931391.4760354,
@@ -114,16 +114,16 @@
     "semantic_hash": "c1b78879f88ece71c0ce1a0856bd12b4"
   },
   "src/main.jsx": {
-    "mtime": 1793931415.0904498,
-    "seen": 1793955832.3890984,
-    "ast_hash": "90d8638c7559c7c2159212ef4c861f5e",
-    "semantic_hash": "90d8638c7559c7c2159212ef4c861f5e"
+    "mtime": 1793986794.8897493,
+    "seen": 1794151288.8712802,
+    "ast_hash": "8c7d35dd0f817db039295d0dab64b0a4",
+    "semantic_hash": "8c7d35dd0f817db039295d0dab64b0a4"
   },
   "src/pages/About.jsx": {
-    "mtime": 1793926550.596586,
-    "seen": 1793955832.3890994,
-    "ast_hash": "f84b3b2715debf082f4f39f20aa38c0e",
-    "semantic_hash": "f84b3b2715debf082f4f39f20aa38c0e"
+    "mtime": 1793987374.6942787,
+    "seen": 1794151288.8712814,
+    "ast_hash": "6229346396aa3a5d1d0cb49268324fbe",
+    "semantic_hash": "6229346396aa3a5d1d0cb49268324fbe"
   },
   "src/pages/Account.jsx": {
     "mtime": 1793914240.6778219,
@@ -132,16 +132,16 @@
     "semantic_hash": "a873b0b4d68c5c28bf78a2be029cc20d"
   },
   "src/pages/Admin.jsx": {
-    "mtime": 1793955025.2741725,
-    "seen": 1793955832.3891013,
-    "ast_hash": "00cd064213bcce6e06c5c1388b1c8a82",
-    "semantic_hash": "00cd064213bcce6e06c5c1388b1c8a82"
+    "mtime": 1793989216.9155688,
+    "seen": 1794151288.871284,
+    "ast_hash": "be01d42d2ebea750335980eb49400cfe",
+    "semantic_hash": "be01d42d2ebea750335980eb49400cfe"
   },
   "src/pages/BookRepair.jsx": {
-    "mtime": 1793955025.2741725,
-    "seen": 1793955832.3891022,
-    "ast_hash": "ebe1e8ec3de0b271d79b2cc68ccef4e4",
-    "semantic_hash": "ebe1e8ec3de0b271d79b2cc68ccef4e4"
+    "mtime": 1793989192.638785,
+    "seen": 1794151288.8712852,
+    "ast_hash": "f7eafa77b8417ff5e577ae30df9706e7",
+    "semantic_hash": "f7eafa77b8417ff5e577ae30df9706e7"
   },
   "src/pages/Contact.jsx": {
     "mtime": 1793955025.2741725,
@@ -150,22 +150,22 @@
     "semantic_hash": "33b22f34ac80ea21902769257a1ab9d0"
   },
   "src/pages/Home.jsx": {
-    "mtime": 1793954033.8796847,
-    "seen": 1793955832.389104,
-    "ast_hash": "b6525694c7d12e7d7269887af8d0026d",
-    "semantic_hash": "b6525694c7d12e7d7269887af8d0026d"
+    "mtime": 1793991713.0467947,
+    "seen": 1794151288.8712878,
+    "ast_hash": "0d7a13bb6239612fe2e5a842c6bd06b0",
+    "semantic_hash": "0d7a13bb6239612fe2e5a842c6bd06b0"
   },
   "src/pages/RepairServices.jsx": {
-    "mtime": 1793953971.2504013,
-    "seen": 1793955832.3891048,
+    "mtime": 1793974005.7898161,
+    "seen": 1794151288.8712885,
     "ast_hash": "c84a1ba89cd3be3c7230c02c879eedeb",
     "semantic_hash": "c84a1ba89cd3be3c7230c02c879eedeb"
   },
   "src/pages/Shop.jsx": {
-    "mtime": 1793926884.8271036,
-    "seen": 1793955832.3891056,
-    "ast_hash": "d10bc7d5578ba91bc486af35a6c6bd26",
-    "semantic_hash": "d10bc7d5578ba91bc486af35a6c6bd26"
+    "mtime": 1794148552.3029344,
+    "seen": 1794151288.87129,
+    "ast_hash": "2ecaa2d1955244fda163d0e9bf11ca74",
+    "semantic_hash": "2ecaa2d1955244fda163d0e9bf11ca74"
   },
   "src/repair-db.js": {
     "mtime": 1793904273.5088348,
@@ -192,8 +192,8 @@
     "semantic_hash": "7014e81581d427703dba666ea1deb3db"
   },
   "vite.config.js": {
-    "mtime": 1793908124.3332715,
-    "seen": 1793955832.3891098,
+    "mtime": 1793986661.6318493,
+    "seen": 1794151288.871296,
     "ast_hash": "1b486d0f31727de249fb11ead13c6871",
     "semantic_hash": "1b486d0f31727de249fb11ead13c6871"
   },
@@ -202,5 +202,47 @@
     "seen": 1793955832.3891108,
     "ast_hash": "80cdc4af4e89bf9e236eba82b7843991",
     "semantic_hash": "80cdc4af4e89bf9e236eba82b7843991"
+  },
+  ".claude/launch.json": {
+    "mtime": 1793992327.7320604,
+    "seen": 1794151288.8712301,
+    "ast_hash": "db3f1e0ef6455b48c42196fb0436daa8",
+    "semantic_hash": "db3f1e0ef6455b48c42196fb0436daa8"
+  },
+  ".claude/settings.local.json": {
+    "mtime": 1794056769.4800835,
+    "seen": 1794151288.8712358,
+    "ast_hash": "a22a02d2462402170c208ca66e2be89c",
+    "semantic_hash": "a22a02d2462402170c208ca66e2be89c"
+  },
+  "scripts/hf-teardown.sh": {
+    "mtime": 1793985802.522428,
+    "seen": 1794151288.8712554,
+    "ast_hash": "cebea464421908008de851f5c1031231",
+    "semantic_hash": "cebea464421908008de851f5c1031231"
+  },
+  "src/components/BranchedMenu.jsx": {
+    "mtime": 1794148244.8801236,
+    "seen": 1794151288.8712616,
+    "ast_hash": "450a13b9cddb62f17b2a4b6adfe57176",
+    "semantic_hash": "450a13b9cddb62f17b2a4b6adfe57176"
+  },
+  "src/components/FilterSidebar.jsx": {
+    "mtime": 1794148343.095173,
+    "seen": 1794151288.8712678,
+    "ast_hash": "4f4b09cf63eb411144f71fc1c4a42bd7",
+    "semantic_hash": "4f4b09cf63eb411144f71fc1c4a42bd7"
+  },
+  "src/components/GradientASCII.jsx": {
+    "mtime": 1793989707.5916014,
+    "seen": 1794151288.8712716,
+    "ast_hash": "eec394d7d7db68fea09d885e50befa5f",
+    "semantic_hash": "eec394d7d7db68fea09d885e50befa5f"
+  },
+  "src/components/Teardown3D.jsx": {
+    "mtime": 1793986984.2492957,
+    "seen": 1794151288.8712757,
+    "ast_hash": "58bcb87dc7f0b2ba0da11f502d9a1cc1",
+    "semantic_hash": "58bcb87dc7f0b2ba0da11f502d9a1cc1"
   }
 }

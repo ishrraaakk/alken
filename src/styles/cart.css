@@ -19,9 +19,9 @@
 .drawer.is-open .drawer__scrim { opacity: 1; }
 
 .drawer__panel {
-  position: absolute; top: 0; right: 0;
+  position: absolute; top: var(--header-height); right: 0;
   width: min(420px, 92vw);
-  height: 100dvh;
+  height: calc(100dvh - var(--header-height));
   background: var(--color-porcelain);
   border-left: var(--border-strong);
   display: flex; flex-direction: column;
@@ -37,12 +37,13 @@
 }
 .drawer__title { font-size: 1rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
 .drawer__close {
-  width: 36px; height: 36px; display: grid; place-items: center;
-  border: var(--border-strong); border-radius: 50%;
-  background: var(--color-surface);
-  font-size: 1.1rem; line-height: 1;
+  width: 36px; height: 36px;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: none; border-radius: 0;
+  font-size: 1.25rem; line-height: 1; padding: 0; cursor: pointer;
+  color: var(--color-charcoal); transition: color var(--duration-fast) var(--ease-out);
 }
-.drawer__close:hover { background: var(--color-accent); color: #120F17; }
+.drawer__close:hover { color: var(--color-accent); }
 
 .drawer__items {
   flex: 1; overflow-y: auto;
