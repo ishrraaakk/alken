@@ -3,9 +3,50 @@ import { ProductDB } from '../lib/database';
 import { CartState } from '../lib/cart';
 import { WishlistState } from '../wishlist';
 import FilterSidebar, { DEFAULT_PRICE_RANGE } from '../components/FilterSidebar';
+import GlideSelect from '../components/GlideSelect';
 
-export default function Shop({ onNavigate }) {
-  const [category, setCategory] = useState('All');
+const PAGE_SIZE_OPTIONS = [20, 60, 90];
+const PAGE_SIZE_KEY = 'alken_shop_page_size';
+const SORT_OPTIONS = [
+  { value: 'featured', label: 'Featured' },
+  { value: 'newest', label: 'Newest' },
+  { value: 'price-asc', label: 'Price: Low to High' },
+  { value: 'price-desc', label: 'Price: High to Low' },
+  { value: 'name-asc', label: 'Name: A–Z' },
+];
+const PAGE_SIZE_SELECT_OPTIONS = PAGE_SIZE_OPTIONS.map((size) => ({
+  value: String(size),
+  label: String(size),
+}));
+
+function productBrand(p) {
+  return p.brand || p.title.split(' ')[0] || '';
+}
+
+function readPageSize() {
+  try {
+    const raw = Number(localStorage.getItem(PAGE_SIZE_KEY));
+    if (PAGE_SIZE_OPTIONS.includes(raw)) return raw;
+  } catch (_) {}
+  return 20;
+}
+
+function buildPageList(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, total, current, current - 1, current + 1]);
+  if (current <= 3) [2, 3, 4].forEach((n) => pages.add(n));
+  if (current >= total - 2) [total - 3, total - 2, total - 1].forEach((n) => pages.add(n));
+  const sorted = [...pages].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const result = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] > 1) result.push('…');
+    result.push(n);
+  });
+  return result;
+}
+
+export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartClick }) {
+  const [category, setCategory] = useState(() => categoryHint || 'All');
   const [search, setSearch] = useState(() => {
     try { return localStorage.getItem('alken_catalog_search') || ''; } catch (_) { return ''; }
   });
@@ -19,26 +60,49 @@ export default function Shop({ onNavigate }) {
   const [inStockOnly, setInStockOnly] = useState(false);
   const [selectedBrands, setSelectedBrands] = useState([]);
   const [sortBy, setSortBy] = useState('featured');
+  const [pageSize, setPageSize] = useState(readPageSize);
+  const [page, setPage] = useState(1);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
-
   const [wishlist, setWishlist] = useState(() => WishlistState.list());
 
-  const allProducts = useMemo(() => ProductDB.list('All'), [],);
-  const maxPrice = useMemo(() => Math.max(...allProducts.map(p => p.price), 0), [allProducts]);
+  const allProducts = useMemo(() => ProductDB.list('All'), []);
+  const maxPrice = useMemo(
+    () => Math.max(...allProducts.map((p) => p.price), DEFAULT_PRICE_RANGE.max),
+    [allProducts],
+  );
 
   const brands = useMemo(() => {
-    const set = new Set();
-    allProducts.forEach(p => {
-      const brand = p.title.split(' ')[0];
-      if (brand) set.add(brand);
-    });
-    return Array.from(set).sort();
-  }, [allProducts]);
+    const pool = category === 'All' ? allProducts : ProductDB.list(category);
+    return [...new Set(pool.map(productBrand).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  }, [allProducts, category]);
+
+  useEffect(() => {
+    if (categoryHint && categoryHint !== category) setCategory(categoryHint);
+  }, [categoryHint]);
+
+  useEffect(() => {
+    setSelectedBrands((prev) => prev.filter((b) => brands.includes(b)));
+  }, [brands]);
 
   useEffect(() => {
     const unsub = WishlistState.subscribe(setWishlist);
     return unsub;
   }, []);
+
+  useEffect(() => {
+    try {
+      if (search) localStorage.setItem('alken_catalog_search', search);
+      else localStorage.removeItem('alken_catalog_search');
+    } catch (_) {}
+  }, [search]);
+
+  useEffect(() => {
+    try { localStorage.setItem('alken_price_range', JSON.stringify(priceRange)); } catch (_) {}
+  }, [priceRange]);
+
+  useEffect(() => {
+    try { localStorage.setItem(PAGE_SIZE_KEY, String(pageSize)); } catch (_) {}
+  }, [pageSize]);
 
   const toggleWishlist = (id, e) => {
     e?.stopPropagation();
@@ -49,70 +113,56 @@ export default function Shop({ onNavigate }) {
     let base = ProductDB.list(category).filter((p) =>
       p.price >= priceRange.min &&
       p.price <= priceRange.max &&
-      (!inStockOnly || p.stock > 0)
+      (!inStockOnly || p.stock > 0),
     );
 
     if (selectedBrands.length > 0) {
-      base = base.filter(p => selectedBrands.some(b => p.title.startsWith(b)));
+      base = base.filter((p) => selectedBrands.includes(productBrand(p)));
     }
 
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      base = base.filter((p) => (p.title + ' ' + p.description + ' ' + p.category + ' ' + p.id).toLowerCase().includes(q));
+      base = base.filter((p) =>
+        [p.title, p.description, p.category, productBrand(p), p.id]
+          .join(' ')
+          .toLowerCase()
+          .includes(q),
+      );
     }
 
-    // Sorting
     return [...base].sort((a, b) => {
       if (sortBy === 'price-asc') return a.price - b.price;
       if (sortBy === 'price-desc') return b.price - a.price;
       if (sortBy === 'name-asc') return a.title.localeCompare(b.title);
       if (sortBy === 'newest') return (b.id.includes('CUSTOM') ? 1 : 0) - (a.id.includes('CUSTOM') ? 1 : 0);
-      return 0; // 'featured'
+      return 0;
     });
   }, [category, priceRange, inStockOnly, selectedBrands, search, sortBy]);
 
-function formatPrice(n) {
-  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });
-}
-
-function matchesQuery(product, query) {
-  if (!query) return true;
-  const haystack = [product.title, product.description, product.category, product.brand, product.id]
-    .join(' ')
-    .toLowerCase();
-  return query.split(/\s+/).filter(Boolean).every((token) => haystack.includes(token));
-}
-
-function sortProducts(list, sort) {
-  const next = [...list];
-  switch (sort) {
-    case 'price-asc':
-      return next.sort((a, b) => a.price - b.price);
-    case 'price-desc':
-      return next.sort((a, b) => b.price - a.price);
-    case 'name-asc':
-      return next.sort((a, b) => a.title.localeCompare(b.title));
-    case 'stock-desc':
-      return next.sort((a, b) => b.stock - a.stock);
-    default:
-      return next;
-  }
-}
-
-function normalizePriceRange(minStr, maxStr, bounds) {
-  let min = Number(minStr);
-  let max = Number(maxStr);
-  if (!Number.isFinite(min)) min = bounds.min;
-  if (!Number.isFinite(max)) max = bounds.max;
-  min = Math.max(0, min);
-  max = Math.max(0, max);
-  if (min > max) [min, max] = [max, min];
-  return { min, max };
-}
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
 
   useEffect(() => {
-    try { localStorage.setItem('alken_price_range', JSON.stringify(priceRange)); } catch (_) {}
-  }, [priceRange]);
+    setPage(1);
+  }, [category, priceRange, inStockOnly, selectedBrands, search, sortBy, pageSize]);
+
+  useEffect(() => {
+    if (page > totalPages) setPage(totalPages);
+  }, [page, totalPages]);
+
+  const pageItems = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return items.slice(start, start + pageSize);
+  }, [items, page, pageSize]);
+
+  const rangeStart = items.length === 0 ? 0 : (page - 1) * pageSize + 1;
+  const rangeEnd = Math.min(page * pageSize, items.length);
+  const pageList = buildPageList(page, totalPages);
+
+  const goToPage = (nextPage) => {
+    const clamped = Math.min(Math.max(1, nextPage), totalPages);
+    setPage(clamped);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });
 
@@ -122,54 +172,45 @@ function normalizePriceRange(minStr, maxStr, bounds) {
     setInStockOnly(false);
     setSelectedBrands([]);
     setSearch('');
+    setPage(1);
+  };
+
+  const openProduct = (id) => {
+    if (onOpenProduct) onOpenProduct(id);
+    else onNavigate?.('shop');
+  };
+
+  const sidebarProps = {
+    category,
+    setCategory,
+    priceRange,
+    setPriceRange,
+    inStockOnly,
+    setInStockOnly,
+    selectedBrands,
+    setSelectedBrands,
+    brands,
+    onClear: clearFilters,
+    itemCount: items.length,
+    maxPrice,
   };
 
   return (
-    <main className="account shop-page-redesign" aria-labelledby="shop-title">
-      {/* Main Two-Column Layout */}
+    <main className="shop-page-redesign" aria-labelledby="shop-title">
       <div className="shop-layout-container">
-        {/* Desktop Sidebar (always rendered, hidden via CSS on mobile) */}
         <div className="shop-layout__sidebar-desktop">
-          <FilterSidebar
-            category={category}
-            setCategory={setCategory}
-            priceRange={priceRange}
-            setPriceRange={setPriceRange}
-            inStockOnly={inStockOnly}
-            setInStockOnly={setInStockOnly}
-            selectedBrands={selectedBrands}
-            setSelectedBrands={setSelectedBrands}
-            brands={brands}
-            onClear={clearFilters}
-            itemCount={items.length}
-            maxPrice={maxPrice}
-          />
+          <FilterSidebar {...sidebarProps} />
         </div>
-      )}
 
-        {/* Mobile Filter Drawer (only renders when open) */}
         {mobileFilterOpen && (
           <FilterSidebar
-            category={category}
-            setCategory={setCategory}
-            priceRange={priceRange}
-            setPriceRange={setPriceRange}
-            inStockOnly={inStockOnly}
-            setInStockOnly={setInStockOnly}
-            selectedBrands={selectedBrands}
-            setSelectedBrands={setSelectedBrands}
-            brands={brands}
-            onClear={clearFilters}
-            itemCount={items.length}
-            maxPrice={maxPrice}
-            isOpen={true}
+            {...sidebarProps}
+            isOpen
             onClose={() => setMobileFilterOpen(false)}
           />
         )}
 
-        {/* Product Catalog Section */}
         <div className="shop-layout__content">
-          {/* Shop Toolbar */}
           <div className="shop-toolbar">
             <div className="shop-toolbar__left">
               <button
@@ -178,37 +219,49 @@ function normalizePriceRange(minStr, maxStr, bounds) {
                 onClick={() => setMobileFilterOpen(true)}
                 aria-label="Open filter menu"
               >
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3" /></svg>
                 <span>Filters</span>
                 {(category !== 'All' || inStockOnly || selectedBrands.length > 0 || priceRange.min > 0 || priceRange.max < maxPrice) && (
                   <span className="filter-badge-dot" />
                 )}
               </button>
               <span className="shop-toolbar__count">
-                <strong>{items.length}</strong> product{items.length !== 1 ? 's' : ''} found
+                {items.length === 0 ? (
+                  <>No products found</>
+                ) : (
+                  <>
+                    Showing <strong>{rangeStart}–{rangeEnd}</strong> of <strong>{items.length}</strong>
+                  </>
+                )}
               </span>
             </div>
 
             <div className="shop-toolbar__right">
-              <div className="shop-sort-wrap">
-                <label htmlFor="sort-select" className="shop-sort-label">Sort by:</label>
-                <select
-                  id="sort-select"
-                  className="shop-sort-select"
+              <div className="shop-sort-wrap shop-sort-wrap--page-size">
+                <span className="shop-sort-label" id="page-size-label">Per page:</span>
+                <GlideSelect
+                  options={PAGE_SIZE_SELECT_OPTIONS}
+                  value={String(pageSize)}
+                  onChange={(val) => setPageSize(Number(val))}
+                  ariaLabel="Products per page"
+                  placeholder="Per page"
+                  className="shop-glide-select"
+                />
+              </div>
+              <div className="shop-sort-wrap shop-sort-wrap--sort">
+                <span className="shop-sort-label" id="sort-label">Sort by:</span>
+                <GlideSelect
+                  options={SORT_OPTIONS}
                   value={sortBy}
-                  onChange={(e) => setSortBy(e.target.value)}
-                >
-                  <option value="featured">Featured</option>
-                  <option value="newest">Newest</option>
-                  <option value="price-asc">Price: Low to High</option>
-                  <option value="price-desc">Price: High to Low</option>
-                  <option value="name-asc">Name: A–Z</option>
-                </select>
+                  onChange={(val) => setSortBy(val)}
+                  ariaLabel="Sort products"
+                  placeholder="Sort by"
+                  className="shop-glide-select"
+                />
               </div>
             </div>
           </div>
 
-          {/* Active Filter Chips */}
           {(category !== 'All' || inStockOnly || selectedBrands.length > 0 || priceRange.min > 0 || priceRange.max < maxPrice || search) && (
             <div className="active-filters-bar" aria-label="Active filters">
               {category !== 'All' && (
@@ -217,10 +270,10 @@ function normalizePriceRange(minStr, maxStr, bounds) {
                   <button type="button" onClick={() => setCategory('All')} aria-label={`Remove category filter ${category}`}>×</button>
                 </span>
               )}
-              {selectedBrands.map(brand => (
+              {selectedBrands.map((brand) => (
                 <span key={brand} className="filter-chip">
                   Brand: {brand}
-                  <button type="button" onClick={() => setSelectedBrands(prev => prev.filter(b => b !== brand))} aria-label={`Remove brand filter ${brand}`}>×</button>
+                  <button type="button" onClick={() => setSelectedBrands((prev) => prev.filter((b) => b !== brand))} aria-label={`Remove brand filter ${brand}`}>×</button>
                 </span>
               ))}
               {(priceRange.min > 0 || priceRange.max < maxPrice) && (
@@ -237,7 +290,7 @@ function normalizePriceRange(minStr, maxStr, bounds) {
               )}
               {search && (
                 <span className="filter-chip">
-                  Search: "{search}"
+                  Search: &ldquo;{search}&rdquo;
                   <button type="button" onClick={() => setSearch('')} aria-label="Clear search filter">×</button>
                 </span>
               )}
@@ -247,18 +300,23 @@ function normalizePriceRange(minStr, maxStr, bounds) {
             </div>
           )}
 
-          {/* Product Grid */}
           <div className="product-grid-premium">
-            {items.map((p) => {
+            {pageItems.map((p) => {
               const isWishlisted = wishlist.includes(p.id);
-              const brandName = p.title.split(' ')[0];
+              const brandName = productBrand(p);
               return (
                 <article
                   key={p.id}
                   className="product-card-premium"
-                  onClick={() => {
-                    // Navigate to product detail or trigger quick view if desired
-                    onNavigate('shop');
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`View ${p.title}`}
+                  onClick={() => openProduct(p.id)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      openProduct(p.id);
+                    }
                   }}
                 >
                   <div className="product-card__image-container">
@@ -305,6 +363,7 @@ function normalizePriceRange(minStr, maxStr, bounds) {
                           e.stopPropagation();
                           if (CartState.qtyOf(p.id) < p.stock) {
                             CartState.add(p.id, 1);
+                            onCartClick?.();
                           }
                         }}
                         aria-label={`Add ${p.title} to cart`}
@@ -318,11 +377,10 @@ function normalizePriceRange(minStr, maxStr, bounds) {
             })}
           </div>
 
-          {/* Empty State */}
           {items.length === 0 && (
             <div className="catalog-empty-state">
               <div className="empty-state-icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" /></svg>
               </div>
               <h3>No products found</h3>
               <p>Try adjusting your filters, clearing search criteria, or selecting another category.</p>
@@ -331,409 +389,48 @@ function normalizePriceRange(minStr, maxStr, bounds) {
               </button>
             </div>
           )}
-        </div>
-      )}
 
-      {showMobileChrome && (
-        <button type="button" className="btn btn--primary shop-sheet__apply" onClick={onCloseMobile}>
-          Show {itemsCount} {itemsCount === 1 ? 'product' : 'products'}
-        </button>
-      )}
-    </div>
-  );
-}
+          {items.length > 0 && (
+            <nav className="shop-pagination" aria-label="Catalog pagination">
+              <button
+                type="button"
+                className="shop-pagination__btn"
+                disabled={page <= 1}
+                onClick={() => goToPage(page - 1)}
+              >
+                Previous
+              </button>
 
-export default function Shop({ onCartClick, onOpenProduct, categoryHint }) {
-  const categories = useMemo(
-    () => ProductDB.categories().filter((cat) => cat !== 'All'),
-    [],
-  );
-  const priceBounds = useMemo(() => {
-    const prices = ProductDB.list('All').map((p) => p.price);
-    return {
-      min: prices.length ? Math.min(...prices) : 0,
-      max: prices.length ? Math.max(...prices) : 0,
-    };
-  }, []);
-
-  const saved = useMemo(() => loadShopFilters(), []);
-
-  const [search, setSearch] = useState(() => {
-    try {
-      return localStorage.getItem('alken_catalog_search') || saved.search || '';
-    } catch (_) {
-      return saved.search || '';
-    }
-  });
-  const deferredSearch = useDeferredValue(search.trim().toLowerCase());
-  const [category, setCategory] = useState(() => {
-    if (categoryHint) return categoryHint;
-    return saved.category || 'All';
-  });
-  const [brand, setBrand] = useState(saved.brand || 'All');
-  const [availability, setAvailability] = useState(saved.availability || 'all');
-  const [sort, setSort] = useState(saved.sort || 'featured');
-  const [priceMin, setPriceMin] = useState(
-    saved.priceMin != null ? String(saved.priceMin) : String(priceBounds.min),
-  );
-  const [priceMax, setPriceMax] = useState(
-    saved.priceMax != null ? String(saved.priceMax) : String(priceBounds.max),
-  );
-  const [addedId, setAddedId] = useState(null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
-  useEffect(() => {
-    if (categoryHint && categoryHint !== category) setCategory(categoryHint);
-  }, [categoryHint]);
-
-  useEffect(() => {
-    try {
-      if (search) localStorage.setItem('alken_catalog_search', search);
-      else localStorage.removeItem('alken_catalog_search');
-    } catch (_) {}
-  }, [search]);
-
-  useEffect(() => {
-    saveShopFilters({
-      search,
-      category,
-      brand,
-      availability,
-      sort,
-      priceMin: Number(priceMin),
-      priceMax: Number(priceMax),
-    });
-  }, [search, category, brand, availability, sort, priceMin, priceMax]);
-
-  useEffect(() => {
-    const y = saved.scrollY || 0;
-    if (y > 0) {
-      const t = window.setTimeout(() => window.scrollTo({ top: y, behavior: 'auto' }), 40);
-      saveShopFilters({ scrollY: 0 });
-      return () => window.clearTimeout(t);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!filtersOpen) return;
-    const onKey = (e) => {
-      if (e.key === 'Escape') setFiltersOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.body.classList.add('is-locked');
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.classList.remove('is-locked');
-    };
-  }, [filtersOpen]);
-
-  const facetCounts = useMemo(() => {
-    const all = ProductDB.list('All');
-    const counts = { All: all.length };
-    categories.forEach((cat) => {
-      counts[cat] = all.filter((p) => p.category === cat).length;
-    });
-    return counts;
-  }, [categories]);
-
-  const chipCategories = useMemo(
-    () => categories.filter((cat) => facetCounts[cat] > 0),
-    [categories, facetCounts],
-  );
-
-  const brands = useMemo(() => ProductDB.brands(category), [category]);
-
-  const brandCounts = useMemo(() => {
-    const pool = ProductDB.list(category);
-    const counts = { All: pool.length };
-    brands.forEach((name) => {
-      counts[name] = pool.filter((p) => p.brand === name).length;
-    });
-    return counts;
-  }, [brands, category]);
-
-  // Drop brand if it isn't sold in the active category (e.g. NVIDIA on Keyboard).
-  useEffect(() => {
-    if (brand !== 'All' && !brands.includes(brand)) setBrand('All');
-  }, [brand, brands]);
-
-  const { min: effectiveMin, max: effectiveMax } = useMemo(
-    () => normalizePriceRange(priceMin, priceMax, priceBounds),
-    [priceMin, priceMax, priceBounds],
-  );
-
-  const items = useMemo(() => {
-    const list = ProductDB.list(category).filter((p) => {
-      if (brand !== 'All' && p.brand !== brand) return false;
-      if (!matchesQuery(p, deferredSearch)) return false;
-      if (availability === 'in-stock' && p.stock <= 0) return false;
-      if (availability === 'out' && p.stock > 0) return false;
-      if (p.price < effectiveMin || p.price > effectiveMax) return false;
-      return true;
-    });
-    return sortProducts(list, sort);
-  }, [category, brand, deferredSearch, availability, effectiveMin, effectiveMax, sort]);
-
-  const activeFilters = useMemo(() => {
-    const chips = [];
-    if (category !== 'All') chips.push({ key: 'category', label: category });
-    if (brand !== 'All') chips.push({ key: 'brand', label: brand });
-    if (deferredSearch) chips.push({ key: 'search', label: `“${search.trim()}”` });
-    if (availability === 'in-stock') chips.push({ key: 'availability', label: 'In stock' });
-    if (availability === 'out') chips.push({ key: 'availability', label: 'Out of stock' });
-    if (effectiveMin > priceBounds.min || effectiveMax < priceBounds.max) {
-      chips.push({ key: 'price', label: `${formatPrice(effectiveMin)}–${formatPrice(effectiveMax)}` });
-    }
-    return chips;
-  }, [category, brand, deferredSearch, search, availability, effectiveMin, effectiveMax, priceBounds]);
-
-  const clearFilters = () => {
-    setSearch('');
-    setCategory('All');
-    setBrand('All');
-    setAvailability('all');
-    setSort('featured');
-    setPriceMin(String(priceBounds.min));
-    setPriceMax(String(priceBounds.max));
-  };
-
-  const removeChip = (key) => {
-    if (key === 'category') setCategory('All');
-    if (key === 'brand') setBrand('All');
-    if (key === 'search') setSearch('');
-    if (key === 'availability') setAvailability('all');
-    if (key === 'price') {
-      setPriceMin(String(priceBounds.min));
-      setPriceMax(String(priceBounds.max));
-    }
-  };
-
-  const onPriceBlur = () => {
-    const next = normalizePriceRange(priceMin, priceMax, priceBounds);
-    setPriceMin(String(next.min));
-    setPriceMax(String(next.max));
-  };
-
-  const goToProduct = (id) => {
-    saveShopFilters({
-      search,
-      category,
-      brand,
-      availability,
-      sort,
-      priceMin: Number(priceMin),
-      priceMax: Number(priceMax),
-      scrollY: window.scrollY,
-    });
-    onOpenProduct?.(id);
-  };
-
-  const handleAdd = (product, e) => {
-    e?.stopPropagation?.();
-    e?.preventDefault?.();
-    if (product.stock === 0) return;
-    if (CartState.qtyOf(product.id) >= product.stock) return;
-    CartState.add(product.id, 1);
-    setAddedId(product.id);
-    window.setTimeout(() => setAddedId((id) => (id === product.id ? null : id)), 900);
-  };
-
-  const filterProps = {
-    search,
-    setSearch,
-    category,
-    brand,
-    setBrand,
-    availability,
-    setAvailability,
-    priceMin,
-    setPriceMin,
-    priceMax,
-    setPriceMax,
-    onPriceBlur,
-    brands,
-    brandCounts,
-    activeFilters,
-    clearFilters,
-    removeChip,
-    itemsCount: items.length,
-  };
-
-  return (
-    <main className="shop" aria-labelledby="shop-title">
-      <header className="shop__top">
-        <div className="shop__top-copy">
-          <nav className="shop__breadcrumb" aria-label="Breadcrumb">
-            <span>Home</span>
-            <span aria-hidden="true">/</span>
-            <span>Shop</span>
-            {category !== 'All' && (
-              <>
-                <span aria-hidden="true">/</span>
-                <span>{category}</span>
-              </>
-            )}
-          </nav>
-          <h1 className="shop__title" id="shop-title">
-            {category === 'All' ? 'Shop' : category}
-          </h1>
-          <p className="shop__count shop__count--top" aria-live="polite">
-            <strong>{items.length}</strong>
-            {' '}
-            {items.length === 1 ? 'product' : 'products'}
-            {deferredSearch ? ` · “${search.trim()}”` : ''}
-          </p>
-        </div>
-        <div className="shop__top-actions">
-          <button
-            type="button"
-            className="shop-filters-btn"
-            onClick={() => setFiltersOpen(true)}
-            aria-expanded={filtersOpen}
-          >
-            Filters
-            {activeFilters.length > 0 && (
-              <span className="shop-filters-btn__badge">{activeFilters.length}</span>
-            )}
-          </button>
-          <label className="shop-sort shop-sort--top">
-            <span className="sr-only">Sort by</span>
-            <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products">
-              {SORT_OPTIONS.map((opt) => (
-                <option key={opt.value} value={opt.value}>{opt.label}</option>
-              ))}
-            </select>
-          </label>
-        </div>
-      </header>
-
-      <div className="shop-cat-strip" aria-label="Shop by category">
-        <button
-          type="button"
-          className={`shop-cat-chip ${category === 'All' ? 'shop-cat-chip--active' : ''}`}
-          onClick={() => setCategory('All')}
-        >
-          All
-        </button>
-        {chipCategories.map((cat) => (
-          <button
-            key={cat}
-            type="button"
-            className={`shop-cat-chip ${category === cat ? 'shop-cat-chip--active' : ''}`}
-            onClick={() => setCategory(cat)}
-          >
-            {cat}
-            <span>{facetCounts[cat]}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="shop__layout">
-        <aside className="shop__sidebar shop__sidebar--desktop" aria-label="Catalog filters">
-          <FiltersPanel {...filterProps} showMobileChrome={false} />
-        </aside>
-
-        {filtersOpen && (
-          <div className="shop-sheet" role="dialog" aria-modal="true" aria-label="Filters">
-            <div className="shop-sheet__scrim" onClick={() => setFiltersOpen(false)} />
-            <div className="shop-sheet__panel">
-              <FiltersPanel
-                {...filterProps}
-                showMobileChrome
-                onCloseMobile={() => setFiltersOpen(false)}
-              />
-            </div>
-          </div>
-        )}
-
-        <section className="shop__results">
-          <div className="shop__toolbar shop__toolbar--desktop">
-            <p className="shop__count">
-              Showing <strong>{items.length}</strong>
-              {' '}
-              {items.length === 1 ? 'result' : 'results'}
-              {category !== 'All' ? ` in ${category}` : ''}
-            </p>
-            <label className="shop-sort">
-              <span>Sort by</span>
-              <select value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort products desktop">
-                {SORT_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+              <div className="shop-pagination__pages" role="list">
+                {pageList.map((entry, idx) => (
+                  entry === '…' ? (
+                    <span key={`ellipsis-${idx}`} className="shop-pagination__ellipsis" aria-hidden="true">…</span>
+                  ) : (
+                    <button
+                      key={entry}
+                      type="button"
+                      role="listitem"
+                      className={`shop-pagination__page ${page === entry ? 'is-active' : ''}`}
+                      aria-current={page === entry ? 'page' : undefined}
+                      onClick={() => goToPage(entry)}
+                    >
+                      {entry}
+                    </button>
+                  )
                 ))}
-              </select>
-            </label>
-          </div>
+              </div>
 
-          {activeFilters.length > 0 && (
-            <div className="shop-chips shop-chips--results">
-              {activeFilters.map((chip) => (
-                <button
-                  key={`top-${chip.key}-${chip.label}`}
-                  type="button"
-                  className="shop-chip"
-                  onClick={() => removeChip(chip.key)}
-                  aria-label={`Remove filter ${chip.label}`}
-                >
-                  {chip.label} <span aria-hidden="true">×</span>
-                </button>
-              ))}
-              <button type="button" className="shop-clear" onClick={clearFilters}>Clear all</button>
-            </div>
+              <button
+                type="button"
+                className="shop-pagination__btn"
+                disabled={page >= totalPages}
+                onClick={() => goToPage(page + 1)}
+              >
+                Next
+              </button>
+            </nav>
           )}
-
-          {items.length > 0 ? (
-            <div className="product-grid product-grid--shop">
-              {items.map((p, index) => (
-                <article
-                  key={p.id}
-                  className={`product-card product-card--shop product-card--dense ${addedId === p.id ? 'product-card--added' : ''}`}
-                  style={{ '--card-i': index }}
-                  tabIndex={0}
-                  role="link"
-                  aria-label={`View ${p.title}`}
-                  onClick={() => goToProduct(p.id)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      goToProduct(p.id);
-                    }
-                  }}
-                >
-                  <div className="product-card__image-wrap">
-                    <img className="product-card__image" src={p.imageUrl} alt="" loading="lazy" />
-                    <span className="product-card__category">{p.category}</span>
-                    {p.stock > 0 && p.stock <= 10 && (
-                      <span className="product-card__badge product-card__badge--low">Low stock</span>
-                    )}
-                    {p.stock === 0 && (
-                      <span className="product-card__badge product-card__badge--out">Sold out</span>
-                    )}
-                    <div className="product-card__shine" aria-hidden="true" />
-                  </div>
-                  <div className="product-card__body">
-                    <h3 className="product-card__title">{p.title}</h3>
-                    <div className="product-card__footer">
-                      <p className="product-card__price">{formatPrice(p.price)} <span>USD</span></p>
-                      <button
-                        className="btn--add"
-                        type="button"
-                        disabled={p.stock === 0}
-                        onClick={(e) => handleAdd(p, e)}
-                      >
-                        {p.stock === 0 ? 'Sold out' : addedId === p.id ? 'Added' : 'Add'}
-                      </button>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          ) : (
-            <div className="shop-empty">
-              <p className="catalog__empty">No products match these filters.</p>
-              <button type="button" className="btn btn--ghost" onClick={clearFilters}>Reset filters</button>
-            </div>
-          )}
-        </section>
+        </div>
       </div>
     </main>
   );

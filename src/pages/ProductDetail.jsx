@@ -229,12 +229,12 @@ export default function ProductDetail({ productId, onNavigate, onCartClick, onOp
       {related.length > 0 && (
         <section className="pdp__related" aria-labelledby="pdp-related-title">
           <h2 id="pdp-related-title">You may also like</h2>
-          <div className="product-grid product-grid--shop pdp__related-grid">
+          <div className="product-grid-premium pdp__related-grid">
             {related.map((p) => (
               <article
                 key={p.id}
-                className="product-card product-card--shop product-card--dense"
-                role="button"
+                className="product-card-premium"
+                role="link"
                 tabIndex={0}
                 aria-label={`View ${p.title}`}
                 onClick={() => onOpenProduct(p.id)}
@@ -245,14 +245,23 @@ export default function ProductDetail({ productId, onNavigate, onCartClick, onOp
                   }
                 }}
               >
-                <div className="product-card__image-wrap">
-                  <img className="product-card__image" src={p.imageUrl} alt="" loading="lazy" />
-                  <span className="product-card__category">{p.category}</span>
+                <div className="product-card__image-container">
+                  <span className="product-card__brand-badge">{p.category}</span>
+                  <img className="product-card__img" src={p.imageUrl} alt="" loading="lazy" />
                 </div>
-                <div className="product-card__body">
-                  <h3 className="product-card__title">{p.title}</h3>
+                <div className="product-card__content">
+                  <div className="product-card__meta-top">
+                    <span className="product-card__brand">{p.brand || p.category}</span>
+                    <span className={`product-card__stock-status ${p.stock === 0 ? 'is-out' : 'is-in'}`}>
+                      {p.stock === 0 ? 'Out of Stock' : `In stock · ${p.stock}`}
+                    </span>
+                  </div>
+                  <h3 className="product-card__name" title={p.title}>{p.title}</h3>
                   <div className="product-card__footer">
-                    <p className="product-card__price">{formatPrice(p.price)} <span>USD</span></p>
+                    <div className="product-card__price-wrap">
+                      <span className="product-card__current-price">{formatPrice(p.price)}</span>
+                      <span className="product-card__currency">USD</span>
+                    </div>
                   </div>
                 </div>
               </article>
