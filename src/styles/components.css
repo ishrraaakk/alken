@@ -5,6 +5,12 @@
 
 /* ---------- Sticky Header ---------- */
 
+/* Reserve space for the fixed header so page content never sits underneath it. */
+body > #root {
+  padding-top: var(--nav-height);
+  box-sizing: border-box;
+}
+
 .site-header {
   position: fixed;
   top: 0;

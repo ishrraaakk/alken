@@ -19,6 +19,7 @@ import TrackOrderPage from './pages/TrackOrder';
 import OrderConfirmation from './pages/OrderConfirmation';
 import { AuthDB } from './lib/auth';
 import { CartState } from './lib/cart';
+import { WishlistState } from './wishlist';
 import { saveShopFilters } from './lib/shop-filters';
 
 /* Hash routing:
