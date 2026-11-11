@@ -12,8 +12,13 @@ import About from './pages/About';
 import Contact from './pages/Contact';
 import Account from './pages/Account';
 import Admin from './pages/Admin';
+import CheckoutPage from './pages/CheckoutPage';
+import Wishlist from './pages/Wishlist';
+import TrackOrderPage from './pages/TrackOrder';
+import OrderConfirmation from './pages/OrderConfirmation';
 import { AuthDB } from './lib/auth';
 import { CartState } from './lib/cart';
+import { WishlistState } from './wishlist';
 
 /* Pro Max Fix B: view <-> hash deep linking (#9 Navigation).
    Hash values like #shop / #repair-services / #book-repair keep browser
@@ -151,7 +156,7 @@ export default function App() {
       case 'admin': return <Admin onNavigate={navigate} />;
       case 'checkout': return <CheckoutPage onNavigate={navigate} onClose={() => navigate('shop')} />;
       case 'wishlist': return <Wishlist onNavigate={navigate} />;
-      case 'track-order': return <TrackOrder onNavigate={navigate} />;
+      case 'track-order': return <TrackOrderPage onNavigate={navigate} />;
       case 'order-confirmation': return <OrderConfirmation orderId={orderId} onNavigate={navigate} />;
       default: return <Home onNavigate={navigate} />;
     }

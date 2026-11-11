@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
-import { AuthDB } from '../auth';
-import { ProductDB } from '../database';
+import { AuthDB } from '../lib/auth';
+import { ProductDB } from '../lib/database';
 
 const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2 });
 

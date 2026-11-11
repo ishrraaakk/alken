@@ -1,5 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
-import { ProductDB } from '../database';
+import { ProductDB } from '../lib/database';
 import BranchedMenu from './BranchedMenu';
 import {
   CursorPointer01Icon,
@@ -14,7 +14,7 @@ import {
 import './FilterSidebar.css';
 import './BranchedMenu.css';
 
-const DEFAULT_PRICE_RANGE = { min: 0, max: 5000 };
+export const DEFAULT_PRICE_RANGE = { min: 0, max: 5000 };
 
 export default function FilterSidebar({
   category,

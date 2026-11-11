@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { WishlistState } from '../wishlist';
-import { ProductDB } from '../database';
-import { CartState } from '../cart';
+import { ProductDB } from '../lib/database';
+import { CartState } from '../lib/cart';
 
 const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2 });
 
