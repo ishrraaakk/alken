@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { AuthDB } from '../auth';
+import { AuthDB } from '../lib/auth';
 
 export default function Account({ onNavigate }) {
   const [user, setUser] = useState(AuthDB.currentUser());

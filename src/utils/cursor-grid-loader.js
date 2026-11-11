@@ -1,4 +1,4 @@
-import { CursorGridBackground } from '../cursor-grid';
+import { CursorGridBackground } from './cursor-grid';
 
 export function initCursorGrid(container, options = {}) {
   return new CursorGridBackground({

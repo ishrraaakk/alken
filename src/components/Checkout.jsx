@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
-import { CartState } from '../cart';
-import { AuthDB } from '../auth';
-import { ProductDB } from '../database';
+import { CartState } from '../lib/cart';
+import { AuthDB } from '../lib/auth';
+import { ProductDB } from '../lib/database';
 
 export default function Checkout({ isOpen, onClose }) {
   const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });

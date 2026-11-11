@@ -50,7 +50,7 @@
   --space-inline:  clamp(1.5rem, 3vw, 2.5rem);
   --max-width:     1440px;
   --max-width-content: 1280px;
-  --nav-height:    72px;
+  --nav-height:    92px;
 
   /* Borders & Radius */
   --border: 1px solid var(--color-divider);
