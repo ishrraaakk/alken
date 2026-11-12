@@ -150,3 +150,238 @@
   .repair-result { padding: 1.4rem; }
   .repair-hero__cta { padding: 0.8rem 1rem; }
 }
+
+.step-wrapper {
+  background: var(--color-porcelain);
+  border: 1px solid var(--color-divider);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 420px;
+}
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  box-sizing: border-box;
+}
+
+.step-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #F3F0F5;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.step-sub {
+  color: #8E8A99;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.chip-grid button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #342E3A;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #F3F0F5;
+  background-color: #211D27;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-wrap: nowrap;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  text-transform: capitalize;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chip-grid button:hover {
+  border-color: #1BBBC5;
+  background-color: #2A2533;
+  color: #1BBBC5;
+}
+
+.chip-grid button:focus-visible {
+  outline: 2px solid #1BBBC5;
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  box-sizing: border-box;
+}
+
+.step-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #F3F0F5;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.step-sub {
+  color: #8E8A99;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #342E3A;
+}
+
+.step-wrapper {
+  background: var(--color-porcelain);
+  border: 1px solid var(--color-divider);
+  border-radius: 20px;
+  padding: 2rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  box-sizing: border-box;
+  min-height: 420px;
+}
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  box-sizing: border-box;
+}
+
+.step-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #F3F0F5;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.step-sub {
+  color: #8E8A99;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.chip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 8px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.chip-grid button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #342E3A;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #F3F0F5;
+  background-color: #211D27;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-wrap: nowrap;
+  box-sizing: border-box;
+  width: 100%;
+  text-align: center;
+  text-transform: capitalize;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chip-grid button:hover {
+  border-color: #1BBBC5;
+  background-color: #2A2533;
+  color: #1BBBC5;
+}
+
+.chip-grid button:focus-visible {
+  outline: 2px solid #1BBBC5;
+  outline-offset: 2px;
+  z-index: 1;
+}
+
+.step-content {
+  display: flex;
+  flex-direction: column;
+  min-height: 300px;
+  box-sizing: border-box;
+}
+
+.step-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #F3F0F5;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.step-sub {
+  color: #8E8A99;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  text-align: center;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.step-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1.5rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+  border-top: 1px solid #342E3A;
+}

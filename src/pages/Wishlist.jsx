@@ -73,13 +73,6 @@ export default function Wishlist({ onNavigate }) {
           </svg>
           <h2>Your Wishlist is Empty</h2>
           <p>Save products you love and come back to them later.</p>
-          <button type="button" className="btn btn--primary btn--large" onClick={continueShopping}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <line x1="12" y1="5" x2="12" y2="19"/>
-              <polyline points="19 12 12 19 5 12"/>
-            </svg>
-            Explore Products
-          </button>
         </div>
       ) : (
         <div className="wishlist-page__grid">

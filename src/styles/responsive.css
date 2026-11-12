@@ -102,6 +102,22 @@
   color: var(--color-charcoal);
 }
 .mobile-menu.is-open .mobile-menu__panel { transform: translateX(0); }
+
+/* Reverse animation for closing */
+.mobile-menu:not(.is-open) .mobile-menu__scrim {
+  animation: scrimOut var(--duration-med) var(--ease-in) both;
+}
+.mobile-menu:not(.is-open) .mobile-menu__panel {
+  animation: panelSlideOut var(--duration-med) var(--ease-in) both;
+}
+@keyframes scrimOut {
+  from { opacity: 1; }
+  to   { opacity: 0; }
+}
+@keyframes panelSlideOut {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-100%); }
+}
 .mobile-menu__header {
   display: flex; align-items: center; justify-content: space-between;
   padding: 1rem 1.25rem; border-bottom: var(--border);

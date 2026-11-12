@@ -2,6 +2,10 @@ import { useState, useRef } from 'react';
 import { REPAIR_DB } from '../lib/repair-db';
 import Reveal from '../components/Reveal';
 
+const goBack = () => {
+  window.history.back();
+};
+
 const STEPS = ['Device', 'Brand', 'Model', 'Issue', 'Price'];
 
 export default function RepairServices({ onNavigate }) {
@@ -15,7 +19,7 @@ export default function RepairServices({ onNavigate }) {
   const [priceErr, setPriceErr] = useState('');
   const priceSummaryRef = useRef(null);
 
-  const stepIndex = !category ? 0 : !brand ? 1 : !model ? 2 : result ? 4 : 3;
+  const stepIndex = category ? (brand ? (model ? (result ? 4 : 3) : 2) : 1) : 0;
 
   const handleSelectCategory = (cat) => { setCategory(cat); setBrand(null); setModel(null); setIssues(new Set()); setUnsure(''); setShowUnsure(false); setResult(null); };
   const handleSelectBrand = (b) => { setBrand(b); setModel(null); };
@@ -45,7 +49,7 @@ export default function RepairServices({ onNavigate }) {
 
   return (
     <main className="repair-page" aria-labelledby="repair-heading">
-      <div className="repair-hero">
+      <div className="relative repair-hero">
         <p className="account__eyebrow">ALKEN TECH SERVICES — Repair Services</p>
         <h2 className="repair-hero__title" id="repair-heading">What would you like to repair?</h2>
         <p className="repair-hero__sub">Select your device or component to explore available repair services and transparent pricing.</p>
@@ -53,6 +57,20 @@ export default function RepairServices({ onNavigate }) {
           <span>Want to book directly?</span>
           <button type="button" className="btn btn--primary btn--large" onClick={() => onNavigate('book')}>Book a Repair</button>
         </div>
+        {/* Responsive Back Button */}
+        {stepIndex >= 1 && (
+          <button
+            onClick={goBack}
+            className="absolute top-6 right-6 sm:top-4 sm:right-4 sm:w-10 sm:h-10 sm:p-2.5 rounded-xl bg-[#1BBBC5] hover:bg-[#159ea7] text-[#120F17] font-semibold text-xs tracking-wider uppercase transition-colors duration-200 shadow-md z-10 flex items-center justify-center"
+            aria-label="Go back"
+          >
+            <svg className="w-4 h-4 stroke-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            {/* Show 'Back' text on desktop, hide on mobile - handled by inline-block/block */}
+            <span className="inline-block sm:hidden">Back</span>
+          </button>
+        )}
       </div>
 
       <div className="repair-progress" aria-label={`Step ${stepIndex + 1} of 5: ${STEPS[stepIndex]}`}>
@@ -80,15 +98,31 @@ export default function RepairServices({ onNavigate }) {
       )}
 
       {category && !brand && (
-        <section aria-label="Step 2 — Select brand">
-          <h3 className="repair-step__title">Step 2 — Select brand</h3>
-          <p className="repair-step__sub">Device: {category.name}</p>
-          <div className="chip-grid">
-            {REPAIR_DB.brands(category.id).map((b) => (
-              <button key={b} type="button" onClick={() => handleSelectBrand(b)}>{b}</button>
-            ))}
+        <section aria-label="Step 2 — Select brand" className="step-wrapper">
+          <div className="step-content">
+            <h3 className="step-title text-center mb-2">Step 2 — Select brand</h3>
+            <p className="step-sub text-center mb-8">Device: {category.name}</p>
+
+            {/* Brand Selector - full width container */}
+            <div className="space-y-4">
+              <div className="chip-grid w-full">
+                {REPAIR_DB.brands(category.id).map((b) => (
+                  <button key={b} type="button" onClick={() => handleSelectBrand(b)} className="w-full">{b}</button>
+                ))}
+              </div>
+            </div>
           </div>
-          <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setCategory(null)}>← Back</button></div>
+
+          {/* Bottom Action Row - Fixed to bottom right */}
+          <div className="flex justify-end mt-8">
+            <button
+              type="button"
+              className="btn btn--primary"
+              onClick={() => onNavigate('book')}
+            >
+              CONTINUE →
+            </button>
+          </div>
         </section>
       )}
 
@@ -183,7 +217,7 @@ export default function RepairServices({ onNavigate }) {
         <div className="repair-why__grid">
           <div><strong>Professional technical support</strong><p>Certified technicians with years of hands-on repair experience.</p></div>
           <div><strong>Transparent pricing</strong><p>Estimates shown before you commit. No hidden charges, ever.</p></div>
-          <div><strong>Quality replacement parts</strong><p>Original &amp; OEM-grade components, tested before install.</p></div>
+          <div><strong>Quality replacement parts</strong><p>Original & OEM-grade components, tested before install.</p></div>
           <div><strong>Hardware expertise</strong><p>Component-level repair for PCs, Macs, and gaming gear.</p></div>
         </div>
       </Reveal>

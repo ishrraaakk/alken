@@ -12,7 +12,24 @@
       "Read(//c/Users/Ishrak/AppData/Local/Microsoft/WinGet/**)",
       "Bash(find /c -name \"gh.exe\")",
       "Bash(npm run *)",
-      "Bash(git checkout *)"
+      "Bash(git checkout *)",
+      "Bash(npx vite *)",
+      "Bash(ls -la ~/.claude/)",
+      "Bash(git clone *)",
+      "Bash(mv ~/.claude/skills/i-have-adhd/skills/i-have-adhd ~/.claude/skills/)",
+      "Bash(rm -rf ~/.claude/skills/i-have-adhd)",
+      "Bash(mv ~/.claude/skills/i-have-adhd-temp/skills/i-have-adhd ~/.claude/skills/)",
+      "Bash(rm -rf ~/.claude/skills/i-have-adhd-temp)",
+      "Bash(mv ~/.claude/skills/andrej-karpathy-skills-temp/skills/karpathy-guidelines ~/.claude/skills/)",
+      "Bash(rm -rf ~/.claude/skills/andrej-karpathy-skills-temp)",
+      "Bash(python3 -c \"import graphify\")",
+      "Bash(pip install *)",
+      "Bash(python3 -c ' *)",
+      "Bash(python3 -c \"import networkx; print\\(networkx.__version__\\)\")",
+      "Bash(python3 -m pip install networkx -q)",
+      "Bash(python3 -m pip install numpy -q)",
+      "Bash(rm -f \"Q:/alken/graphify-out/graph.json\" \"Q:/alken/graphify-out/GRAPH_REPORT.md\" \"Q:/alken/graphify-out/.graphify_analysis.json\" \"Q:/alken/graphify-out/.graphify_labels.json\" \"Q:/alken/graphify-out/graph.html\")",
+      "Bash(rm -f \"Q:/alken/graphify-out/.graphify_detect.json\" \"Q:/alken/graphify-out/.graphify_extract.json\" \"Q:/alken/graphify-out/.graphify_ast.json\" \"Q:/alken/graphify-out/.graphify_semantic.json\" \"Q:/alken/graphify-out/.graphify_analysis.json\" \"Q:/alken/graphify-out/.graphify_uncached.txt\" *)"
     ]
   }
 }

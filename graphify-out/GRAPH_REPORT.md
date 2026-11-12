@@ -1,107 +1,123 @@
-# Graph Report - alken  (2026-11-08)
+# Graph Report - alken  (2026-11-12)
 
 ## Corpus Check
-- Corpus is ~32,912 words - fits in a single context window. You may not need a graph.
+- Corpus is ~39,291 words - fits in a single context window. You may not need a graph.
 
 ## Summary
-- 230 nodes · 448 edges · 16 communities (9 shown, 7 thin omitted)
-- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.85)
+- 213 nodes · 460 edges · 17 communities (14 shown, 3 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 3 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
-- Community 0
-- Community 1
-- Community 2
-- Community 3
-- Community 4
-- Community 5
-- Community 7
-- Community 8
-- Community 9
-- Community 10
-- Community 11
-- Community 12
-- Community 13
-- Community 14
+- Dependencies & Config
+- Swipe Row Animation
+- Shop & Branched Menu
+- Core App & Pages
+- Repair Booking & GlideSelect
+- Gradient ASCII Effect
+- Auth & Account Flow
+- 3D Cursor Grid
+- Product Database
+- Header & Wishlist
+- Cart & Product Detail
+- Checkout Flow
+- Shop Filters Persistence
+- Order Tracking
+- Product Quick View
+- Teardown Script
 
 ## God Nodes (most connected - your core abstractions)
-1. `react` - 20 edges
-2. `App()` - 16 edges
+1. `react` - 27 edges
+2. `App()` - 21 edges
 3. `SwipeRow` - 16 edges
-4. `SwipeRow` - 16 edges
-5. `GradientASCII()` - 10 edges
-6. `CursorGridBackground` - 10 edges
-7. `GlideSelect()` - 9 edges
-8. `CursorGridBackground` - 8 edges
-9. `AuthDB` - 7 edges
-10. `Reveal()` - 7 edges
+4. `ProductDB` - 13 edges
+5. `GlideSelect()` - 11 edges
+6. `GradientASCII()` - 10 edges
+7. `CartState` - 10 edges
+8. `CursorGridBackground` - 10 edges
+9. `AuthDB` - 8 edges
+10. `Shop()` - 8 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `App()` --calls--> `CursorGridBackgroundComponent()`  [EXTRACTED]
   src/App.jsx → src/components/CursorGridBackground.jsx
-- `App()` --calls--> `About()`  [EXTRACTED]
-  src/App.jsx → src/pages/About.jsx
-- `App()` --calls--> `Contact()`  [EXTRACTED]
-  src/App.jsx → src/pages/Contact.jsx
-- `App()` --calls--> `Home()`  [EXTRACTED]
-  src/App.jsx → src/pages/Home.jsx
-- `FilterSidebar()` --calls--> `BranchedMenu()`  [EXTRACTED]
-  src/components/FilterSidebar.jsx → src/components/BranchedMenu.jsx
+- `App()` --calls--> `Header()`  [EXTRACTED]
+  src/App.jsx → src/components/Header.jsx
+- `App()` --calls--> `saveShopFilters()`  [EXTRACTED]
+  src/App.jsx → src/lib/shop-filters.js
+- `App()` --calls--> `Account()`  [EXTRACTED]
+  src/App.jsx → src/pages/Account.jsx
+- `App()` --calls--> `Admin()`  [EXTRACTED]
+  src/App.jsx → src/pages/Admin.jsx
 
 ## Import Cycles
 - None detected.
 
-## Communities (16 total, 7 thin omitted)
+## Communities (17 total, 3 thin omitted)
 
-### Community 0 - "Community 0"
-Cohesion: 0.11
-Nodes (26): react, App(), HASH_TO_VIEW, VIEW_TO_HASH, viewFromHash(), AuthDB, CartState, CartDrawer() (+18 more)
-
-### Community 1 - "Community 1"
+### Community 0 - "Dependencies & Config"
 Cohesion: 0.07
 Nodes (36): dependencies, framer-motion@^14.10.0, gsap@^3.15.1, @hugeicons/react@^1.1.10, lucide-react@^1.70.0, react@^19.3.1, react-dom@^19.3.1, @react-three/drei@^10.7.9 (+28 more)
 
-### Community 2 - "Community 2"
+### Community 1 - "Swipe Row Animation"
 Cohesion: 0.22
 Nodes (7): _clamp(), onContrastingText(), _project(), _rubber(), SwipeRow, _unrubber(), _vel()
 
-### Community 3 - "Community 3"
-Cohesion: 0.22
-Nodes (7): _clamp(), onContrastingText(), _project(), _rubber(), SwipeRow, _unrubber(), _vel()
-
-### Community 4 - "Community 4"
+### Community 2 - "Shop & Branched Menu"
 Cohesion: 0.16
-Nodes (16): buildAtlas(), clamp(), CLICK_EFFECTS, compile(), createTarget(), DEFAULT_COLORS, GradientASCII(), link() (+8 more)
+Nodes (17): @hugeicons/core-free-icons@^4.4.0, @hugeicons/core-free-icons, BranchedMenu(), DEFAULT_ITEMS, renderIcon(), toSet(), CollapsibleSection(), DEFAULT_OPEN (+9 more)
 
-### Community 5 - "Community 5"
+### Community 3 - "Core App & Pages"
+Cohesion: 0.16
+Nodes (10): App(), parseRoute(), CartDrawer(), Footer(), Reveal(), About(), IMG, Home() (+2 more)
+
+### Community 4 - "Repair Booking & GlideSelect"
 Cohesion: 0.19
-Nodes (11): DEFAULT_OPTIONS, GlideSelect(), norm(), SIZES, textOf(), typeaheadIndex(), FIELD_ANCHORS, STEPS (+3 more)
+Nodes (12): DEFAULT_OPTIONS, GlideSelect(), norm(), SIZES, textOf(), typeaheadIndex(), REPAIR_DB, Admin() (+4 more)
 
-### Community 7 - "Community 7"
+### Community 5 - "Gradient ASCII Effect"
+Cohesion: 0.23
+Nodes (12): buildAtlas(), clamp(), CLICK_EFFECTS, compile(), createTarget(), DEFAULT_COLORS, GradientASCII(), link() (+4 more)
+
+### Community 6 - "Auth & Account Flow"
+Cohesion: 0.27
+Nodes (8): HASH_TO_VIEW, VIEW_TO_HASH, SignIn(), AuthDB, Account(), formatPrice(), ORDER_STAGES, OrderConfirmation()
+
+### Community 7 - "3D Cursor Grid"
 Cohesion: 0.29
 Nodes (3): CursorGridBackgroundComponent(), CursorGridBackground, initCursorGrid()
 
-### Community 8 - "Community 8"
-Cohesion: 0.17
-Nodes (7): CANONICAL_CATEGORIES, customProducts, DB_CATEGORIES, DB_PRODUCTS, _inventoryOverrides, ProductDB, removedSet
+### Community 8 - "Product Database"
+Cohesion: 0.18
+Nodes (7): CANONICAL_CATEGORIES, customProducts, DB_CATEGORIES, DB_PRODUCTS, _inventoryOverrides, LOW_STOCK_THRESHOLD, removedSet
 
-### Community 9 - "Community 9"
+### Community 9 - "Header & Wishlist"
+Cohesion: 0.33
+Nodes (7): react, Header(), formatPrice(), WishlistDropdown(), formatPrice(), Wishlist(), WishlistState
+
+### Community 10 - "Cart & Product Detail"
+Cohesion: 0.42
+Nodes (4): CartState, ProductDB, formatPrice(), ProductDetail()
+
+### Community 11 - "Checkout Flow"
 Cohesion: 0.29
-Nodes (7): @hugeicons/core-free-icons@^4.4.0, @hugeicons/core-free-icons, BranchedMenu(), DEFAULT_ITEMS, renderIcon(), toSet(), DEFAULT_PRICE_RANGE
+Nodes (7): BANGLADESH_DIVISIONS, CheckoutPage(), DELIVERY_METHODS, DISTRICTS_BY_DIVISION, formatPrice(), PAYMENT_METHODS, STEPS
+
+### Community 12 - "Shop Filters Persistence"
+Cohesion: 0.60
+Nodes (3): defaults(), loadShopFilters(), saveShopFilters()
+
+### Community 13 - "Order Tracking"
+Cohesion: 0.40
+Nodes (4): MOCK_ORDERS, QUICK_DEMOS, STEPS, TrackOrderPage()
 
 ## Knowledge Gaps
-- **7 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **3 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `react` connect `Community 0` to `Community 1`, `Community 4`, `Community 5`, `Community 7`, `Community 9`?**
-  _High betweenness centrality (0.219) - this node is a cross-community bridge._
-- **Should `Community 0` be split into smaller, more focused modules?**
-  _Cohesion score 0.11097560975609756 - nodes in this community are weakly interconnected._
-- **Why does `react-dom` connect `Community 1` to `Community 6`?**
-  _High betweenness centrality (0.055) - this node is a cross-community bridge._
-- **Should `Community 1` be split into smaller, more focused modules?**
+- **Why does `react` connect `Header & Wishlist` to `Dependencies & Config`, `Shop & Branched Menu`, `Core App & Pages`, `Repair Booking & GlideSelect`, `Gradient ASCII Effect`, `Auth & Account Flow`, `3D Cursor Grid`, `Product Database`, `Cart & Product Detail`, `Checkout Flow`, `Order Tracking`, `Product Quick View`?**
+  _High betweenness centrality (0.378) - this node is a cross-community bridge._
+- **Should `Dependencies & Config` be split into smaller, more focused modules?**
   _Cohesion score 0.07422402159244265 - nodes in this community are weakly interconnected._
-- **Should `Community 6` be split into smaller, more focused modules?**
-  _Cohesion score 0.14285714285714285 - nodes in this community are weakly interconnected._
