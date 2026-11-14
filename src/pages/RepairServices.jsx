@@ -1,6 +1,7 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useContext } from 'react';
 import { REPAIR_DB } from '../lib/repair-db';
 import Reveal from '../components/Reveal';
+import { useRepairSelection } from '../App';
 import {
   Keyboard,
   Mouse,
@@ -51,11 +52,13 @@ function AppleMacIcon({ size = 24, color = '#1BBBC5', className = '' }) {
 }
 
 export default function RepairServices({ onNavigate }) {
-  const [category, setCategory] = useState(null);
-  const [brand, setBrand] = useState(null);
-  const [model, setModel] = useState(null);
-  const [issues, setIssues] = useState(new Set());
-  const [unsure, setUnsure] = useState('');
+  const { repairSelection, updateRepairSelection } = useRepairSelection();
+
+  const category = repairSelection.category;
+  const brand = repairSelection.brand;
+  const model = repairSelection.model;
+  const issues = repairSelection.issues;
+  const unsure = repairSelection.unsure;
   const [showUnsure, setShowUnsure] = useState(false);
   const [result, setResult] = useState(null);
   const [priceErr, setPriceErr] = useState('');
@@ -65,10 +68,35 @@ export default function RepairServices({ onNavigate }) {
 
   const stepIndex = category ? (brand ? (model ? (result ? 4 : 3) : 2) : 1) : 0;
 
-  const handleSelectCategory = (cat) => { setCategory(cat); setBrand(null); setModel(null); setIssues(new Set()); setUnsure(''); setShowUnsure(false); setResult(null); };
-  const handleSelectBrand = (b) => { setBrand(b); setModel(null); };
-  const handleSelectModel = (m) => { setModel(m); };
-  const handleToggleIssue = (issue) => { const s = new Set(issues); s.has(issue) ? s.delete(issue) : s.add(issue); setIssues(s); setPriceErr(''); };
+  const handleSelectCategory = (cat) => {
+    updateRepairSelection({
+      category: cat,
+      brand: '',
+      model: '',
+      issues: new Set(),
+      unsure: '',
+      estimatedPrice: null,
+      turnaround: '',
+      hasExactPrice: false,
+      priceType: 'fixed',
+      warranty: '',
+      service: '',
+    });
+    setShowUnsure(false);
+    setResult(null);
+  };
+  const handleSelectBrand = (b) => {
+    updateRepairSelection({ brand: b, model: '' });
+  };
+  const handleSelectModel = (m) => {
+    updateRepairSelection({ model: m });
+  };
+  const handleToggleIssue = (issue) => {
+    const s = new Set(issues);
+    s.has(issue) ? s.delete(issue) : s.add(issue);
+    updateRepairSelection({ issues: s });
+    setPriceErr('');
+  };
 
   const getPriceResult = () => {
     const service = [...issues].map((issue) => REPAIR_DB.serviceFor(category?.id, issue)).find(Boolean);
@@ -101,8 +129,26 @@ export default function RepairServices({ onNavigate }) {
       priceDisplay = pricePrefix + svc.price.toLocaleString();
       if (svc.type === 'fixed') isFixedPrice = true;
       turnaround = svc.turnaround || '1–2 Business Days';
+
+      // Update shared state with price info
+      updateRepairSelection({
+        estimatedPrice: svc.price,
+        turnaround: svc.turnaround || '1–2 Business Days',
+        hasExactPrice: true,
+        priceType: svc.type,
+        warranty: svc.warranty || '',
+        service: svc.service,
+      });
     } else {
       turnaround = '1–2 Business Days (upon inspection)';
+      updateRepairSelection({
+        estimatedPrice: null,
+        turnaround: '1–2 Business Days (upon inspection)',
+        hasExactPrice: false,
+        priceType: 'inspect',
+        warranty: '',
+        service: 'Custom Diagnostic',
+      });
     }
 
     setPriceModalData({
@@ -128,17 +174,17 @@ export default function RepairServices({ onNavigate }) {
 
   const handleProgressClick = (targetStep) => {
     if (targetStep > stepIndex) return;
-    if (targetStep === 0) { setCategory(null); }
-    else if (targetStep === 1) { setBrand(null); setModel(null); setIssues(new Set()); setUnsure(''); setShowUnsure(false); setResult(null); }
-    else if (targetStep === 2) { setModel(null); setIssues(new Set()); setUnsure(''); setShowUnsure(false); setResult(null); }
-    else if (targetStep === 3) { setIssues(new Set()); setUnsure(''); setShowUnsure(false); setResult(null); }
+    if (targetStep === 0) { updateRepairSelection({ category: null, brand: '', model: '', issues: new Set(), unsure: '', estimatedPrice: null, turnaround: '', hasExactPrice: false, priceType: 'fixed', warranty: '', service: '' }); }
+    else if (targetStep === 1) { updateRepairSelection({ brand: '', model: '', issues: new Set(), unsure: '', estimatedPrice: null, turnaround: '', hasExactPrice: false, priceType: 'fixed', warranty: '', service: '' }); setShowUnsure(false); setResult(null); }
+    else if (targetStep === 2) { updateRepairSelection({ model: '', issues: new Set(), unsure: '', estimatedPrice: null, turnaround: '', hasExactPrice: false, priceType: 'fixed', warranty: '', service: '' }); setShowUnsure(false); setResult(null); }
+    else if (targetStep === 3) { updateRepairSelection({ issues: new Set(), unsure: '', estimatedPrice: null, turnaround: '', hasExactPrice: false, priceType: 'fixed', warranty: '', service: '' }); setShowUnsure(false); setResult(null); }
   };
 
   const handleBack = () => {
-    if (stepIndex === 1) { setCategory(null); }
-    else if (stepIndex === 2) { setBrand(null); setModel(null); }
-    else if (stepIndex === 3) { setModel(null); setIssues(new Set()); setUnsure(''); setShowUnsure(false); }
-    else if (stepIndex === 4) { setIssues(new Set()); setUnsure(''); setShowUnsure(false); setResult(null); }
+    if (stepIndex === 1) { updateRepairSelection({ category: null, brand: '', model: '', issues: new Set(), unsure: '', estimatedPrice: null, turnaround: '', hasExactPrice: false, priceType: 'fixed', warranty: '', service: '' }); }
+    else if (stepIndex === 2) { updateRepairSelection({ brand: '', model: '', issues: new Set(), unsure: '', estimatedPrice: null, turnaround: '', hasExactPrice: false, priceType: 'fixed', warranty: '', service: '' }); }
+    else if (stepIndex === 3) { updateRepairSelection({ model: '', issues: new Set(), unsure: '', estimatedPrice: null, turnaround: '', hasExactPrice: false, priceType: 'fixed', warranty: '', service: '' }); setShowUnsure(false); }
+    else if (stepIndex === 4) { updateRepairSelection({ issues: new Set(), unsure: '', estimatedPrice: null, turnaround: '', hasExactPrice: false, priceType: 'fixed', warranty: '', service: '' }); setShowUnsure(false); setResult(null); }
   };
 
   const handleContinue = () => {

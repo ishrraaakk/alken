@@ -43,7 +43,9 @@
       "Bash(wmic process *)",
       "Bash(pkill -f node)",
       "Bash(taskkill /F /IM \"node.exe\")",
-      "Bash(powershell -Command \"Stop-Process -Name node -Force\")"
+      "Bash(powershell -Command \"Stop-Process -Name node -Force\")",
+      "Bash(taskkill /F /PID 11848)",
+      "Bash(powershell -Command \"taskkill /F /PID 11848\")"
     ]
   }
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, createContext, useContext } from 'react';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import CursorGridBackgroundComponent from './components/CursorGridBackground';
@@ -21,6 +21,70 @@ import { AuthDB } from './lib/auth';
 import { CartState } from './lib/cart';
 import { WishlistState } from './wishlist';
 import { saveShopFilters } from './lib/shop-filters';
+
+/* ============================================================
+   REPAIR SELECTION SHARED STATE
+   Single source of truth for device → brand → model → issue
+   flows seamlessly between Price Estimator and Book a Repair
+   ============================================================ */
+
+const RepairSelectionContext = createContext(null);
+
+function RepairSelectionProvider({ children }) {
+  const [repairSelection, setRepairSelection] = useState({
+    category: null,
+    brand: '',
+    model: '',
+    issues: new Set(),
+    unsure: '',
+    estimatedPrice: null,
+    turnaround: '',
+    hasExactPrice: false,
+    priceType: 'fixed',
+    warranty: '',
+    service: '',
+  });
+
+  const updateRepairSelection = (updates) => {
+    setRepairSelection((prev) => ({ ...prev, ...updates }));
+  };
+
+  const clearRepairSelection = () => {
+    setRepairSelection({
+      category: null,
+      brand: '',
+      model: '',
+      issues: new Set(),
+      unsure: '',
+      estimatedPrice: null,
+      turnaround: '',
+      hasExactPrice: false,
+      priceType: 'fixed',
+      warranty: '',
+      service: '',
+    });
+  };
+
+  const value = {
+    repairSelection,
+    updateRepairSelection,
+    clearRepairSelection,
+  };
+
+  return (
+    <RepairSelectionContext.Provider value={value}>
+      {children}
+    </RepairSelectionContext.Provider>
+  );
+}
+
+export function useRepairSelection() {
+  const ctx = useContext(RepairSelectionContext);
+  if (!ctx) {
+    throw new Error('useRepairSelection must be used within RepairSelectionProvider');
+  }
+  return ctx;
+}
 
 /* Hash routing:
    #catalog | #shop → shop PLP
@@ -224,7 +288,7 @@ export default function App() {
   };
 
   return (
-    <>
+    <RepairSelectionProvider>
       <CursorGridBackgroundComponent />
       <Header view={headerView} onNavigate={navigate} cartCount={cartCount} wishlistCount={wishlistCount} isAdmin={isAdmin} onCartClick={openCart} />
       <div key={pageKey} className="page-enter">
@@ -232,6 +296,6 @@ export default function App() {
       </div>
       <Footer onNavigate={navigate} view={headerView} />
       <CartDrawer isOpen={cartOpen} onClose={closeCart} onCheckout={goToCheckout} />
-    </>
+    </RepairSelectionProvider>
   );
 }
