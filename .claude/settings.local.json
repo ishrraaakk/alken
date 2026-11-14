@@ -29,7 +29,21 @@
       "Bash(python3 -m pip install networkx -q)",
       "Bash(python3 -m pip install numpy -q)",
       "Bash(rm -f \"Q:/alken/graphify-out/graph.json\" \"Q:/alken/graphify-out/GRAPH_REPORT.md\" \"Q:/alken/graphify-out/.graphify_analysis.json\" \"Q:/alken/graphify-out/.graphify_labels.json\" \"Q:/alken/graphify-out/graph.html\")",
-      "Bash(rm -f \"Q:/alken/graphify-out/.graphify_detect.json\" \"Q:/alken/graphify-out/.graphify_extract.json\" \"Q:/alken/graphify-out/.graphify_ast.json\" \"Q:/alken/graphify-out/.graphify_semantic.json\" \"Q:/alken/graphify-out/.graphify_analysis.json\" \"Q:/alken/graphify-out/.graphify_uncached.txt\" *)"
+      "Bash(rm -f \"Q:/alken/graphify-out/.graphify_detect.json\" \"Q:/alken/graphify-out/.graphify_extract.json\" \"Q:/alken/graphify-out/.graphify_ast.json\" \"Q:/alken/graphify-out/.graphify_semantic.json\" \"Q:/alken/graphify-out/.graphify_analysis.json\" \"Q:/alken/graphify-out/.graphify_uncached.txt\" *)",
+      "Bash(npx kill-port *)",
+      "Bash(taskkill /F /IM node.exe)",
+      "Bash(taskkill /PID 16072 /F)",
+      "Bash(netstat -ano)",
+      "Bash(findstr :5173)",
+      "Bash(findstr :517)",
+      "Bash(tasklist)",
+      "Bash(findstr node *)",
+      "Bash(taskkill /PID 12276 /F)",
+      "Bash(taskkill /PID 23476 /F)",
+      "Bash(wmic process *)",
+      "Bash(pkill -f node)",
+      "Bash(taskkill /F /IM \"node.exe\")",
+      "Bash(powershell -Command \"Stop-Process -Name node -Force\")"
     ]
   }
 }
