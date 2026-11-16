@@ -7,16 +7,16 @@ export default function CursorGridBackgroundComponent() {
   useEffect(() => {
     if (!containerRef.current) return;
     const bg = initCursorGrid(containerRef.current, {
-      cellSize: 22,
+      cellSize: 30,
       color: '#1bbbc5',
       gridColor: '#1bbbc5',
-      radius: 90,
+      radius: 120,
       gridStyle: 'crosses',
       holdTime: 180,
       fadeDuration: 400,
-      fillOpacity: 0.12,
-      gridOpacity: 0.25,
-      spotlight: 0.9,
+      fillOpacity: 0.03,
+      gridOpacity: 0.06,
+      spotlight: 0.6,
       clickPulse: true,
       pulseSpeed: 800,
     });

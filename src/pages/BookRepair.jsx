@@ -46,7 +46,8 @@ export default function BookRepair({ onNavigate }) {
         category: repairSelection.category.id,
         brand: repairSelection.brand,
         model: repairSelection.model,
-        issue: repairSelection.issues.size > 0 ? [...repairSelection.issues][0] : '',
+        issues: Array.isArray(repairSelection.issues) ? repairSelection.issues : [],
+        issue: Array.isArray(repairSelection.issues) ? repairSelection.issues[0] || '' : '',
         description: repairSelection.unsure || '',
       }));
     }
@@ -65,7 +66,7 @@ export default function BookRepair({ onNavigate }) {
         category: cat || null,
         brand: '',
         model: '',
-        issues: new Set(),
+        issues: [],
         unsure: '',
         estimatedPrice: null,
         turnaround: '',
@@ -79,7 +80,7 @@ export default function BookRepair({ onNavigate }) {
       updateRepairSelection({
         brand: value,
         model: '',
-        issues: new Set(),
+        issues: [],
         unsure: '',
         estimatedPrice: null,
         turnaround: '',
@@ -93,8 +94,8 @@ export default function BookRepair({ onNavigate }) {
     } else if (field === 'model') {
       updateRepairSelection({ model: value });
     } else if (field === 'issue') {
-      const issuesSet = value ? new Set([value]) : new Set();
-      updateRepairSelection({ issues: issuesSet });
+      const issuesArray = value ? [value] : [];
+      updateRepairSelection({ issues: issuesArray });
     }
   };
 

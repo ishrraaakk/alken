@@ -2,6 +2,7 @@
 @import './styles.css';
 @import './components.css';
 @import './layout.css';
+@import '../checkout.css';
 @import './catalog.css';
 @import './product.css';
 @import './cart.css';

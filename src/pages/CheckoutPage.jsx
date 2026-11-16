@@ -6,9 +6,9 @@ import { ProductDB } from '../lib/database';
 const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2 });
 
 const STEPS = [
-  { id: 'information', label: 'Information', icon: '1' },
-  { id: 'delivery-payment', label: 'Delivery & Payment', icon: '2' },
-  { id: 'review', label: 'Review & Confirm', icon: '3' },
+  { id: 'information', label: 'Information', shortLabel: 'Info' },
+  { id: 'delivery-payment', label: 'Delivery & Payment', shortLabel: 'Delivery' },
+  { id: 'review', label: 'Review & Confirm', shortLabel: 'Review' },
 ];
 
 const BANGLADESH_DIVISIONS = [
@@ -17,7 +17,7 @@ const BANGLADESH_DIVISIONS = [
 
 const DISTRICTS_BY_DIVISION = {
   Dhaka: ['Dhaka', 'Faridpur', 'Gazipur', 'Gopalganj', 'Kishoreganj', 'Madaripur', 'Manikganj', 'Munshiganj', 'Narayanganj', 'Narsingdi', 'Rajbari', 'Shariatpur', 'Tangail'],
-  Chattogram: ['Bandarban', 'Brahmanbaria', 'Chandpur', 'Chattogram', 'Cox\'s Bazar', 'Cumilla', 'Feni', 'Khagrachhari', 'Lakshmipur', 'Noakhali', 'Rangamati'],
+  Chattogram: ['Bandarban', 'Brahmanbaria', 'Chandpur', 'Chattogram', "Cox's Bazar", 'Cumilla', 'Feni', 'Khagrachhari', 'Lakshmipur', 'Noakhali', 'Rangamati'],
   Rajshahi: ['Bogura', 'Joypurhat', 'Naogaon', 'Natore', 'Nawabganj', 'Pabna', 'Rajshahi', 'Sirajganj'],
   Khulna: ['Bagerhat', 'Chuadanga', 'Jashore', 'Jhenaidah', 'Khulna', 'Kushtia', 'Magura', 'Meherpur', 'Narail', 'Satkhira'],
   Barishal: ['Barguna', 'Barishal', 'Bhola', 'Jhalokati', 'Patuakhali', 'Pirojpur'],
@@ -47,11 +47,9 @@ export default function CheckoutPage({ onNavigate, onClose }) {
   const [discount, setDiscount] = useState(0);
   const [appliedCoupon, setAppliedCoupon] = useState(null);
   const [formData, setFormData] = useState({
-    // Customer Information
     fullName: '',
     phone: '',
     email: '',
-    // Delivery
     deliveryMethod: 'home',
     division: '',
     district: '',
@@ -59,7 +57,6 @@ export default function CheckoutPage({ onNavigate, onClose }) {
     streetAddress: '',
     apartment: '',
     deliveryInstructions: '',
-    // Payment
     paymentMethod: 'cod',
     termsAccepted: false,
   });
@@ -123,14 +120,16 @@ export default function CheckoutPage({ onNavigate, onClose }) {
     const newErrors = {};
 
     if (stepIndex === 0) {
-      // Information step
       if (!formData.fullName.trim()) newErrors.fullName = 'Full name is required';
       if (!formData.phone.trim()) newErrors.phone = 'Phone number is required';
       else if (!/^(\+8801|01)[0-9]{9}$/.test(formData.phone.replace(/[\s-]/g, ''))) newErrors.phone = 'Enter a valid Bangladeshi mobile number';
       if (!formData.email.trim()) newErrors.email = 'Email is required';
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Enter a valid email address';
+      if (!formData.division) newErrors.division = 'Division is required';
+      if (!formData.district) newErrors.district = 'District is required';
+      if (!formData.area.trim()) newErrors.area = 'Area/Thana is required';
+      if (!formData.streetAddress.trim()) newErrors.streetAddress = 'Street address is required';
     } else if (stepIndex === 1) {
-      // Delivery & Payment step
       if (formData.deliveryMethod === 'home') {
         if (!formData.division) newErrors.division = 'Division is required';
         if (!formData.district) newErrors.district = 'District is required';
@@ -139,7 +138,6 @@ export default function CheckoutPage({ onNavigate, onClose }) {
       }
       if (!formData.paymentMethod) newErrors.paymentMethod = 'Select a payment method';
     } else if (stepIndex === 2) {
-      // Review step - terms acceptance + ensure email is present
       if (!formData.termsAccepted) newErrors.terms = 'You must accept the Terms & Conditions';
       if (!formData.email.trim()) newErrors.email = 'Email is required';
       else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) newErrors.email = 'Enter a valid email address';
@@ -151,7 +149,6 @@ export default function CheckoutPage({ onNavigate, onClose }) {
 
   const handleChange = (field, value) => {
     setFormData(prev => ({ ...prev, [field]: value }));
-    // Clear error when user types
     if (errors[field]) {
       setErrors(prev => { const n = { ...prev }; delete n[field]; return n; });
     }
@@ -182,7 +179,6 @@ export default function CheckoutPage({ onNavigate, onClose }) {
     const code = formData.coupon?.trim().toUpperCase();
     if (!code) { setCouponError('Enter a coupon code'); return; }
 
-    // Demo coupon codes
     const coupons = {
       'WELCOME10': { type: 'percent', value: 10, minOrder: 100 },
       'SAVE50': { type: 'fixed', value: 50, minOrder: 200 },
@@ -213,9 +209,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
     setOrderError(null);
 
     try {
-      // Check if user is authenticated, if not prompt to sign in
       if (!AuthDB.isAuthed()) {
-        // For demo, we'll use the demo user
         await AuthDB.signIn({ email: 'demo@crouton-alpha.example', password: 'demo1234' });
       }
 
@@ -246,11 +240,8 @@ export default function CheckoutPage({ onNavigate, onClose }) {
         coupon: appliedCoupon?.code || null,
       });
 
-      // Set orderPlaced BEFORE clearing cart and navigating
-      // This prevents the component from returning null during the transition
       setOrderPlaced(order);
       setShowSuccessModal(true);
-
       CartState.clear();
       setLoading(false);
     } catch (e) {
@@ -270,7 +261,6 @@ export default function CheckoutPage({ onNavigate, onClose }) {
   };
 
   // Only show empty cart if no order was placed, cart is empty, and cart has been loaded
-  // If orderPlaced is set, show the success screen even if cart is empty
   if (!orderPlaced && lines.length === 0 && cartLoaded) return null;
 
   const currentStep = STEPS[step];
@@ -278,16 +268,31 @@ export default function CheckoutPage({ onNavigate, onClose }) {
 
   return (
     <div className="checkout-page" role="main">
-      <header className="checkout-header">
-        <div className="checkout-header__bar">
-          <div className="checkout-header__secure">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
-            <span>Secure Checkout</span>
-          </div>
-          <button type="button" className="checkout-header__back" onClick={onClose}>
+      {/* Global header is rendered by App.jsx - don't duplicate */}
+
+      {/* Checkout Introduction */}
+      <section className="checkout-intro" aria-labelledby="checkout-heading">
+        <nav className="checkout-intro__breadcrumb" aria-label="Breadcrumb">
+          <a href="#/" onClick={(e) => { e.preventDefault(); onNavigate('home'); }}>Home</a>
+          <span className="separator" aria-hidden="true">/</span>
+          <a href="#cart" onClick={(e) => { e.preventDefault(); onNavigate('cart'); }}>Cart</a>
+          <span className="separator" aria-hidden="true">/</span>
+          <span className="current">Checkout</span>
+        </nav>
+
+        <div className="checkout-intro__eyebrow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>Secure Checkout</span>
+        </div>
+
+        <h1 id="checkout-heading" className="checkout-intro__heading">Complete your order</h1>
+        <p className="checkout-intro__description">Enter your details to arrange delivery and confirm your purchase.</p>
+
+        <div className="checkout-intro__actions">
+          <button type="button" className="checkout-intro__back" onClick={onClose}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <line x1="19" y1="12" x2="5" y2="12"/>
               <polyline points="12 19 5 12 12 5"/>
@@ -295,9 +300,9 @@ export default function CheckoutPage({ onNavigate, onClose }) {
             <span>Back to Cart</span>
           </button>
         </div>
-      </header>
+      </section>
 
-      {/* Stepper Progress Bar */}
+      {/* Checkout Stepper Bar */}
       <nav className="checkout-stepper" aria-label="Checkout progress" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={STEPS.length}>
         <ol className="checkout-stepper__list">
           {STEPS.map((s, i) => (
@@ -305,10 +310,12 @@ export default function CheckoutPage({ onNavigate, onClose }) {
               <div className="checkout-stepper__marker">
                 <span className="checkout-stepper__circle" aria-hidden="true">
                   {i < step ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
                       <polyline points="20 6 9 17 4 12"/>
                     </svg>
-                  ) : s.icon}
+                  ) : (
+                    <span className="checkout-stepper__number">{i + 1}</span>
+                  )}
                 </span>
                 {i < STEPS.length - 1 && (
                   <span className="checkout-stepper__line" aria-hidden="true" />
@@ -440,7 +447,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                 <article className="checkout-step" aria-labelledby="step-info-heading">
                   <header className="checkout-step__header">
                     <h2 id="step-info-heading" className="checkout-step__title">Customer Information</h2>
-                    <p className="checkout-step__subtitle">Enter your details for order confirmation and delivery updates.</p>
+                    <p className="checkout-step__subtitle">Enter your contact details and delivery address.</p>
                   </header>
 
                   <div className="checkout-form">
@@ -500,6 +507,136 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                       </div>
                     </div>
 
+                    {/* Delivery Address Section */}
+                    <div className="field-group">
+                      <legend className="field-group__legend">Delivery Address</legend>
+
+                      <div className="field">
+                        <label htmlFor="streetAddress">Address Line <span className="required" aria-hidden="true">*</span></label>
+                        <input
+                          type="text"
+                          id="streetAddress"
+                          name="streetAddress"
+                          value={formData.streetAddress}
+                          onChange={(e) => handleChange('streetAddress', e.target.value)}
+                          onBlur={() => handleBlur('streetAddress')}
+                          placeholder="House 12, Road 45"
+                          aria-invalid={!!errors.streetAddress}
+                          aria-describedby={errors.streetAddress ? 'streetAddress-error' : undefined}
+                        />
+                        {errors.streetAddress && <span id="streetAddress-error" className="field__error">{errors.streetAddress}</span>}
+                      </div>
+
+                      <div className="field-row">
+                        <div className="field">
+                          <label htmlFor="area">Area / Locality <span className="required" aria-hidden="true">*</span></label>
+                          <input
+                            type="text"
+                            id="area"
+                            name="area"
+                            value={formData.area}
+                            onChange={(e) => handleChange('area', e.target.value)}
+                            onBlur={() => handleBlur('area')}
+                            placeholder="Gulshan / Dhanmondi"
+                            aria-invalid={!!errors.area}
+                            aria-describedby={errors.area ? 'area-error' : undefined}
+                          />
+                          {errors.area && <span id="area-error" className="field__error">{errors.area}</span>}
+                        </div>
+
+                        <div className="field">
+                          <label htmlFor="city">City <span className="required" aria-hidden="true">*</span></label>
+                          <input
+                            type="text"
+                            id="city"
+                            name="city"
+                            value={formData.city || formData.area}
+                            onChange={(e) => handleChange('city', e.target.value)}
+                            onBlur={() => handleBlur('city')}
+                            placeholder="City"
+                            aria-invalid={!!errors.city}
+                          />
+                          {errors.city && <span className="field__error">{errors.city}</span>}
+                        </div>
+                      </div>
+
+                      <div className="field-row">
+                        <div className="field">
+                          <label htmlFor="district">District <span className="required" aria-hidden="true">*</span></label>
+                          <select
+                            id="district"
+                            name="district"
+                            value={formData.district}
+                            onChange={(e) => handleChange('district', e.target.value)}
+                            onBlur={() => handleBlur('district')}
+                            disabled={!formData.division}
+                            aria-invalid={!!errors.district}
+                          >
+                            <option value="">Select District</option>
+                            {formData.division && DISTRICTS_BY_DIVISION[formData.division]?.map(d => <option key={d} value={d}>{d}</option>)}
+                          </select>
+                          {errors.district && <span className="field__error">{errors.district}</span>}
+                        </div>
+
+                        <div className="field">
+                          <label htmlFor="division">Division <span className="required" aria-hidden="true">*</span></label>
+                          <select
+                            id="division"
+                            name="division"
+                            value={formData.division}
+                            onChange={(e) => handleChange('division', e.target.value)}
+                            onBlur={() => handleBlur('division')}
+                            aria-invalid={!!errors.division}
+                          >
+                            <option value="">Select Division</option>
+                            {BANGLADESH_DIVISIONS.map(d => <option key={d} value={d}>{d}</option>)}
+                          </select>
+                          {errors.division && <span className="field__error">{errors.division}</span>}
+                        </div>
+                      </div>
+
+                      <div className="field-row">
+                        <div className="field">
+                          <label htmlFor="postcode">Postcode <span className="required" aria-hidden="true">*</span></label>
+                          <input
+                            type="text"
+                            id="postcode"
+                            name="postcode"
+                            value={formData.postcode}
+                            onChange={(e) => handleChange('postcode', e.target.value)}
+                            onBlur={() => handleBlur('postcode')}
+                            placeholder="1212"
+                            aria-invalid={!!errors.postcode}
+                          />
+                          {errors.postcode && <span className="field__error">{errors.postcode}</span>}
+                        </div>
+
+                        <div className="field">
+                          <label htmlFor="apartment">Apartment / Floor / Building (Optional)</label>
+                          <input
+                            type="text"
+                            id="apartment"
+                            name="apartment"
+                            value={formData.apartment}
+                            onChange={(e) => handleChange('apartment', e.target.value)}
+                            placeholder="Apt 3B, 5th Floor"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="field">
+                        <label htmlFor="deliveryInstructions">Delivery Instructions (Optional)</label>
+                        <textarea
+                          id="deliveryInstructions"
+                          name="deliveryInstructions"
+                          value={formData.deliveryInstructions}
+                          onChange={(e) => handleChange('deliveryInstructions', e.target.value)}
+                          rows={2}
+                          placeholder="e.g., Call before delivery, leave at reception"
+                        />
+                      </div>
+                    </div>
+
                     <footer className="checkout-step__actions">
                       <button type="button" className="btn btn--primary btn--large" onClick={nextStep}>
                         Continue to Delivery
@@ -549,103 +686,6 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                         ))}
                       </div>
                     </fieldset>
-
-                    {/* Shipping Address */}
-                    {formData.deliveryMethod === 'home' && (
-                      <fieldset className="field-group">
-                        <legend className="field-group__legend">Shipping Address</legend>
-                        <div className="field-row">
-                          <div className="field">
-                            <label htmlFor="division">Division <span className="required" aria-hidden="true">*</span></label>
-                            <select
-                              id="division"
-                              name="division"
-                              value={formData.division}
-                              onChange={(e) => handleChange('division', e.target.value)}
-                              onBlur={() => handleBlur('division')}
-                              aria-invalid={!!errors.division}
-                            >
-                              <option value="">Select Division</option>
-                              {BANGLADESH_DIVISIONS.map(d => <option key={d} value={d}>{d}</option>)}
-                            </select>
-                            {errors.division && <span className="field__error">{errors.division}</span>}
-                          </div>
-
-                          <div className="field">
-                            <label htmlFor="district">District <span className="required" aria-hidden="true">*</span></label>
-                            <select
-                              id="district"
-                              name="district"
-                              value={formData.district}
-                              onChange={(e) => handleChange('district', e.target.value)}
-                              onBlur={() => handleBlur('district')}
-                              disabled={!formData.division}
-                              aria-invalid={!!errors.district}
-                            >
-                              <option value="">Select District</option>
-                              {formData.division && DISTRICTS_BY_DIVISION[formData.division]?.map(d => <option key={d} value={d}>{d}</option>)}
-                            </select>
-                            {errors.district && <span className="field__error">{errors.district}</span>}
-                          </div>
-                        </div>
-
-                        <div className="field-row">
-                          <div className="field">
-                            <label htmlFor="area">Area / Thana <span className="required" aria-hidden="true">*</span></label>
-                            <input
-                              type="text"
-                              id="area"
-                              name="area"
-                              value={formData.area}
-                              onChange={(e) => handleChange('area', e.target.value)}
-                              onBlur={() => handleBlur('area')}
-                              placeholder="Gulshan / Dhanmondi"
-                              aria-invalid={!!errors.area}
-                            />
-                            {errors.area && <span className="field__error">{errors.area}</span>}
-                          </div>
-
-                          <div className="field">
-                            <label htmlFor="streetAddress">Street Address <span className="required" aria-hidden="true">*</span></label>
-                            <input
-                              type="text"
-                              id="streetAddress"
-                              name="streetAddress"
-                              value={formData.streetAddress}
-                              onChange={(e) => handleChange('streetAddress', e.target.value)}
-                              onBlur={() => handleBlur('streetAddress')}
-                              placeholder="House 12, Road 45"
-                              aria-invalid={!!errors.streetAddress}
-                            />
-                            {errors.streetAddress && <span className="field__error">{errors.streetAddress}</span>}
-                          </div>
-                        </div>
-
-                        <div className="field">
-                          <label htmlFor="apartment">Apartment / Floor / Building (Optional)</label>
-                          <input
-                            type="text"
-                            id="apartment"
-                            name="apartment"
-                            value={formData.apartment}
-                            onChange={(e) => handleChange('apartment', e.target.value)}
-                            placeholder="Apt 3B, 5th Floor"
-                          />
-                        </div>
-
-                        <div className="field">
-                          <label htmlFor="deliveryInstructions">Delivery Instructions (Optional)</label>
-                          <textarea
-                            id="deliveryInstructions"
-                            name="deliveryInstructions"
-                            value={formData.deliveryInstructions}
-                            onChange={(e) => handleChange('deliveryInstructions', e.target.value)}
-                            rows={2}
-                            placeholder="e.g., Call before delivery, leave at reception"
-                          />
-                        </div>
-                      </fieldset>
-                    )}
 
                     {/* Payment Method */}
                     <fieldset className="field-group">
@@ -721,18 +761,42 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                     </div>
 
                     <div className="review-card">
-                      <h3 className="review-card__title">Delivery Details</h3>
+                      <h3 className="review-card__title">Delivery Address</h3>
                       <div className="review-card__content">
                         {formData.deliveryMethod === 'pickup' ? (
                           <p><strong>Method:</strong> Store Pickup (Free)</p>
                         ) : (
                           <>
                             <p><strong>Method:</strong> Home Delivery ({formatPrice(shipping || 0)})</p>
-                            <p><strong>Address:</strong> {formData.streetAddress}, {formData.area}, {formData.district}, {formData.division}</p>
+                            <p><strong>Address:</strong> {formData.streetAddress}, {formData.area}, {formData.city || formData.area}, {formData.district}, {formData.division}</p>
+                            {formData.postcode && <p><strong>Postcode:</strong> {formData.postcode}</p>}
                             {formData.apartment && <p><strong>Apt/Building:</strong> {formData.apartment}</p>}
                             {formData.deliveryInstructions && <p><strong>Instructions:</strong> {formData.deliveryInstructions}</p>}
                           </>
                         )}
+                      </div>
+                      <button type="button" className="review-card__edit" onClick={() => setStep(1)}>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                        Edit
+                      </button>
+                    </div>
+
+                    <div className="review-card">
+                      <h3 className="review-card__title">Delivery Method</h3>
+                      <div className="review-card__content">
+                        {(() => {
+                          const delivery = DELIVERY_METHODS.find(m => m.id === formData.deliveryMethod);
+                          return (
+                            <>
+                              <p><strong>{delivery?.label || formData.deliveryMethod}</strong></p>
+                              <p>{delivery?.description}</p>
+                              <p><strong>Cost:</strong> {delivery?.charge === 0 ? 'Free' : formatPrice(delivery?.charge)}</p>
+                            </>
+                          );
+                        })()}
                       </div>
                       <button type="button" className="review-card__edit" onClick={() => setStep(1)}>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
@@ -824,12 +888,12 @@ export default function CheckoutPage({ onNavigate, onClose }) {
             {/* Right Column - Order Summary */}
             <aside className="checkout-summary" aria-label="Order Summary">
               <div className="checkout-summary__card">
-                <h2 className="checkout-summary__title">Order Summary</h2>
+                <h2 className="checkout-summary__title">Order Summary <span className="checkout-summary__count">({lines.reduce((s, l) => s + l.qty, 0)} items)</span></h2>
 
                 <div className="checkout-summary__items">
                   {lines.map((item) => (
                     <div key={item.id} className="checkout-summary__item">
-                      <img className="checkout-summary__item-img" src={item.imageUrl} alt={item.title} loading="lazy" width="56" height="56" />
+                      <img className="checkout-summary__item-img" src={item.imageUrl} alt={item.title} loading="lazy" width="64" height="64" />
                       <div className="checkout-summary__item-info">
                         <span className="checkout-summary__item-name">{item.title}</span>
                         <span className="checkout-summary__item-qty">× {item.qty}</span>
@@ -840,6 +904,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                 </div>
 
                 <div className="checkout-summary__coupon">
+                  <label className="checkout-summary__coupon-label">Discount Code</label>
                   {appliedCoupon ? (
                     <div className="coupon-applied">
                       <span className="coupon-applied__code">{appliedCoupon.code}</span>

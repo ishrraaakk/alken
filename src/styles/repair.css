@@ -528,7 +528,69 @@
 }
 .wizard-step__helper-link:hover { color: var(--color-accent); }
 
-/* Repair Summary Strip (BookRepair) */
+/* Multi-select issue pills */
+.chip-grid--multi .chip-grid__button {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 500;
+  padding: 8px 12px;
+  min-height: 40px;
+  min-width: 100px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition-med);
+  margin: 2px 4px;
+}
+.chip-grid--multi .chip-grid__button.is-selected {
+  background: var(--color-surface-active);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+.chip-grid--multi .chip-grid__button:not(.is-selected):hover {
+  border-color: var(--color-border-hover);
+  background: var(--color-surface-hover);
+}
+.chip-grid--multi .chip-grid__button.subtle {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.chip-grid--multi .chip-grid__button.is-selected.subtle {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Step 5 Estimate Modal - itemized breakdown */
+.repair-result__itemized-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+.repair-result__itemized-list .repair-result__row {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  font-size: 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+.repair-result__total {
+  margin-top: 12px;
+  text-align: center;
+}
+.repair-result__total strong {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--color-text);
+  letter-spacing: var(--tracking-display);
+}
+
+/* Progress Dots - Updated for multi-select */
+.repair-progress__dot {}
+
+/
 .repair-summary-strip {
   background: var(--color-surface);
   border: 1px solid rgba(27, 187, 197, 0.35);

@@ -45,7 +45,18 @@
       "Bash(taskkill /F /IM \"node.exe\")",
       "Bash(powershell -Command \"Stop-Process -Name node -Force\")",
       "Bash(taskkill /F /PID 11848)",
-      "Bash(powershell -Command \"taskkill /F /PID 11848\")"
+      "Bash(powershell -Command \"taskkill /F /PID 11848\")",
+      "Bash(pkill -9 node)",
+      "Bash(cat /c/Users/Ishrak/.claude/shell-snapshots/snapshot-bash-1794648846726-fpe7s2.sh 2>/dev/null | head -5)",
+      "Bash(node -c Q:\\\\alken\\\\src\\\\pages\\\\RepairServices.jsx)",
+      "Bash(cat /c/Users/Ishrak/AppData/Local/Temp/cli* 2>/dev/null | head -1)",
+      "Bash(netstat -tuln)",
+      "Bash(pkill -9 node 2>/dev/null; sleep 1; cd /c/Users/Ishrak/alken && npm run dev 2>&1 | head -20)",
+      "Bash(findstr 5173)",
+      "Bash(taskkill /F /PID 13500)",
+      "Bash(powershell -Command \"taskkill /F /PID 13500\")",
+      "Bash(powershell -Command \"taskkill /F /IM node.exe\")",
+      "Bash(powershell -Command \"taskkill /F /PID 17752\")"
     ]
   }
 }

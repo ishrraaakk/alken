@@ -35,7 +35,7 @@ function RepairSelectionProvider({ children }) {
     category: null,
     brand: '',
     model: '',
-    issues: new Set(),
+    issues: [],
     unsure: '',
     estimatedPrice: null,
     turnaround: '',
@@ -54,7 +54,7 @@ function RepairSelectionProvider({ children }) {
       category: null,
       brand: '',
       model: '',
-      issues: new Set(),
+      issues: [],
       unsure: '',
       estimatedPrice: null,
       turnaround: '',
@@ -144,6 +144,15 @@ function parseRoute(hash = window.location.hash) {
       shopCategory: catalogMatch?.[1] ? decodeURIComponent(catalogMatch[1]) : null,
     };
   }
+  const orderConfirmationMatch = raw.match(/^#order-confirmation\/([^/?#]+)/i);
+  if (orderConfirmationMatch) {
+    return {
+      view: 'order-confirmation',
+      orderId: decodeURIComponent(orderConfirmationMatch[1]),
+      productId: null,
+      shopCategory: null,
+    };
+  }
   return {
     view: HASH_TO_VIEW[raw] || 'home',
     productId: null,
@@ -156,6 +165,7 @@ export default function App() {
   const [view, setView] = useState(initial.view);
   const [productId, setProductId] = useState(initial.productId);
   const [shopCategoryHint, setShopCategoryHint] = useState(initial.shopCategory);
+  const [orderId, setOrderId] = useState(initial.orderId);
   const [pageKey, setPageKey] = useState(0);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartCount, setCartCount] = useState(CartState.count());
@@ -251,10 +261,6 @@ export default function App() {
   const headerView = view === 'product' ? 'shop' : view;
 
   const renderView = () => {
-    const orderId = view === 'order-confirmation'
-      ? window.location.hash.replace('#order-confirmation/', '')
-      : null;
-
     switch (view) {
       case 'shop':
         return (
@@ -282,7 +288,7 @@ export default function App() {
       case 'checkout': return <CheckoutPage onNavigate={navigate} onClose={() => navigate('shop')} />;
       case 'wishlist': return <Wishlist onNavigate={navigate} />;
       case 'track-order': return <TrackOrderPage onNavigate={navigate} />;
-      case 'order-confirmation': return <OrderConfirmation orderId={orderId} onNavigate={navigate} />;
+      case 'order-confirmation': return <OrderConfirmation orderId={orderId || initial.orderId} onNavigate={navigate} />;
       default: return <Home onNavigate={navigate} />;
     }
   };

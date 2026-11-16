@@ -57,7 +57,7 @@ export default function RepairServices({ onNavigate }) {
   const category = repairSelection.category;
   const brand = repairSelection.brand;
   const model = repairSelection.model;
-  const issues = repairSelection.issues;
+  const issues = repairSelection.issues || [];
   const unsure = repairSelection.unsure;
   const [showUnsure, setShowUnsure] = useState(false);
   const [result, setResult] = useState(null);
@@ -73,7 +73,7 @@ export default function RepairServices({ onNavigate }) {
       category: cat,
       brand: '',
       model: '',
-      issues: new Set(),
+      issues: [],
       unsure: '',
       estimatedPrice: null,
       turnaround: '',
@@ -92,11 +92,22 @@ export default function RepairServices({ onNavigate }) {
     updateRepairSelection({ model: m });
   };
   const handleToggleIssue = (issue) => {
-    const s = new Set(issues);
-    s.has(issue) ? s.delete(issue) : s.add(issue);
-    updateRepairSelection({ issues: s });
-    setPriceErr('');
-  };
+  // Mutual exclusivity: if clicking "Not Sure What's Wrong", clear all specific issues
+  if (issue === 'Not sure what\'s wrong') {
+    updateRepairSelection({ issues: [], unsure: 'Not sure what\'s wrong' });
+  } else {
+    // Toggle issue in/out of array
+    const idx = issues.indexOf(issue);
+    const newIssues = idx === -1 ? [...issues, issue] : issues.filter(i => i !== issue);
+    // If we just removed the last specific issue, clear unsure
+    if (newIssues.length === 0) {
+      updateRepairSelection({ issues: newIssues, unsure: '' });
+    } else {
+      updateRepairSelection({ issues: newIssues });
+    }
+  }
+  setPriceErr('');
+};
 
   const getPriceResult = () => {
     const service = [...issues].map((issue) => REPAIR_DB.serviceFor(category?.id, issue)).find(Boolean);
@@ -105,59 +116,88 @@ export default function RepairServices({ onNavigate }) {
 
   const handleSeePrice = () => {
     const svc = getPriceResult();
-    if (!svc && !showUnsure && issues.size === 0) {
-      setPriceErr('Please select a problem, or choose "Not sure what\'s wrong" below.');
+    if (!svc && !showUnsure && issues.length === 0) {
+      setPriceErr('Please select at least one problem.');
       setTimeout(() => { priceSummaryRef.current?.focus(); }, 0);
       return;
     }
-    if (!svc && issues.size === 0 && !unsure.trim()) {
-      setPriceErr('Please describe the symptoms in the "Not sure" box, or select an issue.');
+    if (!svc && issues.length === 0 && !unsure.trim()) {
+      setPriceErr('Please describe the symptoms in the "Not sure" box.');
       setTimeout(() => { priceSummaryRef.current?.focus(); }, 0);
       return;
     }
     setPriceErr('');
 
-    const selectedIssues = [...issues];
-    const primaryIssue = selectedIssues[0] || (unsure.trim() ? 'Custom Issue' : 'Inspection');
+    // Determine pricing case based on selected issues
+    const hasFixedPriceIssues = issues.every(i => REPAIR_DB.serviceFor(category?.id, i)?.type === 'fixed');
+    const hasEstPriceIssues = issues.every(i => REPAIR_DB.serviceFor(category?.id, i)?.type === 'est');
+    const hasInspectIssues = issues.every(i => REPAIR_DB.serviceFor(category?.id, i)?.type === 'inspect');
+    const mixedPricing = !hasFixedPriceIssues && !hasEstPriceIssues && !hasInspectIssues;
 
     let priceDisplay = 'Price unavailable — Request a Quote';
     let turnaround = '—';
-    let isFixedPrice = false;
+    let itemizedList = [];
 
     if (svc) {
-      const pricePrefix = svc.type === 'from' ? 'Starting from ৳' : svc.type === 'est' ? 'Estimated ৳' : '৳';
-      priceDisplay = pricePrefix + svc.price.toLocaleString();
-      if (svc.type === 'fixed') isFixedPrice = true;
-      turnaround = svc.turnaround || '1–2 Business Days';
+      // Case A or B: At least one issue has a fixed/est price from the DB
+      // Build itemized list from ALL selected issues
+      const issuePrices = issues.map(issue => {
+        const service = REPAIR_DB.serviceFor(category?.id, issue);
+        if (service && service.type !== 'inspect') {
+          const pricePrefix = service.type === 'from' ? 'Starting from ৳' : service.type === 'est' ? 'Estimated ৳' : '৳';
+          return { issue, price: pricePrefix + service.price.toLocaleString() };
+        }
+        return { issue, price: 'Custom Quote' };
+      });
 
-      // Update shared state with price info
-      updateRepairSelection({
-        estimatedPrice: svc.price,
-        turnaround: svc.turnaround || '1–2 Business Days',
-        hasExactPrice: true,
-        priceType: svc.type,
-        warranty: svc.warranty || '',
-        service: svc.service,
-      });
+      // Separate fixed/est from inspect
+      const pricedIssues = issuePrices.filter(p => p.price !== 'Custom Quote');
+      const unpricedIssues = issuePrices.filter(p => p.price === 'Custom Quote');
+
+      if (hasFixedPriceIssues && unpricedIssues.length === 0) {
+        // Case A: All fixed prices
+        priceDisplay = pricedIssues.map(p => `${p.issue} — ৳${p.price}`).join('<br>');
+        turnaround = issues.map(i => REPAIR_DB.serviceFor(category?.id, i)?.turnaround || '1–2 Business Days').join(', ');
+        itemizedList = pricedIssues.map(p => ({ issue: p.issue, price: `৳${p.price}` }));
+      } else if (hasEstPriceIssues && unpricedIssues.length === 0) {
+        // Case B variant: All est prices
+        priceDisplay = pricedIssues.map(p => `${p.issue} — ৳${p.price}`).join('<br>');
+        turnaround = issues.map(i => REPAIR_DB.serviceFor(category?.id, i)?.turnaround || '1–2 Business Days').join(', ');
+        itemizedList = pricedIssues.map(p => ({ issue: p.issue, price: `৳${p.price}` }));
+      } else if (mixedPricing) {
+        // Case B: Mixed pricing - some fixed, some need quote
+        const fixedList = pricedIssues.map(p => `${p.issue} — ৳${p.price}`).join('<br>');
+        const unpricedList = unpricedIssues.map(p => `${p.issue} — Custom Quote`).join('<br>');
+        priceDisplay = `${fixedList}<br>${unpricedList}`;
+        turnaround = issues.map(i => REPAIR_DB.serviceFor(category?.id, i)?.turnaround || '1–2 Business Days').join(', ');
+        itemizedList = [...pricedIssues, ...unpricedIssues.map(p => ({ issue: p.issue, price: 'Custom Quote' }))];
+      }
     } else {
+      // No DB service found - all need custom quotes
+      // Case C: All selected issues require Custom Diagnostic Quote
+      itemizedList = issues.map(issue => ({ issue, price: 'Custom Quote' }));
+      priceDisplay = 'Custom Diagnostic Quote';
       turnaround = '1–2 Business Days (upon inspection)';
-      updateRepairSelection({
-        estimatedPrice: null,
-        turnaround: '1–2 Business Days (upon inspection)',
-        hasExactPrice: false,
-        priceType: 'inspect',
-        warranty: '',
-        service: 'Custom Diagnostic',
-      });
     }
+
+    // Update shared state with comprehensive price info
+    updateRepairSelection({
+      estimatedPrice: mixedPricing ? null : itemizedList.length > 0 ? itemizedList[0].price : null,
+      turnaround: turnaround,
+      hasExactPrice: !mixedPricing && itemizedList.length > 0,
+      priceType: mixedPricing ? 'mixed' : (hasFixedPriceIssues ? 'fixed' : hasEstPriceIssues ? 'est' : 'inspect'),
+      warranty: svc?.warranty || issues.length > 0 ? ' varies by issue' : '',
+      service: svc?.service || 'Diagnostic Services',
+    });
 
     setPriceModalData({
       devicePath: `${category.name} — ${brand} — ${model}`,
-      issue: primaryIssue,
+      issues: [...issues], // pass full issues array
       priceDisplay,
       turnaround,
-      isFixedPrice,
+      isFixedPrice: hasFixedPriceIssues,
       hasExactPrice: !!svc,
+      itemizedList,
     });
     setPriceModalOpen(true);
   };
@@ -352,6 +392,10 @@ export default function RepairServices({ onNavigate }) {
         <section aria-label="Step 4 — Select issue" className="wizard-step">
           <h3 className="wizard-step__title">Step 4 — What's wrong?</h3>
           <p className="wizard-step__breadcrumb">{category.name} / {brand} / {model}</p>
+          {/* Subtitle note */}
+          <p className="wizard-step__subtitle" style={{ fontSize: '12px', color: 'var(--color-text-muted)', margin: '0.5rem 0 1.5rem', lineHeight: 1.4 }}>
+            Select one or more issues
+          </p>
           {priceErr && (
             <div
               className="field__summary"
@@ -364,18 +408,41 @@ export default function RepairServices({ onNavigate }) {
               <ul><li><a href="#repair-unsure-ta">{priceErr}</a></li></ul>
             </div>
           )}
-          <div className="chip-grid chip-grid--multi chip-grid--issues">
-            {REPAIR_DB.issues(category.id).map((issue) => (
-              <button key={issue} type="button" className={issues.has(issue) ? 'is-selected' : ''} aria-pressed={issues.has(issue)} onClick={() => handleToggleIssue(issue)}>{issue}</button>
-            ))}
+          {/* Multi-select issue pills */}
+          <div className="chip-grid chip-grid--multi">
+            {REPAIR_DB.issues(category.id).map((issue) => {
+              const isSelected = issues.includes(issue);
+              return (
+                <button
+                  key={issue}
+                  type="button"
+                  className={`chip-grid__button${isSelected ? ' is-selected' : ''}`}
+                  aria-pressed={isSelected}
+                  onClick={() => handleToggleIssue(issue)}
+                >
+                  {issue}
+                </button>
+              );
+            })}
+            {/* "Not Sure What's Wrong" pill */}
+            <button
+              type="button"
+              className={`chip-grid__button${issues.includes('Not sure what\'s wrong') ? ' is-selected' : ''} ${issues.length > 0 ? ' subtle' : ''}`}
+              aria-pressed={issues.includes('Not sure what\'s wrong')}
+              onClick={() => handleToggleIssue('Not sure what\'s wrong')}
+            >
+              Not sure what's wrong
+            </button>
           </div>
-          <button type="button" className="wizard-step__helper-link" onClick={() => { setShowUnsure((s) => !s); setPriceErr(''); }}>
-            {showUnsure ? 'Hide "Not sure" box' : "Not sure what's wrong"}
-          </button>
           {showUnsure && (
             <div className="repair-unsure">
               <label htmlFor="repair-unsure-ta">Describe the symptoms</label>
-              <textarea id="repair-unsure-ta" value={unsure} onChange={(e) => { setUnsure(e.target.value); setPriceErr(''); }} placeholder="e.g. Screen flickers when I move the lid, started 2 days ago…" />
+              <textarea
+                id="repair-unsure-ta"
+                value={unsure}
+                onChange={(e) => { setUnsure(e.target.value); setPriceErr(''); }}
+                placeholder="e.g. Screen flickers when I move the lid, started 2 days ago…"
+              />
             </div>
           )}
           <div className="wizard-step__actions">
@@ -384,8 +451,8 @@ export default function RepairServices({ onNavigate }) {
               type="button"
               className="btn btn--primary"
               onClick={handleSeePrice}
-              disabled={issues.size === 0 && !unsure.trim()}
-              aria-disabled={issues.size === 0 && !unsure.trim()}
+              disabled={issues.length === 0}
+              aria-disabled={issues.length === 0}
             >
               SEE REPAIR PRICE →
             </button>
@@ -401,9 +468,9 @@ export default function RepairServices({ onNavigate }) {
             <div className="repair-result__row"><span>Device</span><strong>{category.name}</strong></div>
             <div className="repair-result__row"><span>Brand</span><strong>{brand}</strong></div>
             <div className="repair-result__row"><span>Model</span><strong>{model}</strong></div>
-            <div className="repair-result__row"><span>Problem</span><strong>{[...issues][0] || unsure || 'Inspection'}</strong></div>
-            {issues.size > 1 && (
-              <div className="repair-result__row"><span>Additional issues</span><strong>{[...issues].slice(1).join(', ')}</strong></div>
+            <div className="repair-result__row"><span>Problem</span><strong>{issues.length > 0 ? issues.join(' + ') : unsure || 'Inspection'}</strong></div>
+            {issues.length > 1 && (
+              <div className="repair-result__row"><span>Additional issues</span><strong>{issues.slice(1).join(' + ')}</strong></div>
             )}
             {result ? (
               <>
@@ -414,18 +481,47 @@ export default function RepairServices({ onNavigate }) {
                   <span className="from">{result.type === 'from' ? 'Starting from' : result.type === 'est' ? 'Estimated' : 'Fixed price'}</span>
                   <strong>৳{result.price.toLocaleString()}</strong>
                 </div>
+                {/* Itemized breakdown */}
+                {itemizedList && itemizedList.length > 0 && (
+                  <div className="repair-result__itemized-list">
+                    {itemizedList.map((item, idx) => (
+                      <div key={idx} className="repair-result__row">
+                        <span>{item.issue}</span>
+                        <strong>{item.price}</strong>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </>
             ) : (
               <div className="repair-result__custom-quote">
                 <h4>Custom Diagnostic Quote</h4>
                 <p>Estimated 1–2 business days upon bench inspection</p>
+                {itemizedList && itemizedList.length > 0 && (
+                  <p className="repair-result__quote-desc">
+                    {itemizedList.length > 1 ? 'Issues requiring diagnostic inspection' : 'Custom Diagnostic Quote'}
+                  </p>
+                )}
               </div>
             )}
           </div>
-          <div className="wizard-step__actions">
-            <button type="button" className="btn btn--ghost" onClick={handleBack}>← BACK</button>
-            <button type="button" className="btn btn--primary" onClick={() => onNavigate('book')}>PROCEED TO BOOK →</button>
-          </div>
+          {/* Itemized total below the modal */}
+          {itemizedList && itemizedList.length > 0 && (
+            <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid rgba(255,255,255,0.06)' }}>
+              {itemizedList.length === 1 ? (
+                <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+                  <strong>৳{itemizedList[0].price}</strong>
+                </div>
+              ) : (
+                <div style={{ textAlign: 'center', marginBottom: '8px' }}>
+                  <strong>৳{itemizedList.map(i => i.price).join(' + ')}</strong>
+                </div>
+              )}
+              <div style={{ textAlign: 'center', fontSize: '14px', color: 'var(--color-text-muted)', fontWeight: 600 }}>
+                Estimated Total
+              </div>
+            </div>
+          )}
         </section>
       )}
 
