@@ -41,7 +41,6 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
     { id: 'home', label: 'Home', path: '#/' },
     { id: 'shop', label: 'Shop', path: '#catalog' },
     { id: 'repair', label: 'Repair Services', path: '#repair-services' },
-    { id: 'book', label: 'Book a Repair', path: '#book-repair' },
     { id: 'contact', label: 'Contact', path: '#contact' },
   ];
   if (isAdmin) navItems.push({ id: 'admin', label: 'Admin', path: '#admin' });
@@ -68,9 +67,9 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
           <button
             type="button"
             className="hamburger"
-            aria-label="Open mobile menu"
+            aria-label={mobileMenuOpen ? "Close mobile menu" : "Open mobile menu"}
             aria-expanded={mobileMenuOpen}
-            onClick={() => setMobileMenuOpen(true)}
+            onClick={() => setMobileMenuOpen((prev) => !prev)}
           >
             <span />
             <span />

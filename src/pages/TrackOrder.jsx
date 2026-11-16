@@ -157,15 +157,15 @@ export default function TrackOrderPage({ onNavigate }) {
 
   return (
     <div className="min-h-screen bg-[#120F17] text-[#F3F0F5] font-sans relative overflow-x-hidden">
-      {/* Background Grid Pattern + Vignette */}
+      {/* Background Grid Pattern + Vignette - Subtle */}
       <div className="fixed inset-0 z-0 pointer-events-none" style={{
         backgroundImage: `
-          radial-gradient(ellipse 80% 50% at 50% 0%, rgba(27,187,197,0.03) 0%, transparent 70%),
-          linear-gradient(rgba(27,187,197,0.02) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(27,187,197,0.02) 1px, transparent 1px)
+          radial-gradient(ellipse 80% 50% at 50% 0%, rgba(27,187,197,0.015) 0%, transparent 70%),
+          linear-gradient(rgba(27,187,197,0.008) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(27,187,197,0.008) 1px, transparent 1px)
         `,
-        backgroundSize: '100% 100%, 40px 40px, 40px 40px',
-        opacity: 0.4,
+        backgroundSize: '100% 100%, 60px 60px, 60px 60px',
+        opacity: 0.3,
       }} />
 
       {/* Toast Notification */}

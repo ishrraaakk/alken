@@ -449,6 +449,9 @@ body > #root:has(.page-enter--checkout) {
   cursor: pointer;
   transition: background var(--duration-fast), color var(--duration-fast);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .wishlist-dropdown__add-cart:hover {
   background: var(--color-accent-hover);
@@ -468,6 +471,9 @@ body > #root:has(.page-enter--checkout) {
   cursor: pointer;
   transition: background var(--duration-fast), color var(--duration-fast);
   white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 .wishlist-dropdown__remove:hover {
   background: var(--color-error);
@@ -551,6 +557,11 @@ body > #root:has(.page-enter--checkout) {
   background: var(--color-surface);
   border: 1px solid var(--color-divider);
   border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 320px;
 }
 
 .wishlist-page__empty svg {
@@ -568,10 +579,8 @@ body > #root:has(.page-enter--checkout) {
 
 .wishlist-page__empty p {
   color: var(--color-charcoal-soft);
-  margin: 0 0 2rem;
+  margin: 0;
   max-width: 360px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 /* Grid Layout */
@@ -742,6 +751,7 @@ body > #root:has(.page-enter--checkout) {
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.6rem;
   font-size: var(--text-body-sm);
   font-weight: 600;

@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useContext } from 'react';
 import { REPAIR_DB } from '../lib/repair-db';
 import GlideSelect from '../components/GlideSelect';
+import { useRepairSelection } from '../App';
 
 const STEPS = ['Device', 'Problem', 'Contact', 'Handover', 'Review'];
 
@@ -18,6 +19,8 @@ const FIELD_ANCHORS = {
 };
 
 export default function BookRepair({ onNavigate }) {
+  const { repairSelection, updateRepairSelection, clearRepairSelection } = useRepairSelection();
+
   const summaryRef = useRef(null);
   const [step, setStep] = useState(1);
   const [summaryErrors, setSummaryErrors] = useState([]);
@@ -33,22 +36,97 @@ export default function BookRepair({ onNavigate }) {
 
   const categories = REPAIR_DB.categories();
   const brands = formData.category ? REPAIR_DB.brands(formData.category) : [];
-  const issues = formData.category ? REPAIR_DB.issues(formData.category) : [];
+  const issuesList = formData.category ? REPAIR_DB.issues(formData.category) : [];
 
-  /* GlideSelect gives us value -> option in one call. For cascading fields
-     (brand/issue) we must clear downstream fields at the same time, so the
-     category handler resets brand + issue atomically (fixed in the prior
-     stale-closure bug). */
+  /* Initialize form from shared repairSelection on mount */
+  useEffect(() => {
+    if (repairSelection.category) {
+      setFormData((prev) => ({
+        ...prev,
+        category: repairSelection.category.id,
+        brand: repairSelection.brand,
+        model: repairSelection.model,
+        issues: Array.isArray(repairSelection.issues) ? repairSelection.issues : [],
+        issue: Array.isArray(repairSelection.issues) ? repairSelection.issues[0] || '' : '',
+        description: repairSelection.unsure || '',
+      }));
+    }
+  }, [repairSelection]);
+
+  /* Sync form changes back to shared state */
   const update = (field, value) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
     setErrors((e) => ({ ...e, [field]: '' }));
     setSummaryErrors((list) => list.filter((it) => it.field !== field));
+
+    // Update shared state for relevant fields
+    if (field === 'category') {
+      const cat = categories.find((c) => c.id === value);
+      updateRepairSelection({
+        category: cat || null,
+        brand: '',
+        model: '',
+        issues: [],
+        unsure: '',
+        estimatedPrice: null,
+        turnaround: '',
+        hasExactPrice: false,
+        priceType: 'fixed',
+        warranty: '',
+        service: '',
+      });
+    } else if (field === 'brand') {
+      // Cascade reset: clear model, issue, estimated price when brand changes
+      updateRepairSelection({
+        brand: value,
+        model: '',
+        issues: [],
+        unsure: '',
+        estimatedPrice: null,
+        turnaround: '',
+        hasExactPrice: false,
+        priceType: 'fixed',
+        warranty: '',
+        service: '',
+      });
+      // Also clear form fields
+      setFormData((prev) => ({ ...prev, model: '', issue: '', description: '' }));
+    } else if (field === 'model') {
+      updateRepairSelection({ model: value });
+    } else if (field === 'issue') {
+      const issuesArray = value ? [value] : [];
+      updateRepairSelection({ issues: issuesArray });
+    }
   };
 
   const handleCategoryChange = (val) => {
-    setFormData((prev) => ({ ...prev, category: val, brand: '', issue: '' }));
-    setErrors((er) => ({ ...er, category: '', brand: '', issue: '' }));
-    setSummaryErrors((list) => list.filter((it) => it.field !== 'category' && it.field !== 'brand' && it.field !== 'issue'));
+    const cat = categories.find((c) => c.id === val);
+    setFormData((prev) => ({
+      ...prev,
+      category: val,
+      brand: '',
+      model: '',
+      issue: '',
+      description: '',
+      // Also clear estimated price from form state
+    }));
+    setErrors((er) => ({ ...er, category: '', brand: '', model: '', issue: '', description: '' }));
+    setSummaryErrors((list) => list.filter((it) => it.field !== 'category' && it.field !== 'brand' && it.field !== 'model' && it.field !== 'issue' && it.field !== 'description'));
+
+    // Update shared state - cascade clear
+    updateRepairSelection({
+      category: cat || null,
+      brand: '',
+      model: '',
+      issues: [],
+      unsure: '',
+      estimatedPrice: null,
+      turnaround: '',
+      hasExactPrice: false,
+      priceType: 'fixed',
+      warranty: '',
+      service: '',
+    });
   };
 
   const handleFiles = (e) => {
@@ -67,6 +145,24 @@ export default function BookRepair({ onNavigate }) {
       console.error('Image read failed', err);
     });
   };
+
+  /* Auto-focus first empty contact field when hardware/issue pre-filled */
+  const nameInputRef = useRef(null);
+  const phoneInputRef = useRef(null);
+
+  useEffect(() => {
+    if (formData.category || formData.brand || formData.model || formData.issue) {
+      // Small delay to let the form render
+      const timer = setTimeout(() => {
+        if (!formData.name && nameInputRef.current) {
+          nameInputRef.current.focus();
+        } else if (!formData.phone && phoneInputRef.current) {
+          phoneInputRef.current.focus();
+        }
+      }, 100);
+      return () => clearTimeout(timer);
+    }
+  }, [formData.category, formData.brand, formData.model, formData.issue, formData.name, formData.phone]);
 
   /* Validates one step, writes inline errors, and — on failure — publishes a
      focusable summary (role="alert") that links to each invalid field. */
@@ -136,13 +232,28 @@ export default function BookRepair({ onNavigate }) {
     try {
       const id = 'ALK-REP-' + new Date().getFullYear() + '-' + Math.random().toString(36).slice(2, 7).toUpperCase();
       const tickets = JSON.parse(localStorage.getItem('alken_repair_requests') || '[]');
+
+      // Include estimated price from shared state
+      const estimatedPrice = repairSelection.hasExactPrice ? repairSelection.estimatedPrice : null;
+      const priceDisplay = estimatedPrice !== null
+        ? `৳${estimatedPrice.toLocaleString()}`
+        : 'Custom Diagnostic Quote';
+
       tickets.unshift({
         id, ...formData,
+        estimatedPrice: priceDisplay,
+        estimatedPriceRaw: estimatedPrice,
+        turnaround: repairSelection.turnaround,
+        service: repairSelection.service,
+        warranty: repairSelection.warranty,
         status: 'New Request',
         submittedAt: new Date().toISOString(),
-        bookingMethod: 'direct',
+        bookingMethod: formData.category ? 'from-estimator' : 'direct',
       });
       localStorage.setItem('alken_repair_requests', JSON.stringify(tickets));
+
+      // Clear shared selection after successful submission
+      clearRepairSelection();
       setSubmittedId(id);
     } catch (err) {
       alert('Could not submit — please try again.');
@@ -175,6 +286,58 @@ export default function BookRepair({ onNavigate }) {
         <h2 className="repair-hero__title" id="book-heading">Book a Repair</h2>
         <p className="repair-hero__sub">Skip the price checker — send us your device details and our team will confirm diagnosis and pricing.</p>
       </div>
+
+      {/* Summary Strip - shown when device is pre-filled from wizard */}
+      {formData.category && (
+        <div
+          className="repair-summary-strip"
+          style={{
+            background: 'var(--color-surface)',
+            border: '1px solid rgba(27, 187, 197, 0.35)',
+            borderRadius: '4px',
+            padding: '12px 16px',
+            marginBottom: '1.5rem',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            flexWrap: 'wrap',
+            gap: '12px',
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+              {categories.find((c) => c.id === formData.category)?.name || formData.category}
+              {formData.brand && <span> / {formData.brand}</span>}
+              {formData.model && <span> / {formData.model}</span>}
+              {formData.issue && <span> — {formData.issue}</span>}
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-accent)' }}>
+              {repairSelection.hasExactPrice && repairSelection.estimatedPrice
+                ? `৳${repairSelection.estimatedPrice.toLocaleString()}`
+                : 'Custom Diagnostic Quote'}
+            </span>
+            <button
+              type="button"
+              className="btn btn--ghost"
+              style={{ padding: '6px 12px', fontSize: '10px' }}
+              onClick={() => {
+                setFormData({
+                  category: '', brand: '', model: '', serial: '', age: '',
+                  issue: '', description: '', when: '', priorRepair: 'No', operational: 'Yes — works but faulty',
+                  name: '', phone: '', whatsapp: '', district: '', area: '', email: '', notes: '',
+                  handover: 'centre',
+                  images: [],
+                });
+                clearRepairSelection();
+              }}
+            >
+              Clear
+            </button>
+          </div>
+        </div>
+      )}
 
       <div className="repair-progress" aria-label={`Step ${step} of 5: ${STEPS[step - 1]}`}>
         {STEPS.map((label, i) => (
@@ -257,10 +420,10 @@ export default function BookRepair({ onNavigate }) {
             <div className="field">
               <label htmlFor="book-issue">What is the problem? *</label>
               <GlideSelect
-                options={issues.map((i) => ({ value: i, label: i }))}
+                options={issuesList.map((i) => ({ value: i, label: i }))}
                 value={formData.issue || undefined}
                 onChange={(val) => update('issue', val)}
-                disabled={!issues.length}
+                disabled={!issuesList.length}
                 placeholder="Select an issue"
                 ariaLabel="What is the problem?"
                 menuWidth={320}
@@ -310,11 +473,11 @@ export default function BookRepair({ onNavigate }) {
             <h3 className="repair-step__title">Step 3 — Your Contact Information</h3>
             <div className="field">
               <label htmlFor="book-name">Full name *</label>
-              <input key="name-input" id="book-name" type="text" autoComplete="name" value={formData.name} onChange={(e) => update('name', e.target.value)} />
+              <input key="name-input" id="book-name" type="text" autoComplete="name" ref={nameInputRef} value={formData.name} onChange={(e) => update('name', e.target.value)} />
               {errors.name && <p className="field__error" role="alert">{errors.name}</p>}
             </div>
             <div className="field-row">
-              <div className="field"><label htmlFor="book-phone">Phone number *</label><input key="phone-input" id="book-phone" type="tel" autoComplete="tel" value={formData.phone} onChange={(e) => update('phone', e.target.value)} /></div>
+              <div className="field"><label htmlFor="book-phone">Phone number *</label><input key="phone-input" id="book-phone" type="tel" autoComplete="tel" ref={phoneInputRef} value={formData.phone} onChange={(e) => update('phone', e.target.value)} /></div>
               <div className="field"><label>WhatsApp (same as phone?)</label><input key="whatsapp-input" type="tel" placeholder="+880…" value={formData.whatsapp} onChange={(e) => update('whatsapp', e.target.value)} /></div>
             </div>
             <div className="field-row">
