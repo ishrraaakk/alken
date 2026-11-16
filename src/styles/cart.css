@@ -5,7 +5,7 @@
 /* ---------- Cart Drawer ---------- */
 
 .drawer {
-  position: fixed; inset: 0; z-index: 400;
+  position: fixed; inset: 0; z-index: 600;
   visibility: hidden; pointer-events: none;
 }
 .drawer.is-open { visibility: visible; pointer-events: auto; }
@@ -19,14 +19,15 @@
 .drawer.is-open .drawer__scrim { opacity: 1; }
 
 .drawer__panel {
-  position: absolute; top: var(--header-height); right: 0;
+  position: absolute; top: 0; right: 0;
   width: min(420px, 92vw);
-  height: calc(100dvh - var(--header-height));
+  height: 100dvh;
   background: var(--color-porcelain);
   border-left: var(--border-strong);
   display: flex; flex-direction: column;
   transform: translateX(100%);
   transition: transform var(--duration-med) var(--ease-out);
+  z-index: 1;
 }
 .drawer.is-open .drawer__panel { transform: translateX(0); }
 

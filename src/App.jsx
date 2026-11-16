@@ -70,6 +70,7 @@ function parseRoute(hash = window.location.hash) {
       view: 'product',
       productId: decodeURIComponent(productMatch[1]),
       shopCategory: null,
+      orderId: null,
     };
   }
   const catalogMatch = raw.match(/^#catalog(?:\/([^/?#]+))?/i);
@@ -78,12 +79,23 @@ function parseRoute(hash = window.location.hash) {
       view: 'shop',
       productId: null,
       shopCategory: catalogMatch?.[1] ? decodeURIComponent(catalogMatch[1]) : null,
+      orderId: null,
+    };
+  }
+  const orderConfirmMatch = raw.match(/^#order-confirmation(?:\/([^/?#]+))?/i);
+  if (orderConfirmMatch) {
+    return {
+      view: 'order-confirmation',
+      productId: null,
+      shopCategory: null,
+      orderId: orderConfirmMatch[1] ? decodeURIComponent(orderConfirmMatch[1]) : null,
     };
   }
   return {
     view: HASH_TO_VIEW[raw] || 'home',
     productId: null,
     shopCategory: null,
+    orderId: null,
   };
 }
 
@@ -127,11 +139,20 @@ export default function App() {
       else applyRoute(parseRoute(hash));
       return;
     }
+    if (newView === 'order-confirmation') {
+      const orderId = typeof options === 'string' ? options : options?.orderId;
+      const hash = orderId
+        ? `#order-confirmation/${encodeURIComponent(orderId)}`
+        : '#order-confirmation';
+      if (window.location.hash !== hash) window.location.hash = hash;
+      else applyRoute(parseRoute(hash));
+      return;
+    }
     const hash = VIEW_TO_HASH[newView] || '#/';
     if (window.location.hash !== hash) {
       window.location.hash = hash;
     } else {
-      applyRoute({ view: newView, productId: null, shopCategory: null });
+      applyRoute({ view: newView, productId: null, shopCategory: null, orderId: null });
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
@@ -187,9 +208,10 @@ export default function App() {
   const headerView = view === 'product' ? 'shop' : view;
 
   const renderView = () => {
-    const orderId = view === 'order-confirmation'
-      ? window.location.hash.replace('#order-confirmation/', '')
-      : null;
+    const orderIdFromHash = (() => {
+      const match = window.location.hash.match(/^#order-confirmation\/([^/?#]+)/i);
+      return match ? decodeURIComponent(match[1]) : null;
+    })();
 
     switch (view) {
       case 'shop':
@@ -218,19 +240,23 @@ export default function App() {
       case 'checkout': return <CheckoutPage onNavigate={navigate} onClose={() => navigate('shop')} />;
       case 'wishlist': return <Wishlist onNavigate={navigate} />;
       case 'track-order': return <TrackOrderPage onNavigate={navigate} />;
-      case 'order-confirmation': return <OrderConfirmation orderId={orderId} onNavigate={navigate} />;
-      default: return <Home onNavigate={navigate} />;
+      case 'order-confirmation': return <OrderConfirmation orderId={orderIdFromHash} onNavigate={navigate} />;
+      default: return <Home onNavigate={navigate} onOpenProduct={openProduct} />;
     }
   };
+
+  const hideChrome = view === 'checkout' || view === 'order-confirmation';
 
   return (
     <>
       <CursorGridBackgroundComponent />
-      <Header view={headerView} onNavigate={navigate} cartCount={cartCount} wishlistCount={wishlistCount} isAdmin={isAdmin} onCartClick={openCart} />
-      <div key={pageKey} className="page-enter">
+      {!hideChrome && (
+        <Header view={headerView} onNavigate={navigate} cartCount={cartCount} wishlistCount={wishlistCount} isAdmin={isAdmin} onCartClick={openCart} />
+      )}
+      <div key={pageKey} className={`page-enter${hideChrome ? ' page-enter--checkout' : ''}`}>
         {renderView()}
       </div>
-      <Footer onNavigate={navigate} view={headerView} />
+      {!hideChrome && <Footer onNavigate={navigate} view={headerView} />}
       <CartDrawer isOpen={cartOpen} onClose={closeCart} onCheckout={goToCheckout} />
     </>
   );

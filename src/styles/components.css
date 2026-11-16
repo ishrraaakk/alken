@@ -3,12 +3,31 @@
    Buttons, navigation, cart counter, cards
    ============================================================ */
 
+/* Hugeicons helpers */
+.animated-icon {
+  vertical-align: middle;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.icon-btn .animated-icon,
+.cart-button .animated-icon {
+  pointer-events: none;
+}
+
 /* ---------- Sticky Header ---------- */
 
 /* Reserve space for the fixed header so page content never sits underneath it. */
 body > #root {
   padding-top: var(--nav-height);
   box-sizing: border-box;
+}
+
+/* Checkout / confirmation own their chrome — drop site-header offset. */
+body > #root:has(.checkout-page),
+body > #root:has(.order-confirmation-page),
+body > #root:has(.page-enter--checkout) {
+  padding-top: 0;
 }
 
 .site-header {
@@ -1809,46 +1828,112 @@ body > #root {
 
 .site-footer {
   border-top: var(--border);
-  background: var(--color-porcelain-soft);
+  background: var(--color-porcelain);
+  background-color: #120F17;
+  width: 100%;
+  position: relative;
+  z-index: 2;
 }
 
 .site-footer__inner {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: var(--space-block) var(--space-gutter);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: clamp(2.5rem, 6vw, 4rem) var(--space-gutter);
   display: grid;
-  grid-template-columns: 1.2fr 2fr;
-  gap: var(--space-block);
+  grid-template-columns: minmax(240px, 1.1fr) minmax(0, 2fr);
+  gap: clamp(2rem, 5vw, 4rem);
+  align-items: start;
+  box-sizing: border-box;
+}
+
+.site-footer__brand .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  flex: none;
+  text-decoration: none;
+  color: inherit;
 }
 
 .site-footer__brand p {
-  margin-top: 0.75rem;
+  margin-top: 0.85rem;
   font-size: var(--text-body-sm);
   color: var(--color-charcoal-soft);
-  max-width: 320px;
+  max-width: 42ch;
   line-height: 1.65;
 }
 
-.site-footer__brand .brand { margin-bottom: 0; }
-
-.site-footer__social {
+.site-footer__contact {
   display: flex;
-  gap: 0.6rem;
-  flex-wrap: wrap;
-  margin-top: 1.25rem;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-top: 1.5rem;
+  width: min(100%, 360px);
 }
-.site-footer__social a {
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-charcoal-soft);
-  border: var(--border);
-  padding: 0.35rem 0.7rem;
+
+.site-footer__col .site-footer__contact-item {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
   text-decoration: none;
-  transition: border-color 150ms ease, color 150ms ease;
+  color: inherit;
+  transition: color var(--duration-fast) var(--ease-out);
 }
-.site-footer__social a:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+.site-footer__col .site-footer__contact-item:hover {
+  background: transparent;
+  color: var(--color-accent);
+}
+
+.site-footer__col .site-footer__contact-item:hover .site-footer__contact-value {
+  color: var(--color-accent);
+}
+
+.site-footer__contact-icon {
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: var(--color-accent);
+  background: #1B1721;
+  border: 1px solid var(--color-divider);
+  flex-shrink: 0;
+}
+
+.site-footer__contact-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  min-width: 0;
+  text-align: left;
+}
+
+.site-footer__contact-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--color-charcoal-mute);
+}
+
+.site-footer__contact-value {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--color-charcoal);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .site-footer__addr {
   display: block;
   font-size: var(--text-body-sm);
@@ -1858,8 +1943,8 @@ body > #root {
 
 .site-footer__nav {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-inline);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 4vw, 3rem);
 }
 
 .site-footer__col h4 {
@@ -1875,21 +1960,45 @@ body > #root {
   display: block;
   font-size: var(--text-body-sm);
   color: var(--color-charcoal-soft);
-  padding: 0.3rem 0;
+  padding: 0.35rem 0;
+  text-decoration: none;
   transition: color var(--duration-fast) var(--ease-out);
 }
 .site-footer__col a:hover { color: var(--color-charcoal); }
 
 .site-footer__bar {
-  max-width: var(--max-width);
-  margin: 0 auto;
-  padding: 1.5rem var(--space-gutter);
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 1.35rem var(--space-gutter);
   border-top: var(--border);
   display: flex;
   justify-content: space-between;
+  align-items: center;
   gap: 1rem;
   flex-wrap: wrap;
   font-size: var(--text-caption);
   letter-spacing: 0.06em;
   color: var(--color-charcoal-mute);
+  box-sizing: border-box;
+}
+
+.site-footer__bar a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-footer__bar a:hover {
+  color: var(--color-accent);
+}
+
+@media (max-width: 900px) {
+  .site-footer__inner {
+    grid-template-columns: 1fr;
+  }
+
+  .site-footer__contact {
+    width: 100%;
+    max-width: none;
+  }
 }

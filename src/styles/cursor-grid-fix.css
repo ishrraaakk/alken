@@ -28,7 +28,7 @@ html, body {
 }
 
 /* Section surfaces stay transparent so the grid shines through visually */
-.hero, .catalog, .collection-strip, .editorial, .site-footer,
+.hero, .catalog, .collection-strip, .editorial,
 .account, .repair-page {
   background-color: transparent !important;
   background-image: none !important;
@@ -43,9 +43,9 @@ body > #root footer {
   z-index: 2;
   pointer-events: auto;
 }
-/* Header needs sticky positioning - don't force relative */
+/* Header stays above page content, below overlays (cart/wishlist/menus). */
 body > #root header {
-  z-index: 1000;
+  z-index: 100;
   pointer-events: auto;
 }
 
