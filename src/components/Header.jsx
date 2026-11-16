@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import WishlistDropdown from './WishlistDropdown';
+import AnimatedIcon from './AnimatedIcon';
 
 export default function Header({ view, onNavigate, cartCount, wishlistCount, isAdmin, onCartClick }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -7,6 +8,7 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
   const [searchQuery, setSearchQuery] = useState('');
   const [scrolled, setScrolled] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
+  const searchInputRef = useRef(null);
 
   const closeAllDropdowns = () => {
     setWishlistOpen(false);
@@ -19,6 +21,19 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!searchOpen) return undefined;
+    const id = requestAnimationFrame(() => searchInputRef.current?.focus());
+    const onKey = (e) => {
+      if (e.key === 'Escape') setSearchOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      cancelAnimationFrame(id);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [searchOpen]);
 
   /* Hashes must match App.jsx HASH_TO_VIEW / VIEW_TO_HASH (Pro Max Fix B).
      Desktop links now work without preventDefault on normal clicks. */
@@ -97,11 +112,21 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
 
           {/* Right: Utility Zone */}
           <div className="header-utils">
-            <button type="button" className="icon-btn" aria-label="Search products" aria-expanded={searchOpen} onClick={() => setSearchOpen((s) => !s)}>
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label="Search products"
+              aria-expanded={searchOpen}
+              aria-controls="header-search-bar"
+              onClick={() => {
+                setWishlistOpen(false);
+                setSearchOpen((s) => !s);
+              }}
+            >
+              <AnimatedIcon name="search" size={22} aria-hidden="true" />
             </button>
             {/* Wishlist with Dropdown */}
-            <div className="wishlist-trigger" onClick={() => { closeAllDropdowns(); setWishlistOpen(!wishlistOpen); }}>
+            <div className="wishlist-trigger" onClick={() => { setSearchOpen(false); setWishlistOpen(!wishlistOpen); }}>
               <button
                 type="button"
                 className="icon-btn"
@@ -109,47 +134,56 @@ export default function Header({ view, onNavigate, cartCount, wishlistCount, isA
                 aria-expanded={wishlistOpen}
                 aria-haspopup="true"
               >
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
-                </svg>
+                <AnimatedIcon name="heart" size={22} aria-hidden="true" />
                 {wishlistCount > 0 && <span className="wishlist-count" aria-live="polite">{wishlistCount}</span>}
               </button>
               <WishlistDropdown isOpen={wishlistOpen} onClose={() => setWishlistOpen(false)} onNavigate={onNavigate} />
             </div>
             <button type="button" className="icon-btn" aria-label="Account" onClick={() => onNavigate('account')}>
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+              <AnimatedIcon name="user" size={22} aria-hidden="true" />
             </button>
             <a className="icon-btn" href="https://wa.me/15550123456?text=Hi%20ALKEN%20TECH%20SERVICES" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
-              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              <AnimatedIcon name="chat" size={22} aria-hidden="true" />
             </a>
             <span className="header-utils__divider" aria-hidden="true" />
             <button type="button" className="cart-button" onClick={onCartClick} aria-label={`Open cart, ${cartCount} items`}>
-              <svg className="cart-button__icon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                <path d="M6 7h15l-1.5 9h-12z" />
-                <path d="M6 7L5 3H2" />
-                <circle cx="9" cy="20" r="1" />
-                <circle cx="18" cy="20" r="1" />
-              </svg>
+              <AnimatedIcon name="cart" size={22} className="cart-button__icon" aria-hidden="true" />
               {cartCount > 0 && <span className="cart-button__count" aria-live="polite">{cartCount}</span>}
             </button>
           </div>
         </div>
       </header>
 
-      {/* Search Bar */}
-      <div className="search-bar" hidden={!searchOpen}>
-        <form className="search-bar__inner" onSubmit={handleSearchSubmit} role="search">
-          <input
-            type="search"
-            placeholder="Search products…"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            aria-label="Search products"
-            autoFocus={searchOpen}
-          />
-          <button type="submit" className="btn btn--primary btn--sm">Search</button>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={() => setSearchOpen(false)}>Close</button>
-        </form>
+      {/* Full-width search bar — GlideSelect expand/collapse easing */}
+      <div
+        id="header-search-bar"
+        className={`search-bar${searchOpen ? ' is-open' : ''}`}
+        aria-hidden={!searchOpen}
+      >
+        <div className="search-bar__panel">
+          <div className="search-bar__panel-inner">
+            <form className="search-bar__inner" onSubmit={handleSearchSubmit} role="search">
+              <input
+                ref={searchInputRef}
+                type="search"
+                placeholder="Search products…"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                aria-label="Search products"
+                tabIndex={searchOpen ? 0 : -1}
+              />
+              <button type="submit" className="btn btn--primary btn--sm" tabIndex={searchOpen ? 0 : -1}>Search</button>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => setSearchOpen(false)}
+                tabIndex={searchOpen ? 0 : -1}
+              >
+                Close
+              </button>
+            </form>
+          </div>
+        </div>
       </div>
 
       {/* Mobile Slide-out Menu */}

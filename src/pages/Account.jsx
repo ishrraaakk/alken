@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { AuthDB } from '../lib/auth';
+import AnimatedIcon from '../components/AnimatedIcon';
 
 export default function Account({ onNavigate }) {
   const [user, setUser] = useState(AuthDB.currentUser());
@@ -65,10 +66,7 @@ export default function Account({ onNavigate }) {
               </div>
               <div className="dash__actions">
                 <button className="btn btn--primary btn--large" type="button" onClick={() => onNavigate('track-order')}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M12 16v-4M12 8h.01"/>
-                  </svg>
+                  <AnimatedIcon name="info" size={18} />
                   Track Order
                 </button>
                 <button className="btn btn--primary btn--large" type="button" onClick={() => onNavigate('home')}>Back to Store</button>

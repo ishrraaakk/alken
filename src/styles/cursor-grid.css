@@ -9,7 +9,7 @@ html { background-color: #120F17 !important; }
 body { background-color: transparent !important; }
 
 /* All major sections transparent so the grid shines through */
-.hero, .catalog, .collection-strip, .editorial, .site-footer,
+.hero, .catalog, .collection-strip, .editorial,
 .account, .repair-page, #shop-view, #repair-view, #book-view,
 #account-view, #wishlist-view, #admin-view, #about-view, #contact-view {
   background-color: transparent !important;
@@ -39,7 +39,13 @@ body > #root {
   position: relative;
   z-index: 2;
 }
-body > :not(.cursor-grid-bg):not(#root) {
+/* Only lift real content nodes — never scripts/styles or overlays. */
+body > div:not(.cursor-grid-bg):not(#root):not(.modal-overlay),
+body > main,
+body > header,
+body > footer,
+body > section,
+body > nav {
   position: relative;
   z-index: 2;
 }

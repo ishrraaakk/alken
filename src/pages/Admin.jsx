@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ProductDB, LOW_STOCK_THRESHOLD, CANONICAL_CATEGORIES } from '../lib/database';
 import { AuthDB } from '../lib/auth';
 import GlideSelect from '../components/GlideSelect';
+import AnimatedIcon from '../components/AnimatedIcon';
 
 export default function Admin({ onNavigate }) {
   const [filter, setFilter] = useState('All');
@@ -434,10 +435,7 @@ export default function Admin({ onNavigate }) {
               onClick={() => { setOrderDetailOpen(false); setSelectedOrder(null); }}
               aria-label="Close order details"
             >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                <line x1="18" y1="6" x2="6" y2="18"/>
-                <line x1="6" y1="6" x2="18" y2="18"/>
-              </svg>
+              <AnimatedIcon name="close" size={24} />
             </button>
           </header>
 

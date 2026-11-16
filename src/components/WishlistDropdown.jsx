@@ -2,6 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { WishlistState } from '../wishlist';
 import { ProductDB } from '../lib/database';
 import { CartState } from '../lib/cart';
+import AnimatedIcon from './AnimatedIcon';
 
 const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2 });
 
@@ -60,18 +61,13 @@ export default function WishlistDropdown({ isOpen, onClose, onNavigate }) {
             onClick={onClose}
             aria-label="Close wishlist"
           >
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18"/>
-              <line x1="6" y1="6" x2="18" y2="18"/>
-            </svg>
+            <AnimatedIcon name="close" size={20} />
           </button>
         </header>
 
         {items.length === 0 ? (
           <div className="wishlist-dropdown__empty">
-            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-            </svg>
+            <AnimatedIcon name="emptyHeart" size={48} />
             <p>Your wishlist is empty</p>
             <button type="button" className="btn btn--primary btn--sm" onClick={() => { onClose(); onNavigate('shop'); }}>
               Explore Products

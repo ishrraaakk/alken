@@ -239,8 +239,21 @@
   margin-top: 0.25rem;
 }
 
+.pdp__actions .btn,
+.pdp__actions .btn--checkout,
+.pdp__confirm-actions .btn,
+.pdp__confirm-actions .btn--checkout,
+.pdp__buy-now,
+.pdp__tool {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
 .pdp__buy-now {
   min-height: 48px;
+  width: 100%;
 }
 
 .pdp__confirm {
@@ -260,6 +273,11 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.65rem;
+}
+
+.pdp__confirm-actions .btn,
+.pdp__confirm-actions .btn--checkout {
+  width: 100%;
 }
 
 .pdp__shipping {

@@ -1,18 +1,11 @@
 import { useState, useMemo, useEffect, useId } from 'react';
 import { ProductDB } from '../lib/database';
 import BranchedMenu from './BranchedMenu';
-import {
-  CursorPointer01Icon,
-  Download04Icon,
-  Layers01Icon,
-  Notification03Icon,
-  PaintBoardIcon,
-  Rocket01Icon,
-  Settings02Icon,
-  TextFontIcon,
-} from '@hugeicons/core-free-icons';
+import AnimatedIcon from './AnimatedIcon';
 import './FilterSidebar.css';
 import './BranchedMenu.css';
+
+const catIcon = (name) => <AnimatedIcon name={name} size={16} />;
 
 export const DEFAULT_PRICE_RANGE = { min: 0, max: 5000 };
 
@@ -40,10 +33,16 @@ function CollapsibleSection({ id, title, open, onToggle, badge, children, conten
       </button>
       <div
         id={panelId}
-        className={`filter-section__content ${contentClassName}`.trim()}
-        hidden={!open}
+        className="filter-section__panel"
+        role="region"
+        aria-hidden={!open}
+        inert={!open ? true : undefined}
       >
-        {children}
+        <div className="filter-section__panel-inner">
+          <div className={`filter-section__content ${contentClassName}`.trim()}>
+            {children}
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -86,30 +85,30 @@ export default function FilterSidebar({
     };
 
     const pcComponents = [
-      withCount('CPU', 'CPU', Rocket01Icon),
-      withCount('GPU', 'GPU', PaintBoardIcon),
-      withCount('Motherboard', 'Motherboard', Settings02Icon),
-      withCount('RAM', 'RAM', Settings02Icon),
-      withCount('Storage', 'Storage', Download04Icon),
-      withCount('Cooling', 'Cooling', Notification03Icon),
-      withCount('Case', 'Case', Layers01Icon),
-      withCount('Power Supply', 'Power Supply', Settings02Icon),
+      withCount('CPU', 'CPU', catIcon('cpu')),
+      withCount('GPU', 'GPU', catIcon('gpu')),
+      withCount('Motherboard', 'Motherboard', catIcon('motherboard')),
+      withCount('RAM', 'RAM', catIcon('ram')),
+      withCount('Storage', 'Storage', catIcon('storage')),
+      withCount('Cooling', 'Cooling', catIcon('cooling')),
+      withCount('Case', 'Case', catIcon('case')),
+      withCount('Power Supply', 'Power Supply', catIcon('psu')),
     ].filter(Boolean);
 
     const systems = [
-      withCount('Laptop', 'Laptop', Download04Icon),
-      withCount('PC', 'Pre-built PC', Rocket01Icon),
+      withCount('Laptop', 'Laptop', catIcon('laptop')),
+      withCount('PC', 'Pre-built PC', catIcon('pc')),
     ].filter(Boolean);
 
     const peripherals = [
-      withCount('Keyboard', 'Keyboard', CursorPointer01Icon),
-      withCount('Mouse', 'Mouse', TextFontIcon),
-      withCount('Monitor', 'Monitor', Layers01Icon),
-      withCount('Keyboard Switches', 'Keyboard Switches', Settings02Icon),
-      withCount('Mouse Switches', 'Mouse Switches', Notification03Icon),
-      withCount('Keycaps', 'Keycaps', TextFontIcon),
-      withCount('Mouse Skates', 'Mouse Skates', Layers01Icon),
-      withCount('Mouse Grip', 'Mouse Grip', PaintBoardIcon),
+      withCount('Keyboard', 'Keyboard', catIcon('keyboard')),
+      withCount('Mouse', 'Mouse', catIcon('mouse')),
+      withCount('Monitor', 'Monitor', catIcon('monitor')),
+      withCount('Keyboard Switches', 'Keyboard Switches', catIcon('switches')),
+      withCount('Mouse Switches', 'Mouse Switches', catIcon('switches')),
+      withCount('Keycaps', 'Keycaps', catIcon('keycaps')),
+      withCount('Mouse Skates', 'Mouse Skates', catIcon('skates')),
+      withCount('Mouse Grip', 'Mouse Grip', catIcon('grip')),
     ].filter(Boolean);
 
     return [
@@ -207,9 +206,7 @@ export default function FilterSidebar({
                   aria-label={`Filter by brand ${brand}`}
                 />
                 <span className="filter-checkbox__box" aria-hidden="true">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="20 6 9 17 4 12" />
-                  </svg>
+                  <AnimatedIcon name="check" size={14} color="#120F17" />
                 </span>
                 <span className="filter-checkbox__label">{brand}</span>
               </label>
@@ -233,9 +230,7 @@ export default function FilterSidebar({
             aria-label="In stock only"
           />
           <span className="filter-checkbox__box" aria-hidden="true">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
+            <AnimatedIcon name="check" size={14} color="#120F17" />
           </span>
           <span className="filter-checkbox__label">In stock only</span>
           <span className="filter-checkbox__count">({stockCount})</span>

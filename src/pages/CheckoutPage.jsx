@@ -1,7 +1,10 @@
 import { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { CartState } from '../lib/cart';
 import { AuthDB } from '../lib/auth';
 import { ProductDB } from '../lib/database';
+import AnimatedIcon from '../components/AnimatedIcon';
+import '../checkout.css';
 
 const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2 });
 
@@ -269,66 +272,63 @@ export default function CheckoutPage({ onNavigate, onClose }) {
     onNavigate('track-order', orderPlaced?.orderId);
   };
 
-  // Only show empty cart if no order was placed, cart is empty, and cart has been loaded
-  // If orderPlaced is set, show the success screen even if cart is empty
-  if (!orderPlaced && lines.length === 0 && cartLoaded) return null;
-
   const currentStep = STEPS[step];
-  const progress = ((step) / (STEPS.length - 1)) * 100;
+  const isEmpty = !orderPlaced && lines.length === 0 && cartLoaded;
 
   return (
     <div className="checkout-page" role="main">
       <header className="checkout-header">
         <div className="checkout-header__bar">
           <div className="checkout-header__secure">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
-            </svg>
+            <AnimatedIcon name="lock" size={16} />
             <span>Secure Checkout</span>
           </div>
           <button type="button" className="checkout-header__back" onClick={onClose}>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <line x1="19" y1="12" x2="5" y2="12"/>
-              <polyline points="12 19 5 12 12 5"/>
-            </svg>
+            <AnimatedIcon name="arrowLeft" size={16} />
             <span>Back to Cart</span>
           </button>
         </div>
       </header>
 
-      {/* Stepper Progress Bar */}
-      <nav className="checkout-stepper" aria-label="Checkout progress" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={STEPS.length}>
-        <ol className="checkout-stepper__list">
-          {STEPS.map((s, i) => (
-            <li key={s.id} className={`checkout-stepper__item ${i < step ? 'is-complete' : ''} ${i === step ? 'is-active' : ''} ${i > step ? 'is-pending' : ''}`}>
-              <div className="checkout-stepper__marker">
-                <span className="checkout-stepper__circle" aria-hidden="true">
-                  {i < step ? (
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
-                      <polyline points="20 6 9 17 4 12"/>
-                    </svg>
-                  ) : s.icon}
-                </span>
-                {i < STEPS.length - 1 && (
-                  <span className="checkout-stepper__line" aria-hidden="true" />
-                )}
-              </div>
-              <span className="checkout-stepper__label">{s.label}</span>
-            </li>
-          ))}
-        </ol>
-      </nav>
+      {!isEmpty && (
+        <nav className="checkout-stepper" aria-label="Checkout progress" role="progressbar" aria-valuenow={step + 1} aria-valuemin={1} aria-valuemax={STEPS.length}>
+          <ol className="checkout-stepper__list">
+            {STEPS.map((s, i) => (
+              <li key={s.id} className={`checkout-stepper__item ${i < step ? 'is-complete' : ''} ${i === step ? 'is-active' : ''} ${i > step ? 'is-pending' : ''}`}>
+                <div className="checkout-stepper__marker">
+                  <span className="checkout-stepper__circle" aria-hidden="true">
+                    {i < step ? (
+                      <AnimatedIcon name="check" size={16} color="#120F17" />
+                    ) : s.icon}
+                  </span>
+                  {i < STEPS.length - 1 && (
+                    <span className="checkout-stepper__line" aria-hidden="true" />
+                  )}
+                </div>
+                <span className="checkout-stepper__label">{s.label}</span>
+              </li>
+            ))}
+          </ol>
+        </nav>
+      )}
 
       <main className="checkout-main">
+        {isEmpty && (
+          <div className="checkout-empty">
+            <AnimatedIcon name="emptyCart" size={64} />
+            <h2>Your Cart is Empty</h2>
+            <p>Add some products before checking out.</p>
+            <button type="button" className="btn btn--primary btn--large" onClick={() => onNavigate('shop')}>
+              Explore Catalog
+            </button>
+          </div>
+        )}
+
         {orderPlaced && (
           <div className="checkout-success" role="status" aria-live="polite">
             <div className="checkout-success__card">
               <div className="checkout-success__icon">
-                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <circle cx="12" cy="12" r="10"/>
-                  <polyline points="16 8 12 12 8 16"/>
-                </svg>
+                <AnimatedIcon name="confetti" size={48} />
               </div>
               <h1 className="checkout-success__title">Order Successfully Placed!</h1>
               <p className="checkout-success__message">Thank you for your order. We&apos;ve sent a confirmation to your email.</p>
@@ -362,10 +362,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
 
               <div className="checkout-success__actions">
                 <button type="button" className="btn btn--primary btn--large" onClick={() => onNavigate('home')}>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <line x1="12" y1="19" x2="12" y2="5"/>
-                    <polyline points="5 12 12 5 19 12"/>
-                  </svg>
+                  <AnimatedIcon name="arrowUp" size={18} />
                   Continue Shopping
                 </button>
                 <button type="button" className="btn btn--ghost btn--large" onClick={() => onNavigate('account')}>
@@ -376,14 +373,12 @@ export default function CheckoutPage({ onNavigate, onClose }) {
           </div>
         )}
 
-        {/* Order Success Modal */}
-        {showSuccessModal && orderPlaced && (
+        {/* Order Success Modal — portaled to body so fixed positioning isn't trapped */}
+        {showSuccessModal && orderPlaced && createPortal(
           <div className="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div className="modal-container">
               <div className="modal-icon">
-                <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M4.5 12.75l6 6 9-13.5" />
-                </svg>
+                <AnimatedIcon name="success" size={40} />
               </div>
               <h2 id="modal-title" className="modal-title">Order Confirmed!</h2>
               <p className="modal-subtext">Thank you for your purchase. We sent a receipt to <strong>{formData.email}</strong>.</p>
@@ -393,7 +388,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                   <span className="modal-detail-label">Order ID:</span>
                   <div className="modal-detail-value">
                     <span className="modal-order-id">{orderPlaced.orderId}</span>
-                    <button className="btn-copy" onClick={() => { navigator.clipboard.writeText(orderPlaced.orderId); }}>
+                    <button type="button" className="btn-copy" onClick={() => { navigator.clipboard.writeText(orderPlaced.orderId); }}>
                       Copy
                     </button>
                   </div>
@@ -406,33 +401,19 @@ export default function CheckoutPage({ onNavigate, onClose }) {
               </div>
 
               <div className="modal-actions">
-                <button className="btn btn--primary btn--large" onClick={handleModalTrackOrder}>
+                <button type="button" className="btn btn--primary btn--large" onClick={handleModalTrackOrder}>
                   Track Order Details
                 </button>
-                <button className="btn btn--ghost btn--large" onClick={handleModalClose}>
+                <button type="button" className="btn btn--ghost btn--large" onClick={handleModalClose}>
                   Continue Shopping
                 </button>
               </div>
             </div>
-          </div>
+          </div>,
+          document.body
         )}
 
-        {!orderPlaced && lines.length === 0 && (
-          <div className="checkout-empty">
-            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-              <circle cx="9" cy="21" r="1"/>
-              <circle cx="20" cy="21" r="1"/>
-              <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
-            </svg>
-            <h2>Your Cart is Empty</h2>
-            <p>Add some products before checking out.</p>
-            <button type="button" className="btn btn--primary btn--large" onClick={() => onNavigate('shop')}>
-              Explore Catalog
-            </button>
-          </div>
-        )}
-
-        {!orderPlaced && lines.length > 0 && (
+        {!isEmpty && !orderPlaced && lines.length > 0 && (
           <div className="checkout-grid">
             {/* Left Column - Form Steps */}
             <section className="checkout-form-section" aria-labelledby={`step-${currentStep.id}-heading`}>
@@ -503,10 +484,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                     <footer className="checkout-step__actions">
                       <button type="button" className="btn btn--primary btn--large" onClick={nextStep}>
                         Continue to Delivery
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <line x1="5" y1="12" x2="19" y2="12"/>
-                          <polyline points="12 5 19 12 12 19"/>
-                        </svg>
+                        <AnimatedIcon name="arrow" size={18} />
                       </button>
                     </footer>
                   </div>
@@ -677,18 +655,12 @@ export default function CheckoutPage({ onNavigate, onClose }) {
 
                     <footer className="checkout-step__actions">
                       <button type="button" className="btn btn--ghost btn--large" onClick={prevStep}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <line x1="19" y1="12" x2="5" y2="12"/>
-                          <polyline points="12 19 5 12 12 5"/>
-                        </svg>
+                        <AnimatedIcon name="arrowLeft" size={18} />
                         Back
                       </button>
                       <button type="button" className="btn btn--primary btn--large" onClick={nextStep}>
                         Review Order
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <line x1="5" y1="12" x2="19" y2="12"/>
-                          <polyline points="12 5 19 12 12 19"/>
-                        </svg>
+                        <AnimatedIcon name="arrow" size={18} />
                       </button>
                     </footer>
                   </div>
@@ -712,10 +684,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                       </div>
                       {errors.email && <span className="field__error">{errors.email}</span>}
                       <button type="button" className="review-card__edit" onClick={() => setStep(0)}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                        </svg>
+                        <AnimatedIcon name="edit" size={14} />
                         Edit
                       </button>
                     </div>
@@ -735,10 +704,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                         )}
                       </div>
                       <button type="button" className="review-card__edit" onClick={() => setStep(1)}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                        </svg>
+                        <AnimatedIcon name="edit" size={14} />
                         Edit
                       </button>
                     </div>
@@ -757,10 +723,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                         })()}
                       </div>
                       <button type="button" className="review-card__edit" onClick={() => setStep(1)}>
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-                          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-                        </svg>
+                        <AnimatedIcon name="edit" size={14} />
                         Edit
                       </button>
                     </div>
@@ -786,10 +749,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
 
                   <footer className="checkout-step__actions checkout-step__actions--final">
                     <button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(1)}>
-                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                        <line x1="19" y1="12" x2="5" y2="12"/>
-                        <polyline points="12 19 5 12 12 5"/>
-                      </svg>
+                      <AnimatedIcon name="arrowLeft" size={18} />
                       Back
                     </button>
                     <button
@@ -845,10 +805,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                       <span className="coupon-applied__code">{appliedCoupon.code}</span>
                       <span className="coupon-applied__discount">-{formatPrice(appliedCoupon.discount)}</span>
                       <button type="button" className="coupon-applied__remove" onClick={removeCoupon} aria-label="Remove coupon">
-                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                          <line x1="18" y1="6" x2="6" y2="18"/>
-                          <line x1="6" y1="6" x2="18" y2="18"/>
-                        </svg>
+                        <AnimatedIcon name="close" size={14} />
                       </button>
                     </div>
                   ) : (
@@ -889,10 +846,7 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                 </div>
 
                 <p className="checkout-summary__note">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M12 16v-4M12 8h.01"/>
-                  </svg>
+                  <AnimatedIcon name="info" size={14} />
                   Free delivery over $500 · Secure payment · 30-day returns
                 </p>
 

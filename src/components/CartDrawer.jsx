@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { CartState } from '../lib/cart';
 import { AuthDB } from '../lib/auth';
 import { ProductDB } from '../lib/database';
+import AnimatedIcon from './AnimatedIcon';
 
 export default function CartDrawer({ isOpen, onClose, onCheckout }) {
   const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });
@@ -43,11 +44,16 @@ export default function CartDrawer({ isOpen, onClose, onCheckout }) {
       <aside className="drawer__panel">
         <div className="drawer__header">
           <h2 className="drawer__title" id="drawer-title">Your Cart</h2>
-          <button className="drawer__close" type="button" onClick={onClose} aria-label="Close cart">×</button>
+          <button className="drawer__close" type="button" onClick={onClose} aria-label="Close cart">
+            <AnimatedIcon name="close" size={20} />
+          </button>
         </div>
         <div className="drawer__items" id="drawer-items">
           {lines.length === 0 ? (
-            <p className="drawer__empty">Your cart is empty.<br />Explore the catalog to find something minimal.</p>
+            <div className="drawer__empty">
+              <AnimatedIcon name="emptyCart" size={56} />
+              <p>Your cart is empty.<br />Explore the catalog to find something minimal.</p>
+            </div>
           ) : (
             lines.map((item) => (
               <div key={item.id} className="drawer-item">
