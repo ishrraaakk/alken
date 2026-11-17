@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { CartState } from '../lib/cart';
 import { AuthDB } from '../lib/auth';
 import { ProductDB } from '../lib/database';
@@ -6,6 +6,8 @@ import { ProductDB } from '../lib/database';
 export default function CartDrawer({ isOpen, onClose, onCheckout }) {
   const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });
   const [, setTick] = useState(0);
+  const [isClosing, setIsClosing] = useState(false);
+  const prevIsOpenRef = useRef(isOpen);
 
   useEffect(() => {
     const unsub = CartState.subscribe(() => setTick((t) => t + 1));
@@ -13,21 +15,59 @@ export default function CartDrawer({ isOpen, onClose, onCheckout }) {
   }, []);
 
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
-    if (isOpen) {
+    const onKey = (e) => { if (e.key === 'Escape') handleClose(); };
+
+    const shouldLockBody = isOpen || isClosing;
+
+    if (shouldLockBody) {
       document.addEventListener('keydown', onKey);
       document.body.classList.add('is-locked');
+      if (isOpen) setIsClosing(false);
     } else {
       document.body.classList.remove('is-locked');
     }
-    return () => { document.removeEventListener('keydown', onKey); document.body.classList.remove('is-locked'); };
-  }, [isOpen, onClose]);
+
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.classList.remove('is-locked');
+    };
+  }, [isOpen, isClosing]);
+
+  // Handle closing animation when isOpen changes from true to false
+  useEffect(() => {
+    if (prevIsOpenRef.current && !isOpen) {
+      // isOpen changed from true to false - trigger closing animation
+      setIsClosing(true);
+      const timer = setTimeout(() => {
+        onClose();
+        setIsClosing(false);
+      }, 300); // Match the CSS transition duration
+      return () => clearTimeout(timer);
+    }
+    prevIsOpenRef.current = isOpen;
+  }, [isOpen]);
+
+  const handleClose = () => {
+    if (isOpen) {
+      setIsClosing(true);
+      // Allow time for the closing animation to complete
+      setTimeout(() => {
+        onClose();
+        setIsClosing(false);
+      }, 300); // Match the CSS transition duration
+    }
+  };
 
   const lines = CartState.details();
   const subtotal = CartState.subtotal();
   const shipping = subtotal >= 500 || subtotal === 0 ? 0 : 25;
   const total = subtotal + shipping;
   const user = AuthDB.currentUser();
+
+  // Show the drawer during both opening and closing animations
+  const shouldRender = isOpen || isClosing;
+
+  if (!shouldRender) return null;
 
   const handleIncrement = (id) => {
     const p = ProductDB.getById(id);
@@ -38,12 +78,12 @@ export default function CartDrawer({ isOpen, onClose, onCheckout }) {
   const itemCount = lines.reduce((s, l) => s + l.qty, 0);
 
   return (
-    <div className={`drawer ${isOpen ? 'is-open' : ''}`} role="dialog" aria-modal="true" aria-labelledby="drawer-title">
-      <div className="drawer__scrim" onClick={onClose} />
+    <div className={`drawer ${isOpen ? 'is-open' : ''} ${isClosing ? 'is-closing' : ''}`} role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div className="drawer__scrim" onClick={handleClose} />
       <aside className="drawer__panel">
         <div className="drawer__header">
           <h2 className="drawer__title" id="drawer-title">Your Cart</h2>
-          <button className="drawer__close" type="button" onClick={onClose} aria-label="Close cart">×</button>
+          <button className="drawer__close" type="button" onClick={handleClose} aria-label="Close cart">×</button>
         </div>
         <div className="drawer__items" id="drawer-items">
           {lines.length === 0 ? (
@@ -73,10 +113,10 @@ export default function CartDrawer({ isOpen, onClose, onCheckout }) {
           <div className="summary-line"><span>Subtotal</span><span>{formatPrice(subtotal)}</span></div>
           <div className="summary-line"><span>Shipping</span><span>{shipping === 0 ? 'Free' : formatPrice(shipping)}</span></div>
           <div className="summary-total"><span>Total</span><span>{formatPrice(total)}</span></div>
-          <button className="btn--checkout" type="button" disabled={lines.length === 0} onClick={onCheckout}>
+          <button className="btn--checkout" type="button" disabled={lines.length === 0} onClick={() => { handleClose(); onCheckout(); }}>
             Proceed to Checkout
           </button>
-          <p className="drawer__note">Free premium shipping over $500 &amp; lifetime repair on every good.</p>
+          <p className="drawer__note">Free premium shipping over $500 & lifetime repair on every good.</p>
         </div>
       </aside>
     </div>

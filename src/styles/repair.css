@@ -590,7 +590,6 @@
 /* Progress Dots - Updated for multi-select */
 .repair-progress__dot {}
 
-/
 .repair-summary-strip {
   background: var(--color-surface);
   border: 1px solid rgba(27, 187, 197, 0.35);

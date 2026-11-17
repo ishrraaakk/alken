@@ -256,6 +256,7 @@ export default function App() {
 
   const openCart = () => setCartOpen(true);
   const closeCart = () => setCartOpen(false);
+  const toggleCart = () => setCartOpen((prev) => !prev);
   const goToCheckout = () => { closeCart(); navigate('checkout'); };
 
   const headerView = view === 'product' ? 'shop' : view;
@@ -296,7 +297,7 @@ export default function App() {
   return (
     <RepairSelectionProvider>
       <CursorGridBackgroundComponent />
-      <Header view={headerView} onNavigate={navigate} cartCount={cartCount} wishlistCount={wishlistCount} isAdmin={isAdmin} onCartClick={openCart} />
+      <Header view={headerView} onNavigate={navigate} cartCount={cartCount} wishlistCount={wishlistCount} isAdmin={isAdmin} onCartClick={toggleCart} />
       <div key={pageKey} className="page-enter">
         {renderView()}
       </div>

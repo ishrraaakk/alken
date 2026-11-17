@@ -8,7 +8,8 @@
   position: fixed; inset: 0; z-index: 400;
   visibility: hidden; pointer-events: none;
 }
-.drawer.is-open { visibility: visible; pointer-events: auto; }
+.drawer.is-open,
+.drawer.is-closing { visibility: visible; pointer-events: auto; }
 
 .drawer__scrim {
   position: absolute; inset: 0;
@@ -16,7 +17,8 @@
   opacity: 0;
   transition: opacity var(--duration-med) var(--ease-out);
 }
-.drawer.is-open .drawer__scrim { opacity: 1; }
+.drawer.is-open .drawer__scrim,
+.drawer.is-closing .drawer__scrim { opacity: 1; }
 
 .drawer__panel {
   position: absolute; top: var(--header-height); right: 0;
@@ -29,6 +31,7 @@
   transition: transform var(--duration-med) var(--ease-out);
 }
 .drawer.is-open .drawer__panel { transform: translateX(0); }
+.drawer.is-closing .drawer__panel { transform: translateX(100%); }
 
 .drawer__header {
   display: flex; align-items: center; justify-content: space-between;

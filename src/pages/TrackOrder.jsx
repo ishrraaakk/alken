@@ -1,87 +1,72 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import { AuthDB } from '../lib/auth';
+import { ProductDB } from '../lib/database';
 
-// Demo Mock Data
-const MOCK_ORDERS = {
-  'CA-ABC123': {
-    id: 'CA-ABC123',
-    status: 'In Transit',
-    currentStep: 3, // 0: Placed, 1: Confirmed, 2: Processing, 3: Out for Delivery, 4: Delivered
-    estimatedDelivery: 'Nov 14, 2026',
-    carrier: 'DHL Express',
-    trackingNumber: 'DHL-8893021948',
-    shippingAddress: '128 Dhanmondi Lake Rd, Dhaka, Bangladesh',
-    items: [
-      {
-        name: 'Monolith 75 Mechanical Keyboard',
-        variant: 'Linear Switches / Tri-Mode',
-        qty: 1,
-        price: '$149.00',
-        img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=300&q=80',
-      },
-      {
-        name: 'Custom Keycap Set - Cyber Cyan',
-        variant: 'PBT Double-shot',
-        qty: 1,
-        price: '$45.00',
-        img: 'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-    timeline: [
-      { title: 'Order Placed', date: 'Nov 09, 2026 - 10:24 AM', completed: true },
-      { title: 'Payment Confirmed', date: 'Nov 09, 2026 - 10:26 AM', completed: true },
-      { title: 'Processing & Packed', date: 'Nov 10, 2026 - 02:15 PM', completed: true },
-      { title: 'Out for Delivery', date: 'Nov 11, 2026 - 08:30 AM', completed: true },
-      { title: 'Delivered', date: 'Estimated Nov 14, 2026', completed: false },
-    ],
-    subtotal: '$194.00',
-    shipping: '$10.00',
-    tax: '$15.00',
-    total: '$219.00',
-  },
-  'CA-GWF4M8': {
-    id: 'CA-GWF4M8',
-    status: 'Delivered',
-    currentStep: 4,
-    estimatedDelivery: 'Nov 10, 2026',
-    carrier: 'FedEx Overseas',
-    trackingNumber: 'FDX-99401284',
-    shippingAddress: '42 Agrabad C/A, Chittagong, Bangladesh',
-    items: [
-      {
-        name: 'RTX 4070 Ti Super 16GB',
-        variant: 'Triple Fan Thermal Design',
-        qty: 1,
-        price: '$849.00',
-        img: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-    timeline: [
-      { title: 'Order Placed', date: 'Nov 05, 2026 - 04:12 PM', completed: true },
-      { title: 'Payment Confirmed', date: 'Nov 05, 2026 - 04:15 PM', completed: true },
-      { title: 'Processing & Packed', date: 'Nov 06, 2026 - 11:00 AM', completed: true },
-      { title: 'Out for Delivery', date: 'Nov 09, 2026 - 09:10 AM', completed: true },
-      { title: 'Delivered', date: 'Nov 10, 2026 - 03:45 PM', completed: true },
-    ],
-    subtotal: '$849.00',
-    shipping: 'FREE',
-    tax: '$42.45',
-    total: '$891.45',
-  },
-};
-
-const STEPS = [
-  'Placed',
+const STATUS_ORDER = [
+  'New',
+  'Awaiting Confirmation',
   'Confirmed',
   'Processing',
+  'Ready for Dispatch',
+  'Shipped',
   'Out for Delivery',
   'Delivered',
+  'On Hold',
+  'Cancelled'
 ];
 
-const QUICK_DEMOS = [
-  { id: 'CA-ABC123', label: 'In Transit' },
-  { id: 'CA-GWF4M8', label: 'Delivered' },
+const TRACKING_STEPS = [
+  { key: 'placed', label: 'Order Placed', internal: ['New', 'Awaiting Confirmation', 'Confirmed'] },
+  { key: 'processing', label: 'Processing', internal: ['Processing'] },
+  { key: 'dispatched', label: 'Ready for Dispatch', internal: ['Ready for Dispatch'] },
+  { key: 'shipped', label: 'Shipped', internal: ['Shipped'] },
+  { key: 'transit', label: 'In Transit', internal: ['Out for Delivery'] },
+  { key: 'delivered', label: 'Delivered', internal: ['Delivered'] }
 ];
+
+const STATUS_COLORS = {
+  new: { bg: 'rgba(27,187,197,0.15)', text: '#1BBBC5', border: '#1BBBC5' },
+  confirmed: { bg: 'rgba(34,197,94,0.15)', text: '#22C55E', border: '#22C55E' },
+  processing: { bg: 'rgba(249,115,22,0.15)', text: '#F97316', border: '#F97316' },
+  dispatched: { bg: 'rgba(249,115,22,0.15)', text: '#F97316', border: '#F97316' },
+  shipped: { bg: 'rgba(59,130,246,0.15)', text: '#3B82F6', border: '#3B82F6' },
+  transit: { bg: 'rgba(59,130,246,0.15)', text: '#3B82F6', border: '#3B82F6' },
+  delivered: { bg: 'rgba(34,197,94,0.15)', text: '#22C55E', border: '#22C55E' },
+  'on-hold': { bg: 'rgba(249,115,22,0.15)', text: '#F97316', border: '#F97316' },
+  cancelled: { bg: 'rgba(239,68,68,0.15)', text: '#EF4444', border: '#EF4444' }
+};
+
+function getStatusKey(status) {
+  const s = String(status || '').toLowerCase().replace(/[^a-z]/g, '-');
+  return s;
+}
+
+function mapStatusToStep(status) {
+  const s = String(status || '');
+  for (let i = 0; i < TRACKING_STEPS.length; i++) {
+    if (TRACKING_STEPS[i].internal.includes(s)) return i;
+  }
+  return 0;
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  } catch { return iso; }
+}
+
+function formatDateTime(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' });
+  } catch { return iso; }
+}
+
+function getStatusColors(status) {
+  return STATUS_COLORS[getStatusKey(status)] || STATUS_COLORS.new;
+}
 
 export default function TrackOrderPage({ onNavigate }) {
   const [orderIdInput, setOrderIdInput] = useState('');
@@ -91,15 +76,24 @@ export default function TrackOrderPage({ onNavigate }) {
   const [errorMsg, setErrorMsg] = useState('');
   const [toast, setToast] = useState(null);
   const [focusedField, setFocusedField] = useState(null);
+  const [viewState, setViewState] = useState('initial'); // initial, loading, error, not-found, verification, result
+  const [lastLookup, setLastLookup] = useState(null);
 
-  const showToast = (msg) => {
+  const showToast = useCallback((msg) => {
     setToast(msg);
     setTimeout(() => setToast(null), 3000);
-  };
+  }, []);
 
-  const handleSearch = (e, targetId) => {
+  const copyToClipboard = useCallback((text) => {
+    if (!text) return;
+    navigator.clipboard.writeText(text);
+    showToast('Tracking number copied to clipboard');
+  }, [showToast]);
+
+  const handleSearch = useCallback(async (e, targetId) => {
     if (e) e.preventDefault();
     const queryId = (targetId || orderIdInput).trim().toUpperCase();
+    const queryPhone = phoneInput.trim();
 
     if (!queryId) {
       setErrorMsg('Please enter a valid Order ID');
@@ -108,65 +102,265 @@ export default function TrackOrderPage({ onNavigate }) {
 
     setErrorMsg('');
     setIsLoading(true);
+    setViewState('loading');
 
-    setTimeout(() => {
-      setIsLoading(false);
-      const found = MOCK_ORDERS[queryId];
+    try {
+      // Simulate API delay
+      await new Promise(r => setTimeout(r, 600));
 
-      if (found) {
-        setActiveOrder(found);
+      const result = AuthDB.lookupOrder(queryId, queryPhone);
+
+      if (!result) {
+        setViewState('not-found');
+        setErrorMsg(`No order found for "${queryId}". Please check your Order ID and try again.`);
+      } else if (result.verificationRequired) {
+        setViewState('verification');
+        setErrorMsg('Please enter the phone number associated with this order to view tracking details.');
       } else {
-        // Fallback dynamic generator for unrecognized IDs
-        setActiveOrder({
-          id: queryId,
-          status: 'Processing',
-          currentStep: 2,
-          estimatedDelivery: 'Nov 16, 2026',
-          carrier: 'Standard Express',
-          trackingNumber: `EXP-${Math.floor(100000 + Math.random() * 900000)}`,
-          shippingAddress: 'Customer Designated Address',
-          items: [
-            {
-              name: 'Custom Order Item',
-              variant: 'Standard Package',
-              qty: 1,
-              price: '$99.00',
-              img: 'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=300&q=80',
-            },
-          ],
-          timeline: [
-            { title: 'Order Placed', date: 'Nov 11, 2026', completed: true },
-            { title: 'Payment Confirmed', date: 'Nov 11, 2026', completed: true },
-            { title: 'Processing & Packed', date: 'Nov 12, 2026', completed: true },
-            { title: 'Out for Delivery', date: 'Pending', completed: false },
-            { title: 'Delivered', date: 'Pending', completed: false },
-          ],
-          subtotal: '$99.00',
-          shipping: '$5.00',
-          tax: '$8.00',
-          total: '$112.00',
-        });
+        setActiveOrder(result);
+        setViewState('result');
+        setLastLookup(queryId);
       }
-    }, 600);
-  };
+    } catch (err) {
+      setViewState('error');
+      setErrorMsg('We couldn\'t retrieve your tracking information. Please try again.');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [orderIdInput, phoneInput]);
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    showToast('Tracking number copied!');
-  };
+  const handleRetry = useCallback(() => {
+    setViewState('initial');
+    setErrorMsg('');
+  }, []);
 
   return (
-    <div className="min-h-screen bg-[#120F17] text-[#F3F0F5] font-sans relative overflow-x-hidden">
-      {/* Background Grid Pattern + Vignette - Subtle */}
-      <div className="fixed inset-0 z-0 pointer-events-none" style={{
-        backgroundImage: `
-          radial-gradient(ellipse 80% 50% at 50% 0%, rgba(27,187,197,0.015) 0%, transparent 70%),
-          linear-gradient(rgba(27,187,197,0.008) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(27,187,197,0.008) 1px, transparent 1px)
-        `,
-        backgroundSize: '100% 100%, 60px 60px, 60px 60px',
-        opacity: 0.3,
-      }} />
+    <div className="tracking-page">
+      {/* Global Header is rendered by App.jsx - do not duplicate */}
+
+      {/* Main Content */}
+      <main className="tracking-main">
+        <div className="tracking-container">
+          {/* Page Introduction */}
+          <section className="tracking-intro" aria-labelledby="tracking-heading">
+            <nav className="breadcrumb" aria-label="Breadcrumb">
+              <ol>
+                <li><a href="#/" onClick={(e) => { e.preventDefault(); onNavigate('home'); }}>Home</a></li>
+                <li className="separator" aria-hidden="true">/</li>
+                <li aria-current="page">Track Order</li>
+              </ol>
+            </nav>
+
+            <span className="eyebrow">ORDER SUPPORT / PARCEL TRACKING</span>
+
+            <h1 id="tracking-heading" className="tracking-title">
+              Track your order.
+            </h1>
+
+            <p className="tracking-description">
+              Stay informed about your shipment, from confirmation to delivery.
+            </p>
+          </section>
+
+          {/* Lookup Form / Results */}
+          <section className="tracking-form-section" aria-labelledby="lookup-heading">
+            <AnimatePresence mode="popLayout">
+              {(viewState === 'initial' || viewState === 'error' || viewState === 'not-found' || viewState === 'verification') && (
+                <motion.div
+                  key="lookup"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="tracking-lookup"
+                >
+                  <div className="tracking-lookup__header">
+                    <h2 id="lookup-heading" className="tracking-lookup__title">Find your shipment</h2>
+                    <p className="tracking-lookup__description">Enter your order details to check the latest delivery status.</p>
+                  </div>
+
+                  <form onSubmit={(e) => handleSearch(e)} className="tracking-lookup__form" noValidate>
+                    <div className="form-row">
+                      <div className="form-field">
+                        <label htmlFor="order-id" className="form-label">
+                          Order ID <span className="required" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                          id="order-id"
+                          type="text"
+                          placeholder="e.g. CA-DEMO01"
+                          value={orderIdInput}
+                          onChange={(e) => setOrderIdInput(e.target.value)}
+                          onFocus={() => setFocusedField('orderId')}
+                          onBlur={() => setFocusedField(null)}
+                          className={`form-input ${focusedField === 'orderId' ? 'focused' : ''} ${errorMsg && viewState !== 'loading' ? 'error' : ''}`}
+                          autoComplete="off"
+                          autoCapitalize="characters"
+                          disabled={isLoading}
+                          aria-describedby={errorMsg && viewState !== 'loading' ? 'order-id-error' : undefined}
+                        />
+                        {errorMsg && viewState !== 'loading' && (
+                          <p id="order-id-error" className="form-error" role="alert">{errorMsg}</p>
+                        )}
+                      </div>
+
+                      <div className="form-field">
+                        <label htmlFor="phone" className="form-label">
+                          Phone Number <span className="optional">(Optional)</span>
+                        </label>
+                        <input
+                          id="phone"
+                          type="tel"
+                          placeholder="+880 1XXX XXXXXX"
+                          value={phoneInput}
+                          onChange={(e) => setPhoneInput(e.target.value)}
+                          onFocus={() => setFocusedField('phone')}
+                          onBlur={() => setFocusedField(null)}
+                          className={`form-input ${focusedField === 'phone' ? 'focused' : ''}`}
+                          autoComplete="tel"
+                          inputMode="tel"
+                          disabled={isLoading}
+                        />
+                      </div>
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isLoading || !orderIdInput.trim()}
+                      className="btn btn--primary btn--track"
+                    >
+                      {isLoading ? (
+                        <>
+                          <svg className="btn__spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                          </svg>
+                          Searching...
+                        </>
+                      ) : (
+                        <>
+                          <span>Track Order</span>
+                          <svg className="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                            <path d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                          </svg>
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  {viewState === 'not-found' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="tracking-notice tracking-notice--error"
+                      role="alert"
+                    >
+                      <svg className="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                      <div className="notice-content">
+                        <p className="notice-title">Order Not Found</p>
+                        <p className="notice-description">We couldn&apos;t find an order matching that ID. Please double-check your Order ID and try again.</p>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {viewState === 'error' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="tracking-notice tracking-notice--error"
+                      role="alert"
+                    >
+                      <svg className="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="10" />
+                        <line x1="12" y1="8" x2="12" y2="12" />
+                        <line x1="12" y1="16" x2="12.01" y2="16" />
+                      </svg>
+                      <div className="notice-content">
+                        <p className="notice-title">Unable to Retrieve Tracking</p>
+                        <p className="notice-description">We couldn&apos;t retrieve your tracking information right now. Please try again in a moment.</p>
+                      </div>
+                      <button type="button" onClick={handleRetry} className="btn btn--ghost btn--sm notice-retry">Try Again</button>
+                    </motion.div>
+                  )}
+
+                  {viewState === 'verification' && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      className="tracking-notice tracking-notice--verification"
+                      role="alert"
+                    >
+                      <svg className="notice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                        <path d="M9 12l2 2 4-4" />
+                      </svg>
+                      <div className="notice-content">
+                        <p className="notice-title">Verification Required</p>
+                        <p className="notice-description">For security, please enter the phone number associated with this order to view tracking details.</p>
+                      </div>
+                    </motion.div>
+                  )}
+
+                  {viewState === 'initial' && (
+                    <div className="tracking-lookup__help">
+                      <p>Your Order ID can be found in your order confirmation email.</p>
+                      <a href="#contact" onClick={(e) => { e.preventDefault(); onNavigate('contact'); }} className="help-link">Contact support if you need assistance →</a>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* Loading State */}
+              {viewState === 'loading' && (
+                <motion.div
+                  key="loading"
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  className="tracking-loading"
+                  role="status"
+                  aria-live="polite"
+                >
+                  <svg className="loading-spinner" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+                  </svg>
+                  <p>Looking up your order...</p>
+                </motion.div>
+              )}
+
+              {/* Results State */}
+              {viewState === 'result' && activeOrder && (
+                <motion.div
+                  key={activeOrder.orderId}
+                  initial={{ opacity: 0, y: 30 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -20 }}
+                  transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+                  className="tracking-result"
+                >
+                  <TrackingResult
+                    order={activeOrder}
+                    onNewSearch={() => {
+                      setActiveOrder(null);
+                      setViewState('initial');
+                      setOrderIdInput('');
+                      setPhoneInput('');
+                      setErrorMsg('');
+                    }}
+                    onNavigate={onNavigate}
+                    copyToClipboard={copyToClipboard}
+                  />
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </section>
+        </div>
+      </main>
 
       {/* Toast Notification */}
       <AnimatePresence>
@@ -175,476 +369,275 @@ export default function TrackOrderPage({ onNavigate }) {
             initial={{ opacity: 0, y: 20, scale: 0.95 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-6 right-6 z-50 bg-[#1BBBC5] text-[#120F17] font-semibold px-5 py-3 rounded-xl shadow-[0_0_30px_rgba(27,187,197,0.4)]"
-            style={{ boxShadow: '0 10px 40px rgba(27,187,197,0.3), 0 0 30px rgba(27,187,197,0.4)' }}
+            className="toast toast--success"
+            role="status"
+            aria-live="polite"
           >
             {toast}
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* Navigation Header - Sticky Top Bar */}
-      <header className="relative z-40 border-b border-[#342E3A] bg-[#120F17]/90 backdrop-blur-md sticky top-0">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="bg-[#1BBBC5]/10 border border-[#1BBBC5] text-[#1BBBC5] text-xs font-bold px-2.5 py-0.5 rounded tracking-wider">
-              ALKEN
-            </span>
-            <span className="text-sm font-bold tracking-widest text-[#F3F0F5] uppercase">
-              TECH SERVICES
+      {/* Global Footer is rendered by App.jsx - do not duplicate */}
+    </div>
+  );
+}
+
+function TrackingResult({ order, onNewSearch, onNavigate, copyToClipboard }) {
+  const stepIndex = mapStatusToStep(order.status);
+  const colors = getStatusColors(order.status);
+  const items = order.items || [];
+  const statusHistory = order.statusHistory || [];
+  const hasCarrier = order.trackingNumber && order.trackingNumber !== 'N/A';
+
+  // Build timeline from statusHistory
+  const timelineEvents = statusHistory
+    .slice()
+    .reverse()
+    .map((h, i) => ({
+      id: `event-${i}`,
+      title: h.newStatus,
+      description: h.note || '',
+      timestamp: h.timestamp,
+      isLatest: i === 0
+    }));
+
+  // If no history, create from status
+  if (timelineEvents.length === 0) {
+    timelineEvents.push({
+      id: 'event-0',
+      title: order.status,
+      description: 'Order status updated',
+      timestamp: order.statusUpdated || order.placedAt,
+      isLatest: true
+    });
+  }
+
+  return (
+    <div className="tracking-result__wrapper">
+      {/* Status Header */}
+      <div className="tracking-result__header" style={{ '--status-color': colors.text, '--status-bg': colors.bg, '--status-border': colors.border }}>
+        <div className="tracking-result__header-main">
+          <div className="tracking-result__header-top">
+            <span className="tracking-result__label">Tracking Result</span>
+            <span className="tracking-result__status-badge" style={{ background: colors.bg, color: colors.text, borderColor: colors.border }}>
+              {order.status}
             </span>
           </div>
-
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium uppercase tracking-wider text-[#F3F0F5]/70">
-            <a href="#home" className="hover:text-[#1BBBC5] transition-colors duration-200">HOME</a>
-            <a href="#shop" className="hover:text-[#1BBBC5] transition-colors duration-200">SHOP</a>
-            <a href="#repair-services" className="hover:text-[#1BBBC5] transition-colors duration-200">REPAIR SERVICES</a>
-            <a href="#about" className="hover:text-[#1BBBC5] transition-colors duration-200">ABOUT US</a>
-            <a href="#contact" className="hover:text-[#1BBBC5] transition-colors duration-200">CONTACT</a>
-          </nav>
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="relative z-10 max-w-5xl mx-auto px-6 py-12">
-        {/* Hero Section & Lookup Card */}
-        <div className="text-center max-w-xl mx-auto mb-10 space-y-3">
-          <motion.span
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="text-[#1BBBC5] text-xs font-bold tracking-widest uppercase bg-[#1BBBC5]/10 px-3 py-1 rounded-full border border-[#1BBBC5]/20 inline-block"
-          >
-            REAL-TIME LOGISTICS
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#F3F0F5]"
-          >
-            Track Your Order
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.3 }}
-            className="text-xs md:text-sm text-[#F3F0F5]/60"
-          >
-            Stay updated on your shipment from confirmation to delivery.
-          </motion.p>
+          <h2 className="tracking-result__order-id">{order.orderId}</h2>
+          <p className="tracking-result__meta">
+            {hasCarrier && (
+              <>
+                Carrier: <strong>{order.carrier || 'Standard Express'}</strong>
+                {' • '}
+                Tracking: <code className="tracking-number" onClick={() => copyToClipboard(order.trackingNumber)} title="Click to copy">{order.trackingNumber}</code>
+              </>
+            )}
+            {!hasCarrier && (
+              <>
+                <span className="no-carrier">No carrier assigned yet</span>
+              </>
+            )}
+          </p>
         </div>
 
-        {/* Form Container */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.4 }}
-          className="bg-[#211D27] border border-[#342E3A] rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden mb-10"
-          style={{ boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(52,46,58,1), 0 0 20px rgba(27,187,197,0.08)' }}
-        >
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#1BBBC5]/5 rounded-full blur-3xl pointer-events-none" />
+        {order.estimatedDelivery && (
+          <div className="tracking-result__eta">
+            <span className="eta-label">Estimated Delivery</span>
+            <span className="eta-value">{formatDate(order.estimatedDelivery)}</span>
+          </div>
+        )}
+      </div>
 
-          <form onSubmit={(e) => handleSearch(e)} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-            {/* Order ID Field */}
-            <div className="md:col-span-5 space-y-1.5">
-              <label className="text-xs font-semibold text-[#F3F0F5]/80 uppercase tracking-wider flex items-center gap-1">
-                Order ID
-                <span className="text-[#1BBBC5]">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. CA-ABC123"
-                value={orderIdInput}
-                onChange={(e) => setOrderIdInput(e.target.value)}
-                onFocus={() => setFocusedField('orderId')}
-                onBlur={() => setFocusedField(null)}
-                className="w-full bg-[#120F17] border transition-all duration-200 text-[#F3F0F5] placeholder-[#F3F0F5]/30 px-4 py-3 rounded-xl text-sm outline-none focus:ring-1"
-                style={{
-                  borderColor: focusedField === 'orderId' ? '#1BBBC5' : '#342E3A',
-                  boxShadow: focusedField === 'orderId' ? '0 0 0 2px rgba(27,187,197,0.2), 0 0 20px rgba(27,187,197,0.15)' : 'none',
-                }}
-              />
-            </div>
+      {/* Progress Stepper */}
+      <div className="tracking-result__progress">
+        <div className="progress-stepper" role="list" aria-label="Shipment progress">
+          {TRACKING_STEPS.map((step, idx) => {
+            const isCompleted = idx < stepIndex;
+            const isCurrent = idx === stepIndex && order.status !== 'Delivered' && order.status !== 'Cancelled';
+            const isDelivered = order.status === 'Delivered' && idx === TRACKING_STEPS.length - 1;
 
-            {/* Phone Number Field */}
-            <div className="md:col-span-4 space-y-1.5">
-              <label className="text-xs font-semibold text-[#F3F0F5]/80 uppercase tracking-wider flex items-center gap-1">
-                Phone Number
-                <span className="text-[#F3F0F5]/40">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                placeholder="+880 1XXX XXXXXX"
-                value={phoneInput}
-                onChange={(e) => setPhoneInput(e.target.value)}
-                onFocus={() => setFocusedField('phone')}
-                onBlur={() => setFocusedField(null)}
-                className="w-full bg-[#120F17] border transition-all duration-200 text-[#F3F0F5] placeholder-[#F3F0F5]/30 px-4 py-3 rounded-xl text-sm outline-none focus:ring-1"
-                style={{
-                  borderColor: focusedField === 'phone' ? '#1BBBC5' : '#342E3A',
-                  boxShadow: focusedField === 'phone' ? '0 0 0 2px rgba(27,187,197,0.2), 0 0 20px rgba(27,187,197,0.15)' : 'none',
-                }}
-              />
-            </div>
-
-            {/* Track Order Button */}
-            <div className="md:col-span-3">
-              <motion.button
-                type="submit"
-                disabled={isLoading}
-                whileTap={{ scale: 0.98 }}
-                className="w-full bg-[#1BBBC5] hover:bg-[#18a6af] active:bg-[#14999f] text-[#120F17] font-bold py-3 px-6 rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-2"
-                style={{
-                  boxShadow: '0 0 15px rgba(27,187,197,0.3), 0 4px 12px rgba(27,187,197,0.2)',
-                  transform: isLoading ? 'scale(0.98)' : 'none',
-                }}
-              >
-                {isLoading ? (
-                  <motion.span className="flex items-center gap-2" animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 1, repeat: Infinity }}>
-                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+            return (
+              <div key={step.key} className={`progress-step ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''} ${isDelivered ? 'completed' : ''}`} role="listitem">
+                <div className="progress-step__line">
+                  {idx < TRACKING_STEPS.length - 1 && (
+                    <span className="progress-step__connector" style={{ background: isCompleted ? 'var(--color-accent)' : 'var(--color-divider)' }} />
+                  )}
+                </div>
+                <div className="progress-step__node">
+                  {isCompleted ? (
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M5 13l4 4L19 7" />
                     </svg>
-                    Searching...
-                  </motion.span>
-                ) : (
-                  <>
-                    <span>Track Order</span>
-                    <motion.svg
-                      whileHover={{ x: 3 }}
-                      className="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </motion.svg>
-                  </>
-                )}
-              </motion.button>
-            </div>
-          </form>
+                  ) : isCurrent ? (
+                    <span className="progress-step__pulse" />
+                  ) : (
+                    <span className="progress-step__number">{idx + 1}</span>
+                  )}
+                </div>
+                <span className="progress-step__label">{step.label}</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
 
-          {errorMsg && (
-            <motion.p
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-red-400 text-xs mt-3"
-            >
-              {errorMsg}
-            </motion.p>
-          )}
+      {/* Results Grid */}
+      <div className="tracking-result__grid">
+        {/* Left: Timeline */}
+        <div className="tracking-result__timeline">
+          <h3 className="section-heading">Shipment Updates</h3>
+          <p className="section-description">Follow the latest recorded updates for your order.</p>
 
-          {/* Quick Demo Bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.5 }}
-            className="mt-6 pt-4 border-t border-[#342E3A]/60 flex flex-wrap items-center gap-2 text-xs text-[#F3F0F5]/50"
-          >
-            <span className="mr-1">Try Quick Demos:</span>
-            {QUICK_DEMOS.map((demo) => (
-              <motion.button
-                key={demo.id}
-                type="button"
-                onClick={() => { setOrderIdInput(demo.id); handleSearch(undefined, demo.id); }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="bg-[#120F17] border transition-all duration-200 text-[#1BBBC5] px-3 py-1.5 rounded-lg whitespace-nowrap hover:border-[#1BBBC5] hover:bg-[#1BBBC5]/10"
-                style={{
-                  borderColor: '#342E3A',
-                }}
+          <div className="timeline" role="list" aria-label="Shipment timeline">
+            {timelineEvents.map((event, idx) => (
+              <motion.article
+                key={event.id}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 + idx * 0.08, duration: 0.3 }}
+                className={`timeline-event ${event.isLatest ? 'latest' : ''}`}
+                role="listitem"
               >
-                {demo.id} - {demo.label}
-              </motion.button>
+                <div className="timeline-event__marker">
+                  <span className="timeline-event__dot" style={{ background: event.isLatest ? 'var(--color-accent)' : 'var(--color-divider)' }} />
+                  <span className="timeline-event__line" />
+                </div>
+                <div className="timeline-event__content">
+                  <div className="timeline-event__header">
+                    <h4 className="timeline-event__title">{event.title}</h4>
+                    <time className="timeline-event__time" dateTime={event.timestamp}>{formatDateTime(event.timestamp)}</time>
+                  </div>
+                  {event.description && (
+                    <p className="timeline-event__description">{event.description}</p>
+                  )}
+                </div>
+              </motion.article>
             ))}
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
-        {/* Tracking Results Section */}
-        <AnimatePresence mode="wait">
-          {activeOrder && (
-            <motion.div
-              key={activeOrder.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-8"
-            >
-              {/* Overview Header Bar */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.1 }}
-                className="bg-[#211D27] border border-[#342E3A] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
-                style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.4)' }}
-              >
-                <div>
-                  <div className="flex items-center gap-3 mb-1 flex-wrap">
-                    <motion.h2
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      className="text-xl font-bold font-mono text-[#F3F0F5]"
-                    >
-                      {activeOrder.id}
-                    </motion.h2>
-                    <motion.span
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="bg-[#1BBBC5]/10 border border-[#1BBBC5] text-[#1BBBC5] text-xs px-3 py-0.5 rounded-full font-semibold whitespace-nowrap"
-                    >
-                      {activeOrder.status}
-                    </motion.span>
-                  </div>
-                  <motion.p
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="text-xs text-[#F3F0F5]/60"
-                  >
-                    Carrier:{' '}
-                    <span className="text-[#F3F0F5] font-medium">{activeOrder.carrier}</span>{' '}
-                    (<motion.span
-                      className="font-mono text-[#F3F0F5]/80 cursor-pointer hover:text-[#1BBBC5] transition-colors"
-                      onClick={() => copyToClipboard(activeOrder.trackingNumber)}
-                      style={{ userSelect: 'all' }}
-                    >
-                      {activeOrder.trackingNumber}
-                    </motion.span>)
-                  </motion.p>
+        {/* Right: Details Sidebar */}
+        <aside className="tracking-result__sidebar">
+          {/* Shipment Details */}
+          <section className="sidebar-card" aria-labelledby="shipment-details-heading">
+            <h3 id="shipment-details-heading" className="sidebar-card__title">Shipment Details</h3>
+            <dl className="sidebar-card__details">
+              {hasCarrier && order.carrier && (
+                <div className="detail-row">
+                  <dt>Carrier</dt>
+                  <dd>{order.carrier}</dd>
                 </div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="text-left md:text-right"
-                >
-                  <p className="text-xs text-[#F3F0F5]/60 uppercase tracking-wider">Estimated Delivery</p>
-                  <p className="text-lg font-bold text-[#1BBBC5]">{activeOrder.estimatedDelivery}</p>
-                </motion.div>
-              </motion.div>
-
-              {/* Visual Milestone Stepper */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 }}
-                className="bg-[#211D27] border border-[#342E3A] rounded-2xl p-6 md:p-8"
-                style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.4)' }}
-              >
-                <motion.h3
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="text-sm font-bold uppercase tracking-wider text-[#F3F0F5]/80 mb-8"
-                >
-                  Shipment Progress
-                </motion.h3>
-
-                {/* Progress Line & Steps */}
-                <div className="relative mb-10">
-                  {/* Background Track */}
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: '100%' }}
-                    transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-1/2 left-0 right-0 h-1 bg-[#342E3A] -translate-y-1/2 z-0"
-                  />
-
-                  {/* Animated Progress Fill */}
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{
-                      width: `${(activeOrder.currentStep / (STEPS.length - 1)) * 100}%`
-                    }}
-                    transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-1/2 left-0 h-1 bg-[#1BBBC5] -translate-y-1/2 z-0"
-                    style={{
-                      boxShadow: '0 0 10px #1BBBC5, 0 0 20px rgba(27,187,197,0.5)',
-                    }}
-                  />
-
-                  {/* Step Nodes */}
-                  <div className="relative z-10 flex justify-between">
-                    {STEPS.map((step, idx) => {
-                      const isPassed = idx <= activeOrder.currentStep;
-                      const isCurrent = idx === activeOrder.currentStep && activeOrder.currentStep < STEPS.length - 1;
-                      const isCompleted = idx < activeOrder.currentStep;
-
-                      return (
-                        <motion.div
-                          key={idx}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 + idx * 0.1, duration: 0.3 }}
-                          className="flex flex-col items-center"
-                        >
-                          <motion.div
-                            whileHover={{ scale: 1.15 }}
-                            whileTap={{ scale: 0.9 }}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
-                              isPassed
-                                ? 'bg-[#1BBBC5] border-[#1BBBC5] text-[#120F17]'
-                                : 'bg-[#120F17] border-[#342E3A] text-[#F3F0F5]/30'
-                            }`}
-                            style={{
-                              boxShadow: isPassed
-                                ? '0 0 12px rgba(27,187,197,0.8), 0 0 24px rgba(27,187,197,0.4), 0 4px 12px rgba(27,187,197,0.3)'
-                                : 'none',
-                              transform: isCurrent ? 'scale(1.05)' : 'scale(1)',
-                            }}
-                          >
-                            {isCompleted ? (
-                              <motion.svg
-                                initial={{ pathLength: 0 }}
-                                animate={{ pathLength: 1 }}
-                                className="w-5 h-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                              </motion.svg>
-                            ) : isCurrent ? (
-                              <motion.div
-                                animate={{ scale: [1, 1.2, 1] }}
-                                transition={{ duration: 1.5, repeat: Infinity }}
-                                className="w-2 h-2 rounded-full bg-[#120F17]"
-                              />
-                            ) : (
-                              <span className="text-xs font-bold">{idx + 1}</span>
-                            )}
-                          </motion.div>
-                          <motion.span
-                            className={`text-[11px] font-semibold mt-3 text-center ${isPassed ? 'text-[#F3F0F5]' : 'text-[#F3F0F5]/40'}`}
-                          >
-                            {step}
-                          </motion.span>
-                          <span className="text-[10px] text-[#F3F0F5]/40 mt-0.5 hidden sm:block">
-                            {activeOrder.timeline[idx]?.date}
-                          </span>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Order Items & Breakdown Grid */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="grid grid-cols-1 md:grid-cols-12 gap-6"
-              >
-                {/* Items Card */}
-                <motion.div
-                  className="md:col-span-7 bg-[#211D27] border border-[#342E3A] rounded-2xl p-6"
-                  style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.4)' }}
-                >
-                  <motion.h3
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="text-sm font-bold uppercase tracking-wider text-[#F3F0F5]/80 mb-4"
-                  >
-                    Items in Package
-                  </motion.h3>
-                  <div className="divide-y divide-[#342E3A]/60">
-                    {activeOrder.items.map((item, i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.3 + i * 0.1 }}
-                        className="py-4 flex items-center gap-4 first:pt-0 last:pb-0"
+              )}
+              {hasCarrier && order.trackingNumber && (
+                <div className="detail-row tracking-number-row">
+                  <dt>Tracking Number</dt>
+                  <dd>
+                    <div className="tracking-number-copy">
+                      <code onClick={() => copyToClipboard(order.trackingNumber)} title="Click to copy">{order.trackingNumber}</code>
+                      <button
+                        type="button"
+                        onClick={() => copyToClipboard(order.trackingNumber)}
+                        className="copy-btn"
+                        aria-label="Copy tracking number"
                       >
-                        <motion.div
-                          whileHover={{ scale: 1.05 }}
-                          className="relative w-14 h-14 flex-shrink-0"
-                        >
-                          <img
-                            src={item.img}
-                            alt={item.name}
-                            className="w-full h-full object-cover rounded-lg border border-[#342E3A]"
-                          />
-                        </motion.div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-semibold text-[#F3F0F5] truncate">{item.name}</h4>
-                          <p className="text-xs text-[#F3F0F5]/50 truncate">{item.variant}</p>
-                          <motion.p
-                            initial={{ opacity: 0, x: -10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            className="text-xs text-[#1BBBC5] font-medium mt-1"
-                          >
-                            Qty: {item.qty}
-                          </motion.p>
-                        </div>
-                        <motion.span
-                          initial={{ opacity: 0, x: 20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className="font-semibold text-sm text-[#F3F0F5] whitespace-nowrap"
-                        >
-                          {item.price}
-                        </motion.span>
-                      </motion.div>
-                    ))}
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                          <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                          <path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1" />
+                        </svg>
+                      </button>
+                    </div>
+                  </dd>
+                </div>
+              )}
+              {order.shippedAt && (
+                <div className="detail-row">
+                  <dt>Dispatched</dt>
+                  <dd>{formatDateTime(order.shippedAt)}</dd>
+                </div>
+              )}
+              {order.estimatedDelivery && (
+                <div className="detail-row">
+                  <dt>Estimated Delivery</dt>
+                  <dd><strong>{formatDate(order.estimatedDelivery)}</strong></dd>
+                </div>
+              )}
+              {order.deliveredAt && (
+                <div className="detail-row">
+                  <dt>Delivered</dt>
+                  <dd>{formatDateTime(order.deliveredAt)}</dd>
+                </div>
+              )}
+              {order.shipping && (
+                <div className="detail-row">
+                  <dt>Delivery To</dt>
+                  <dd>{order.shipping.city}, {order.shipping.country}</dd>
+                </div>
+              )}
+            </dl>
+
+            {hasCarrier && order.carrierTrackingUrl && (
+              <a href={order.carrierTrackingUrl} target="_blank" rel="noopener noreferrer" className="sidebar-card__carrier-link">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6" />
+                  <polyline points="15 3 21 3 21 9" />
+                  <line x1="10" y1="14" x2="21" y2="3" />
+                </svg>
+                Track on {order.carrier} website →
+              </a>
+            )}
+          </section>
+
+          {/* Order Summary */}
+          <section className="sidebar-card" aria-labelledby="order-summary-heading">
+            <h3 id="order-summary-heading" className="sidebar-card__title">Order Summary</h3>
+            <div className="sidebar-card__items">
+              {items.map((item, i) => (
+                <article key={i} className="sidebar-item">
+                  <img src={item.imageUrl} alt={item.title} className="sidebar-item__image" loading="lazy" />
+                  <div className="sidebar-item__info">
+                    <h4 className="sidebar-item__name">{item.title}</h4>
+                    {item.variant && <p className="sidebar-item__variant">{item.variant}</p>}
+                    <p className="sidebar-item__qty">Qty: {item.qty}</p>
                   </div>
-                </motion.div>
+                  <span className="sidebar-item__price">${item.price.toFixed(2)}</span>
+                </article>
+              ))}
+            </div>
+            <div className="sidebar-card__totals">
+              <div className="total-row"><span>Subtotal</span><span>${order.subtotal.toFixed(2)}</span></div>
+              <div className="total-row"><span>Shipping</span><span>${order.shippingCost?.toFixed(2) || '0.00'}</span></div>
+              <div className="total-row"><span>Tax</span><span>${order.tax?.toFixed(2) || '0.00'}</span></div>
+              <div className="total-row total-row--final"><span>Total</span><span>${order.total.toFixed(2)}</span></div>
+            </div>
+          </section>
 
-                {/* Summary Breakdown */}
-                <motion.div
-                  className="md:col-span-5 bg-[#211D27] border border-[#342E3A] rounded-2xl p-6 space-y-4"
-                  style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.4)' }}
-                >
-                  <motion.h3
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="text-sm font-bold uppercase tracking-wider text-[#F3F0F5]/80"
-                  >
-                    Payment Summary
-                  </motion.h3>
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="space-y-2 text-xs"
-                  >
-                    <div className="flex justify-between text-[#F3F0F5]/70">
-                      <span>Subtotal</span>
-                      <span>{activeOrder.subtotal}</span>
-                    </div>
-                    <div className="flex justify-between text-[#F3F0F5]/70">
-                      <span>Shipping</span>
-                      <span>{activeOrder.shipping}</span>
-                    </div>
-                    <div className="flex justify-between text-[#F3F0F5]/70">
-                      <span>Estimated Tax</span>
-                      <span>{activeOrder.tax}</span>
-                    </div>
-                    <div className="h-[1px] bg-[#342E3A] my-2" />
-                    <div className="flex justify-between text-sm font-bold text-[#F3F0F5]">
-                      <span>Total Paid</span>
-                      <span className="text-[#1BBBC5]">{activeOrder.total}</span>
-                    </div>
-                  </motion.div>
+          {/* Need Help */}
+          <section className="sidebar-card sidebar-card--help" aria-labelledby="help-heading">
+            <h3 id="help-heading" className="sidebar-card__title">Need Help?</h3>
+            <p className="sidebar-card__help-text">Have a question about your delivery? Our support team is here to help.</p>
+            <a href="#contact" onClick={(e) => { e.preventDefault(); onNavigate('contact'); }} className="btn btn--primary btn--block">Contact Support</a>
+            <a href="https://wa.me/15550123456?text=Hi%20ALKEN%20TECH%20SERVICES" target="_blank" rel="noopener" className="btn btn--ghost btn--block">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+              </svg>
+              WhatsApp Support
+            </a>
+          </section>
+        </aside>
+      </div>
 
-                  <motion.button
-                    onClick={() => showToast('Downloading PDF Invoice...')}
-                    whileHover={{ y: -2, backgroundColor: '#2A2533' }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full mt-4 bg-[#120F17] hover:bg-[#2A2533] border border-[#342E3A] text-[#F3F0F5] text-xs font-semibold py-2.5 rounded-xl transition-all duration-200"
-                    style={{ borderColor: '#342E3A' }}
-                  >
-                    Download Invoice (PDF)
-                  </motion.button>
-                </motion.div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
+      {/* New Search */}
+      <div className="tracking-result__new-search">
+        <button type="button" onClick={onNewSearch} className="btn btn--ghost">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 19a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2z" />
+            <path d="M5 12h14" />
+            <path d="M12 5v14" />
+          </svg>
+          Track Another Order
+        </button>
+      </div>
     </div>
   );
 }

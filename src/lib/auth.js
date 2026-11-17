@@ -221,6 +221,28 @@ export const AuthDB = (() => {
     },
     orderCount() { return AuthDB.myOrders().length; },
 
+    /* ---------- Public order lookup (for tracking) ---------- */
+    lookupOrder(orderId, phone = '') {
+      const id = String(orderId || '').trim().toUpperCase();
+      if (!id) return null;
+      const order = orders.find(o => o.orderId.toUpperCase() === id);
+      if (!order) return null;
+
+      // If phone provided, verify it matches (privacy protection)
+      if (phone) {
+        const providedPhone = String(phone).replace(/[\s\-()]/g, '');
+        const orderPhone = (order.shipping?.phone || '').replace(/[\s\-()]/g, '');
+        const userPhone = AuthDB.currentUser()?.phone?.replace(/[\s\-()]/g, '') || '';
+
+        // Allow match if phone matches order OR if it matches the current user's phone (for demo)
+        if (providedPhone && orderPhone && providedPhone !== orderPhone && providedPhone !== userPhone) {
+          return { verificationRequired: true };
+        }
+      }
+
+      return order;
+    },
+
     /* ---------- Admin: verified session role check ---------- */
     isAdmin() {
       if (!session) return false;
