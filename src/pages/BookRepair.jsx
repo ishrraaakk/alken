@@ -1,9 +1,37 @@
-import { useState, useEffect, useRef, useContext } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { REPAIR_DB } from '../lib/repair-db';
 import GlideSelect from '../components/GlideSelect';
+import AnimatedIcon from '../components/AnimatedIcon';
 import { useRepairSelection } from '../App';
 
 const STEPS = ['Device', 'Problem', 'Contact', 'Handover', 'Review'];
+
+const HANDOVER_OPTIONS = [
+  {
+    id: 'centre',
+    icon: 'store',
+    title: 'Visit the service centre',
+    description: 'Bring your device to the Alken counter during opening hours.',
+  },
+  {
+    id: 'dropoff',
+    icon: 'package',
+    title: 'Arrange device drop-off',
+    description: 'Leave it with a courier partner or designated drop point.',
+  },
+  {
+    id: 'pickup',
+    icon: 'delivery',
+    title: 'Request doorstep pickup',
+    description: 'We’ll collect the device from your address on a scheduled slot.',
+  },
+  {
+    id: 'onsite',
+    icon: 'settings',
+    title: 'On-site technician visit',
+    description: 'A technician comes to diagnose and repair at your location.',
+  },
+];
 
 /* Pro Max Fix C: map form field -> focus target for the error summary. */
 const FIELD_ANCHORS = {
@@ -129,21 +157,63 @@ export default function BookRepair({ onNavigate }) {
     });
   };
 
-  const handleFiles = (e) => {
-    const files = Array.from(e.target.files);
-    if (!files.length) return;
-    Promise.all(files.map((file) => {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
+  const fileInputRef = useRef(null);
+  const [uploadDragOver, setUploadDragOver] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+
+  const readImageFiles = (fileList) => {
+    const incoming = Array.from(fileList || []).filter((file) => file.type.startsWith('image/'));
+    if (!incoming.length) {
+      setUploadError('Please choose image files only (JPG, PNG, WEBP).');
+      return;
+    }
+
+    const remaining = Math.max(0, 6 - (formData.images?.length || 0));
+    if (remaining === 0) {
+      setUploadError('You can attach up to 6 photos.');
+      return;
+    }
+
+    const oversized = incoming.find((file) => file.size > 5 * 1024 * 1024);
+    if (oversized) {
+      setUploadError(`“${oversized.name}” is over 5MB. Choose a smaller image.`);
+      return;
+    }
+
+    const selected = incoming.slice(0, remaining);
+    setUploadError(selected.length < incoming.length ? 'Only the first photos were added (6 max).' : '');
+
+    Promise.all(selected.map((file) => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({
+        id: `${file.name}-${file.size}-${file.lastModified}-${Math.random().toString(36).slice(2, 7)}`,
+        name: file.name,
+        dataUrl: reader.result,
       });
-    })).then((base64Images) => {
-      setFormData((prev) => ({ ...prev, images: base64Images }));
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    }))).then((parsed) => {
+      setFormData((prev) => ({
+        ...prev,
+        images: [...(prev.images || []), ...parsed].slice(0, 6),
+      }));
     }).catch((err) => {
       console.error('Image read failed', err);
+      setUploadError('Could not read one of the images. Try again.');
     });
+  };
+
+  const handleFiles = (e) => {
+    readImageFiles(e.target.files);
+    e.target.value = '';
+  };
+
+  const removeImage = (id) => {
+    setFormData((prev) => ({
+      ...prev,
+      images: (prev.images || []).filter((img) => img.id !== id),
+    }));
+    setUploadError('');
   };
 
   /* Auto-focus first empty contact field when hardware/issue pre-filled */
@@ -266,7 +336,7 @@ export default function BookRepair({ onNavigate }) {
     return (
       <main className="repair-page">
         <div className="book-success">
-          <div className="success__mark" aria-hidden="true">✓</div>
+          <div className="success__mark" aria-hidden="true"><AnimatedIcon name="check" size={28} color="#1BBBC5" /></div>
           <h2 className="repair-hero__title">Your Repair Request Has Been Received!</h2>
           <p className="success__order">Repair Request {submittedId}</p>
           <p className="success__body">The ALKEN team will contact you shortly to confirm diagnosis, pricing, and repair arrangements. Keep this ID for tracking.</p>
@@ -410,7 +480,7 @@ export default function BookRepair({ onNavigate }) {
               <div className="field"><label>Serial number (optional)</label><input key="serial-input" type="text" value={formData.serial} onChange={(e) => update('serial', e.target.value)} /></div>
               <div className="field"><label>Device age (optional)</label><input key="age-input" type="text" placeholder="e.g. 2 years" value={formData.age} onChange={(e) => update('age', e.target.value)} /></div>
             </div>
-            <div className="repair-nav"><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(1)) setStep(2); }}>Continue →</button></div>
+            <div className="repair-nav"><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(1)) setStep(2); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
           </section>
         )}
 
@@ -456,15 +526,69 @@ export default function BookRepair({ onNavigate }) {
                 ariaLabel="What is the current status?"
               />
             </div>
-            <div className="field"><label>Upload photos (optional)</label>
-              <input key="file-input" type="file" accept="image/*" multiple onChange={handleFiles} />
-              {formData.images && formData.images.length > 0 && (
-                <p style={{ fontSize: '0.8rem', color: 'var(--color-accent)', marginTop: '0.4rem' }}>
-                  ✓ {formData.images.length} image{formData.images.length > 1 ? 's' : ''} attached successfully
-                </p>
+            <div className="field book-upload">
+              <label id="book-upload-label">Upload photos (optional)</label>
+              <input
+                ref={fileInputRef}
+                id="book-photos"
+                className="book-upload__input"
+                type="file"
+                accept="image/*"
+                multiple
+                onChange={handleFiles}
+                aria-labelledby="book-upload-label"
+              />
+              <button
+                type="button"
+                className={`book-upload__dropzone${uploadDragOver ? ' is-dragover' : ''}${formData.images?.length ? ' has-files' : ''}`}
+                onClick={() => fileInputRef.current?.click()}
+                onDragEnter={(e) => { e.preventDefault(); setUploadDragOver(true); }}
+                onDragOver={(e) => { e.preventDefault(); setUploadDragOver(true); }}
+                onDragLeave={(e) => { e.preventDefault(); setUploadDragOver(false); }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setUploadDragOver(false);
+                  readImageFiles(e.dataTransfer.files);
+                }}
+              >
+                <span className="book-upload__icon" aria-hidden="true">
+                  <AnimatedIcon name="imageAdd" size={28} color="#1BBBC5" />
+                </span>
+                <span className="book-upload__title">Drop photos here or browse</span>
+                <span className="book-upload__hint">JPG, PNG, or WEBP · up to 6 photos · 5MB each</span>
+                <span className="book-upload__cta">
+                  <AnimatedIcon name="upload" size={16} />
+                  Choose files
+                </span>
+              </button>
+
+              {uploadError && <p className="field__error" role="alert">{uploadError}</p>}
+
+              {formData.images?.length > 0 && (
+                <div className="book-upload__preview-wrap">
+                  <p className="book-upload__status">
+                    <AnimatedIcon name="check" size={14} color="#1BBBC5" />
+                    {formData.images.length} photo{formData.images.length > 1 ? 's' : ''} attached
+                  </p>
+                  <ul className="book-upload__grid" aria-label="Attached photos">
+                    {formData.images.map((img) => (
+                      <li key={img.id} className="book-upload__thumb">
+                        <img src={img.dataUrl || img} alt={img.name || 'Repair photo'} />
+                        <button
+                          type="button"
+                          className="book-upload__remove"
+                          aria-label={`Remove ${img.name || 'photo'}`}
+                          onClick={() => removeImage(img.id || img)}
+                        >
+                          <AnimatedIcon name="close" size={14} />
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </div>
-            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(1)}>← Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(2)) setStep(3); }}>Continue →</button></div>
+            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(1)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(2)) setStep(3); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
           </section>
         )}
 
@@ -486,20 +610,46 @@ export default function BookRepair({ onNavigate }) {
             </div>
             <div className="field"><label>Email (optional)</label><input key="email-input" type="email" placeholder="you@example.com" value={formData.email} onChange={(e) => update('email', e.target.value)} /></div>
             <div className="field"><label>Additional notes (optional)</label><textarea key="notes-input" rows="2" value={formData.notes} onChange={(e) => update('notes', e.target.value)} /></div>
-            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(2)}>← Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(3)) setStep(4); }}>Continue →</button></div>
+            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(2)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(3)) setStep(4); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
           </section>
         )}
 
         {step === 4 && (
           <section>
             <h3 className="repair-step__title">Step 4 — Handover Method</h3>
-            <div className="field" id="book-handover">
-              <label><input type="radio" name="handover" value="centre" checked={formData.handover === 'centre'} onChange={(e) => update('handover', 'centre')} /> Visit the Alken service centre</label>
-              <label><input type="radio" name="handover" value="dropoff" checked={formData.handover === 'dropoff'} onChange={(e) => update('handover', 'dropoff')} /> Arrange device drop-off</label>
-              <label><input type="radio" name="handover" value="pickup" checked={formData.handover === 'pickup'} onChange={(e) => update('handover', 'pickup')} /> Request doorstep pickup</label>
-              <label><input type="radio" name="handover" value="onsite" checked={formData.handover === 'onsite'} onChange={(e) => update('handover', 'onsite')} /> Request an on-site technician visit</label>
-            </div>
-            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(3)}>← Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => setStep(5)}>Review →</button></div>
+            <fieldset className="handover-options" id="book-handover">
+              <legend className="handover-options__legend">How should we receive the device?</legend>
+              <div className="handover-options__grid" role="radiogroup" aria-label="Handover method">
+                {HANDOVER_OPTIONS.map((option) => {
+                  const selected = formData.handover === option.id;
+                  return (
+                    <label
+                      key={option.id}
+                      className={`handover-option${selected ? ' is-selected' : ''}`}
+                    >
+                      <input
+                        type="radio"
+                        name="handover"
+                        value={option.id}
+                        checked={selected}
+                        onChange={() => update('handover', option.id)}
+                      />
+                      <span className="handover-option__icon" aria-hidden="true">
+                        <AnimatedIcon name={option.icon} size={22} color="#1BBBC5" />
+                      </span>
+                      <span className="handover-option__copy">
+                        <strong>{option.title}</strong>
+                        <span>{option.description}</span>
+                      </span>
+                      <span className={`handover-option__check${selected ? ' is-on' : ''}`} aria-hidden="true">
+                        {selected ? <AnimatedIcon name="check" size={14} color="#120F17" /> : null}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
+            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(3)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => setStep(5)}>Review <AnimatedIcon name="arrow" size={18} /></button></div>
           </section>
         )}
 
@@ -514,10 +664,10 @@ export default function BookRepair({ onNavigate }) {
               <div className="repair-result__row"><span>Description</span><strong>{formData.description}</strong></div>
               <div className="repair-result__row"><span>Customer</span><strong>{formData.name} · {formData.phone}</strong></div>
               <div className="repair-result__row"><span>Location</span><strong>{formData.district}, {formData.area}</strong></div>
-              <div className="repair-result__row"><span>Handover</span><strong>{formData.handover}</strong></div>
+              <div className="repair-result__row"><span>Handover</span><strong>{HANDOVER_OPTIONS.find((o) => o.id === formData.handover)?.title || formData.handover}</strong></div>
             </div>
             <div className="repair-nav">
-              <button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(4)}>← Back</button>
+              <button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(4)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button>
               <button type="submit" className="btn btn--primary btn--large">Submit Repair Request</button>
             </div>
           </section>

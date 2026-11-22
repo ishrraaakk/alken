@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import AnimatedIcon from '../components/AnimatedIcon';
 
 // Demo Mock Data
 const MOCK_ORDERS = {
@@ -311,15 +312,7 @@ export default function TrackOrderPage({ onNavigate }) {
                 ) : (
                   <>
                     <span>Track Order</span>
-                    <motion.svg
-                      whileHover={{ x: 3 }}
-                      className="w-4 h-4"
-                      fill="none"
-                      viewBox="0 0 24 24"
-                      stroke="currentColor"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                    </motion.svg>
+                    <AnimatedIcon name="arrow" size={16} />
                   </>
                 )}
               </motion.button>
@@ -497,16 +490,7 @@ export default function TrackOrderPage({ onNavigate }) {
                             }}
                           >
                             {isCompleted ? (
-                              <motion.svg
-                                initial={{ pathLength: 0 }}
-                                animate={{ pathLength: 1 }}
-                                className="w-5 h-5"
-                                fill="none"
-                                viewBox="0 0 24 24"
-                                stroke="currentColor"
-                              >
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                              </motion.svg>
+                              <AnimatedIcon name="check" size={20} color="currentColor" />
                             ) : isCurrent ? (
                               <motion.div
                                 animate={{ scale: [1, 1.2, 1] }}

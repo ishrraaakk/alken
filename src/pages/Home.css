@@ -35,11 +35,11 @@
   box-shadow: none;
 }
 
-.site-main .contact__card {
+.site-main #home-contact .contact__card {
   background: rgba(36, 31, 43, 0.72);
 }
 
-.site-main .contact__card:hover {
+.site-main #home-contact .contact__card:hover {
   background: rgba(45, 39, 54, 0.88);
 }
 

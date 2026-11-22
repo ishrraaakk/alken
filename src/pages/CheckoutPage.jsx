@@ -35,10 +35,10 @@ const DELIVERY_METHODS = [
 ];
 
 const PAYMENT_METHODS = [
-  { id: 'cod', label: 'Cash on Delivery', description: 'Pay when your order arrives', icon: '💵', online: false },
-  { id: 'bkash', label: 'bKash', description: 'Pay via bKash mobile banking', icon: '📱', online: true },
-  { id: 'nagad', label: 'Nagad', description: 'Pay via Nagad mobile banking', icon: '📲', online: true },
-  { id: 'card', label: 'Card Payment', description: 'Visa / Mastercard via secure gateway', icon: '💳', online: true },
+  { id: 'cod', label: 'Cash on Delivery', description: 'Pay when your order arrives', icon: 'cash', online: false },
+  { id: 'bkash', label: 'bKash', description: 'Pay via bKash mobile banking', icon: 'smartphone', online: true },
+  { id: 'nagad', label: 'Nagad', description: 'Pay via Nagad mobile banking', icon: 'wallet', online: true },
+  { id: 'card', label: 'Card Payment', description: 'Visa / Mastercard via secure gateway', icon: 'creditCard', online: true },
 ];
 
 export default function CheckoutPage({ onNavigate, onClose }) {
@@ -514,7 +514,9 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                               aria-label={method.label}
                             />
                             <div className="delivery-option__content">
-                              <div className="delivery-option__icon">{method.id === 'home' ? '📦' : '🏪'}</div>
+                              <div className="delivery-option__icon" aria-hidden="true">
+                                <AnimatedIcon name={method.id === 'home' ? 'package' : 'store'} size={22} color="#1BBBC5" />
+                              </div>
                               <div className="delivery-option__text">
                                 <strong>{method.label}</strong>
                                 <span>{method.description}</span>
@@ -640,7 +642,9 @@ export default function CheckoutPage({ onNavigate, onClose }) {
                               aria-label={method.label}
                             />
                             <div className="payment-option__content">
-                              <div className="payment-option__icon" aria-hidden="true">{method.icon}</div>
+                              <div className="payment-option__icon" aria-hidden="true">
+                                <AnimatedIcon name={method.icon} size={22} color="#1BBBC5" />
+                              </div>
                               <div className="payment-option__text">
                                 <strong>{method.label}</strong>
                                 <span>{method.description}</span>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ProductDB } from '../lib/database';
 import { CartState } from '../lib/cart';
+import AnimatedIcon from '../components/AnimatedIcon';
 
 function formatPrice(n) {
   return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });
@@ -90,7 +91,7 @@ export default function ProductDetail({ productId, onNavigate, onCartClick, onOp
             disabled={!prev}
             onClick={() => prev && onOpenProduct(prev.id)}
           >
-            ← Prev
+            <AnimatedIcon name="arrowLeft" size={14} /> Prev
           </button>
           <button type="button" className="pdp__tool" onClick={() => onNavigate('shop')}>
             Back to products
@@ -101,7 +102,7 @@ export default function ProductDetail({ productId, onNavigate, onCartClick, onOp
             disabled={!next}
             onClick={() => next && onOpenProduct(next.id)}
           >
-            Next →
+            Next <AnimatedIcon name="arrow" size={14} />
           </button>
         </div>
       </div>

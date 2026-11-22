@@ -1,55 +1,22 @@
-import { useState, useRef, useContext } from 'react';
+import { useState, useRef } from 'react';
 import { REPAIR_DB } from '../lib/repair-db';
 import Reveal from '../components/Reveal';
+import AnimatedIcon from '../components/AnimatedIcon';
 import { useRepairSelection } from '../App';
-import {
-  Keyboard,
-  Mouse,
-  Headphones,
-  Laptop,
-  Monitor,
-  LaptopMinimal,
-  Server,
-  Cpu,
-  X,
-  ChevronLeft,
-  ChevronRight,
-} from 'lucide-react';
-
-const goBack = () => {
-  window.history.back();
-};
 
 const STEPS = ['Device', 'Brand', 'Model', 'Issue', 'Price'];
 
 const deviceIconMap = {
-  'keyboard': Keyboard,
-  'mouse': Mouse,
-  'headset': Headphones,
-  'laptop': Laptop,
-  'monitor': Monitor,
-  'mac': null, // Custom icon
-  'macbook': LaptopMinimal,
-  'desktop-pc': Server,
-  'pc-parts': Cpu,
+  keyboard: 'keyboard',
+  mouse: 'mouse',
+  headset: 'headset',
+  laptop: 'laptop',
+  monitor: 'monitor',
+  mac: 'apple',
+  macbook: 'laptop',
+  'desktop-pc': 'pc',
+  'pc-parts': 'cpu',
 };
-
-// Clean Apple Icon Component - standalone Apple logo matching the provided SVG
-function AppleMacIcon({ size = 24, color = '#1BBBC5', className = '' }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill={color}
-      xmlns="http://www.w3.org/2000/svg"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M14.97 5.7c.58-.71.97-1.7.86-2.69-.84.04-1.87.56-2.47 1.27-.54.63-1.01 1.65-.88 2.64.94.07 1.9-.49 2.49-1.22z"/>
-    </svg>
-  );
-}
 
 export default function RepairServices({ onNavigate }) {
   const { repairSelection, updateRepairSelection } = useRepairSelection();
@@ -128,75 +95,50 @@ export default function RepairServices({ onNavigate }) {
     }
     setPriceErr('');
 
-    // Determine pricing case based on selected issues
-    const hasFixedPriceIssues = issues.every(i => REPAIR_DB.serviceFor(category?.id, i)?.type === 'fixed');
-    const hasEstPriceIssues = issues.every(i => REPAIR_DB.serviceFor(category?.id, i)?.type === 'est');
-    const hasInspectIssues = issues.every(i => REPAIR_DB.serviceFor(category?.id, i)?.type === 'inspect');
-    const mixedPricing = !hasFixedPriceIssues && !hasEstPriceIssues && !hasInspectIssues;
+    const selectedIssues = issues.length > 0
+      ? [...issues]
+      : (unsure.trim() ? ["Not sure what's wrong"] : []);
 
-    let priceDisplay = 'Price unavailable — Request a Quote';
-    let turnaround = '—';
-    let itemizedList = [];
-
-    if (svc) {
-      // Case A or B: At least one issue has a fixed/est price from the DB
-      // Build itemized list from ALL selected issues
-      const issuePrices = issues.map(issue => {
-        const service = REPAIR_DB.serviceFor(category?.id, issue);
-        if (service && service.type !== 'inspect') {
-          const pricePrefix = service.type === 'from' ? 'Starting from ৳' : service.type === 'est' ? 'Estimated ৳' : '৳';
-          return { issue, price: pricePrefix + service.price.toLocaleString() };
-        }
-        return { issue, price: 'Custom Quote' };
-      });
-
-      // Separate fixed/est from inspect
-      const pricedIssues = issuePrices.filter(p => p.price !== 'Custom Quote');
-      const unpricedIssues = issuePrices.filter(p => p.price === 'Custom Quote');
-
-      if (hasFixedPriceIssues && unpricedIssues.length === 0) {
-        // Case A: All fixed prices
-        priceDisplay = pricedIssues.map(p => `${p.issue} — ৳${p.price}`).join('<br>');
-        turnaround = issues.map(i => REPAIR_DB.serviceFor(category?.id, i)?.turnaround || '1–2 Business Days').join(', ');
-        itemizedList = pricedIssues.map(p => ({ issue: p.issue, price: `৳${p.price}` }));
-      } else if (hasEstPriceIssues && unpricedIssues.length === 0) {
-        // Case B variant: All est prices
-        priceDisplay = pricedIssues.map(p => `${p.issue} — ৳${p.price}`).join('<br>');
-        turnaround = issues.map(i => REPAIR_DB.serviceFor(category?.id, i)?.turnaround || '1–2 Business Days').join(', ');
-        itemizedList = pricedIssues.map(p => ({ issue: p.issue, price: `৳${p.price}` }));
-      } else if (mixedPricing) {
-        // Case B: Mixed pricing - some fixed, some need quote
-        const fixedList = pricedIssues.map(p => `${p.issue} — ৳${p.price}`).join('<br>');
-        const unpricedList = unpricedIssues.map(p => `${p.issue} — Custom Quote`).join('<br>');
-        priceDisplay = `${fixedList}<br>${unpricedList}`;
-        turnaround = issues.map(i => REPAIR_DB.serviceFor(category?.id, i)?.turnaround || '1–2 Business Days').join(', ');
-        itemizedList = [...pricedIssues, ...unpricedIssues.map(p => ({ issue: p.issue, price: 'Custom Quote' }))];
+    const itemizedList = selectedIssues.map((issue) => {
+      const service = REPAIR_DB.serviceFor(category?.id, issue);
+      if (!service || service.type === 'inspect' || service.price == null) {
+        return {
+          issue,
+          priceLabel: 'Custom Quote',
+          turnaround: service?.turnaround && service.turnaround !== '—' ? service.turnaround : '1–2 Business Days (upon inspection)',
+          custom: true,
+        };
       }
-    } else {
-      // No DB service found - all need custom quotes
-      // Case C: All selected issues require Custom Diagnostic Quote
-      itemizedList = issues.map(issue => ({ issue, price: 'Custom Quote' }));
-      priceDisplay = 'Custom Diagnostic Quote';
-      turnaround = '1–2 Business Days (upon inspection)';
-    }
+      const prefix = service.type === 'from' ? 'From ৳' : service.type === 'est' ? 'Est. ৳' : '৳';
+      return {
+        issue,
+        priceLabel: `${prefix}${service.price.toLocaleString()}`,
+        turnaround: service.turnaround || '1–2 Business Days',
+        custom: false,
+      };
+    });
 
-    // Update shared state with comprehensive price info
+    const hasExactPrice = itemizedList.some((row) => !row.custom);
+    const allCustom = itemizedList.length > 0 && itemizedList.every((row) => row.custom);
+    const turnaround = [...new Set(itemizedList.map((row) => row.turnaround).filter(Boolean))].join(' · ')
+      || '1–2 Business Days (upon inspection)';
+
     updateRepairSelection({
-      estimatedPrice: mixedPricing ? null : itemizedList.length > 0 ? itemizedList[0].price : null,
-      turnaround: turnaround,
-      hasExactPrice: !mixedPricing && itemizedList.length > 0,
-      priceType: mixedPricing ? 'mixed' : (hasFixedPriceIssues ? 'fixed' : hasEstPriceIssues ? 'est' : 'inspect'),
-      warranty: svc?.warranty || issues.length > 0 ? ' varies by issue' : '',
+      estimatedPrice: hasExactPrice ? itemizedList.find((row) => !row.custom)?.priceLabel : null,
+      turnaround,
+      hasExactPrice,
+      priceType: allCustom ? 'inspect' : (itemizedList.every((row) => !row.custom) ? 'fixed' : 'mixed'),
+      warranty: svc?.warranty || (selectedIssues.length > 0 ? 'Varies by issue' : ''),
       service: svc?.service || 'Diagnostic Services',
+      issues: selectedIssues,
     });
 
     setPriceModalData({
       devicePath: `${category.name} — ${brand} — ${model}`,
-      issues: [...issues], // pass full issues array
-      priceDisplay,
+      issues: selectedIssues,
       turnaround,
-      isFixedPrice: hasFixedPriceIssues,
-      hasExactPrice: !!svc,
+      hasExactPrice,
+      allCustom,
       itemizedList,
     });
     setPriceModalOpen(true);
@@ -269,11 +211,6 @@ export default function RepairServices({ onNavigate }) {
     }
   };
 
-  const getContinueLabel = () => {
-    if (stepIndex === 3) return 'SEE REPAIR PRICE →';
-    return 'CONTINUE →';
-  };
-
   const getBreadcrumbText = () => {
     if (!category) return '';
     const parts = [category.name];
@@ -319,15 +256,11 @@ export default function RepairServices({ onNavigate }) {
           <h3 className="wizard-step__title">Step 1 — Select your device</h3>
           <div className="device-grid">
             {REPAIR_DB.categories().map((cat) => {
-              const Icon = deviceIconMap[cat.id];
+              const iconName = deviceIconMap[cat.id];
               return (
                 <button key={cat.id} type="button" className="device-card" onClick={() => handleSelectCategory(cat)}>
                   <span className="device-card__icon" aria-hidden="true">
-                    {cat.id === 'mac' ? (
-                      <AppleMacIcon size={36} color="#1BBBC5" strokeWidth={1.8} />
-                    ) : Icon ? (
-                      <Icon width={36} height={36} strokeWidth={1.6} color="#1BBBC5" />
-                    ) : null}
+                    {iconName ? <AnimatedIcon name={iconName} size={36} color="#1BBBC5" /> : null}
                   </span>
                   <span className="device-card__title">{cat.name}</span>
                 </button>
@@ -347,7 +280,9 @@ export default function RepairServices({ onNavigate }) {
             ))}
           </div>
           <div className="wizard-step__actions">
-            <button type="button" className="btn btn--ghost" onClick={handleBack}>← BACK</button>
+            <button type="button" className="btn btn--ghost" onClick={handleBack}>
+              <AnimatedIcon name="arrowLeft" size={16} /> BACK
+            </button>
             <button
               type="button"
               className="btn btn--primary"
@@ -355,7 +290,7 @@ export default function RepairServices({ onNavigate }) {
               disabled={!brand}
               aria-disabled={!brand}
             >
-              CONTINUE →
+              CONTINUE <AnimatedIcon name="arrow" size={16} />
             </button>
           </div>
         </section>
@@ -374,7 +309,9 @@ export default function RepairServices({ onNavigate }) {
             My model isn't listed
           </button>
           <div className="wizard-step__actions">
-            <button type="button" className="btn btn--ghost" onClick={handleBack}>← BACK</button>
+            <button type="button" className="btn btn--ghost" onClick={handleBack}>
+              <AnimatedIcon name="arrowLeft" size={16} /> BACK
+            </button>
             <button
               type="button"
               className="btn btn--primary"
@@ -382,7 +319,7 @@ export default function RepairServices({ onNavigate }) {
               disabled={!model}
               aria-disabled={!model}
             >
-              CONTINUE →
+              CONTINUE <AnimatedIcon name="arrow" size={16} />
             </button>
           </div>
         </section>
@@ -446,7 +383,9 @@ export default function RepairServices({ onNavigate }) {
             </div>
           )}
           <div className="wizard-step__actions">
-            <button type="button" className="btn btn--ghost" onClick={handleBack}>← BACK</button>
+            <button type="button" className="btn btn--ghost" onClick={handleBack}>
+              <AnimatedIcon name="arrowLeft" size={16} /> BACK
+            </button>
             <button
               type="button"
               className="btn btn--primary"
@@ -454,7 +393,7 @@ export default function RepairServices({ onNavigate }) {
               disabled={issues.length === 0}
               aria-disabled={issues.length === 0}
             >
-              SEE REPAIR PRICE →
+              SEE REPAIR PRICE <AnimatedIcon name="arrow" size={16} />
             </button>
           </div>
         </section>
@@ -560,34 +499,46 @@ export default function RepairServices({ onNavigate }) {
       {priceModalOpen && priceModalData && (
         <div className="price-modal-overlay" onClick={closePriceModal} role="dialog" aria-modal="true" aria-labelledby="price-modal-title">
           <div className="price-modal" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="price-modal__close"
-              onClick={closePriceModal}
-              aria-label="Close modal"
-            >
-              <X width={20} height={20} strokeWidth={2} />
-            </button>
-            <span className="price-modal__label">ESTIMATED REPAIR QUOTE</span>
-            <h2 id="price-modal-title" className="price-modal__title">Your Repair Estimate</h2>
+            <div className="price-modal__header">
+              <div className="price-modal__heading">
+                <span className="price-modal__label">Estimated repair quote</span>
+                <h2 id="price-modal-title" className="price-modal__title">Your Repair Estimate</h2>
+              </div>
+              <button
+                type="button"
+                className="price-modal__close"
+                onClick={closePriceModal}
+                aria-label="Close modal"
+              >
+                <AnimatedIcon name="close" size={18} />
+              </button>
+            </div>
 
             <div className="price-modal__summary">
               <p className="price-modal__device">{priceModalData.devicePath}</p>
-              <p className="price-modal__issue">{priceModalData.issue}</p>
+              {priceModalData.issues?.length > 0 && (
+                <ul className="price-modal__issues">
+                  {priceModalData.issues.map((issue) => (
+                    <li key={issue}>{issue}</li>
+                  ))}
+                </ul>
+              )}
             </div>
 
             <div className="price-modal__price">
-              {priceModalData.hasExactPrice ? (
-                <>
-                  <span className="price-modal__amount">{priceModalData.priceDisplay}</span>
-                  <span className="price-modal__turnaround">{priceModalData.turnaround}</span>
-                </>
+              {priceModalData.itemizedList?.length > 0 ? (
+                <ul className="price-modal__lines">
+                  {priceModalData.itemizedList.map((row) => (
+                    <li key={row.issue} className="price-modal__line">
+                      <span className="price-modal__line-issue">{row.issue}</span>
+                      <span className={`price-modal__line-price${row.custom ? ' is-custom' : ''}`}>{row.priceLabel}</span>
+                    </li>
+                  ))}
+                </ul>
               ) : (
-                <>
-                  <h4 className="price-modal__custom-label">Custom Diagnostic Quote</h4>
-                  <span className="price-modal__turnaround">Estimated 1–2 business days upon bench inspection</span>
-                </>
+                <h4 className="price-modal__custom-label">Custom Diagnostic Quote</h4>
               )}
+              <p className="price-modal__turnaround">Turnaround: {priceModalData.turnaround}</p>
             </div>
 
             <div className="price-modal__actions">
@@ -596,14 +547,14 @@ export default function RepairServices({ onNavigate }) {
                 className="btn btn--ghost"
                 onClick={closePriceModal}
               >
-                CLOSE
+                Close
               </button>
               <button
                 type="button"
                 className="btn btn--primary"
                 onClick={proceedToBookFromModal}
               >
-                PROCEED TO BOOK →
+                Proceed to Book <AnimatedIcon name="arrow" size={16} />
               </button>
             </div>
           </div>

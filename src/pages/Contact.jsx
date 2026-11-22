@@ -1,5 +1,6 @@
 import { useState, useRef } from 'react';
 import GlideSelect from '../components/GlideSelect';
+import AnimatedIcon from '../components/AnimatedIcon';
 
 export default function Contact({ onNavigate }) {
   const summaryRef = useRef(null);
@@ -40,7 +41,7 @@ export default function Contact({ onNavigate }) {
     return (
       <main className="contact-page">
         <div className="book-success">
-          <div className="success__mark" aria-hidden="true">✓</div>
+          <div className="success__mark" aria-hidden="true"><AnimatedIcon name="check" size={28} color="#1BBBC5" /></div>
           <h2 className="repair-hero__title">Message received!</h2>
           <p className="success__order">Reference {sentId}</p>
           <p className="success__body">Thank you — the ALKEN team will reply within one business day. For urgent matters, WhatsApp is the fastest channel.</p>
@@ -53,9 +54,9 @@ export default function Contact({ onNavigate }) {
   }
 
   const cards = [
-    { label: 'WhatsApp', value: 'Fastest response — chat now', href: 'https://wa.me/15550123456?text=Hi%20ALKEN%20TECH%20SERVICES' },
-    { label: 'Email', value: 'hello@almentech.example', href: 'mailto:hello@almentech.example' },
-    { label: 'Phone', value: '+1 (555) 012-3456', href: 'tel:+15550123456' },
+    { label: 'WhatsApp', icon: 'chat', value: 'Fastest response — chat now', href: 'https://wa.me/15550123456?text=Hi%20ALKEN%20TECH%20SERVICES' },
+    { label: 'Email', icon: 'mail', value: 'hello@almentech.example', href: 'mailto:hello@almentech.example' },
+    { label: 'Phone', icon: 'phone', value: '+1 (555) 012-3456', href: 'tel:+15550123456' },
   ];
 
   return (
@@ -66,14 +67,31 @@ export default function Contact({ onNavigate }) {
         <p className="about-hero__sub">Questions about a build, a repair, or an order? Reach us on any channel below — we reply within one business day.</p>
       </section>
 
+      <div className="contact-layout">
       <section className="contact-grid" aria-label="Contact channels">
         {cards.map((c) => (
-          <a key={c.label} className="contact__card" href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel={c.href.startsWith('http') ? 'noopener' : undefined}>
-            <strong>{c.label}</strong><span>{c.value}</span>
+          <a
+            key={c.label}
+            className="contact__card"
+            href={c.href}
+            aria-label={`${c.label}: ${c.value}`}
+            target={c.href.startsWith('http') ? '_blank' : undefined}
+            rel={c.href.startsWith('http') ? 'noopener' : undefined}
+          >
+            <span className="contact__card-icon" aria-hidden="true">
+              <AnimatedIcon name={c.icon} size={28} color="#1BBBC5" />
+            </span>
+            <span>{c.value}</span>
           </a>
         ))}
-        <div className="contact__card">
-          <strong>Studio</strong><span>12 Porcelain Lane, New York, NY 10001</span>
+        <div className="contact__card" aria-label="Offline Store: 12 Porcelain Lane, New York, NY 10001">
+          <span className="contact__card-icon" aria-hidden="true">
+            <AnimatedIcon name="office" size={28} color="#1BBBC5" />
+          </span>
+          <span className="contact__card-copy">
+            <span className="contact__card-title">Offline Store</span>
+            <span>12 Porcelain Lane, New York, NY 10001</span>
+          </span>
         </div>
       </section>
 
@@ -115,6 +133,7 @@ export default function Contact({ onNavigate }) {
           </div>
         </form>
       </section>
+      </div>
     </main>
   );
 }
