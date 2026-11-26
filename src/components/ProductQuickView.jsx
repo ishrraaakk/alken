@@ -1,9 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CartState } from '../lib/cart';
-
-function formatPrice(n) {
-  return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });
-}
+import { formatPrice } from '../lib/format';
 
 export default function ProductQuickView({ product, isOpen, onClose, onViewCart }) {
   const titleId = useId();
@@ -49,14 +46,24 @@ export default function ProductQuickView({ product, isOpen, onClose, onViewCart 
   };
 
   return (
-    <div className="qv drawer is-open" role="dialog" aria-modal="true" aria-labelledby={titleId}>
-      <div className="drawer__scrim" onClick={onClose} />
-      <aside className="drawer__panel qv__panel">
-        <div className="drawer__header">
-          <h2 className="drawer__title" id={titleId}>Quick view</h2>
+    <div
+      className="visible pointer-events-auto fixed inset-0 z-[600]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
+    >
+      <div
+        className="absolute inset-0 bg-[rgba(26,26,30,0.42)] opacity-100"
+        onClick={onClose}
+      />
+      <aside className="absolute top-0 right-0 z-[1] flex h-dvh w-[min(420px,92vw)] translate-x-0 flex-col border-l border-divider-strong bg-porcelain max-sm:w-screen">
+        <div className="flex items-center justify-between border-b border-divider px-6 py-5">
+          <h2 className="text-base font-bold uppercase tracking-[0.08em]" id={titleId}>
+            Quick view
+          </h2>
           <button
             ref={closeRef}
-            className="drawer__close"
+            className="flex h-9 w-9 cursor-pointer items-center justify-center border-none bg-transparent p-0 text-xl text-charcoal transition-colors hover:text-accent"
             type="button"
             onClick={onClose}
             aria-label="Close quick view"
@@ -65,28 +72,44 @@ export default function ProductQuickView({ product, isOpen, onClose, onViewCart 
           </button>
         </div>
 
-        <div className="qv__body">
-          <div className="qv__media">
-            <img src={product.imageUrl} alt={product.title} loading="lazy" />
-            <span className="qv__category">{product.category}</span>
+        <div className="flex-1 overflow-y-auto px-6 py-5">
+          <div className="relative mb-4 flex aspect-square items-center justify-center overflow-hidden rounded-md border border-divider bg-porcelain-soft p-6">
+            <img
+              src={product.imageUrl}
+              alt={product.title}
+              loading="lazy"
+              className="h-full w-full object-contain"
+            />
+            <span className="absolute top-3 left-3 z-[2] rounded-full border border-divider bg-porcelain/85 px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-accent">
+              {product.category}
+            </span>
             {product.stock > 0 && product.stock <= 10 && (
-              <span className="product-card__badge product-card__badge--low">Low stock</span>
+              <span className="absolute top-3.5 right-3.5 z-[2] rounded-full border border-warn-text/45 bg-porcelain/90 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-warn-text">
+                Low stock
+              </span>
             )}
             {product.stock === 0 && (
-              <span className="product-card__badge product-card__badge--out">Sold out</span>
+              <span className="absolute top-3.5 right-3.5 z-[2] rounded-full border border-error/45 bg-porcelain/90 px-2.5 py-1 text-[0.68rem] font-bold uppercase tracking-[0.08em] text-error-text">
+                Sold out
+              </span>
             )}
           </div>
 
-          <p className="qv__sku">{product.id}</p>
-          <h3 className="qv__title">{product.title}</h3>
-          <p className="qv__price">{formatPrice(product.price)} <span>USD</span></p>
-          <p className="qv__desc">{product.description}</p>
-          <p className={`qv__stock ${product.stock === 0 ? 'qv__stock--out' : ''}`}>
+          <p className="m-0 mt-1 text-[0.7rem] uppercase tracking-[0.14em] text-charcoal-mute">{product.id}</p>
+          <h3 className="mt-2 text-xl font-bold leading-tight tracking-[-0.02em] text-charcoal">{product.title}</h3>
+          <p className="my-1 text-2xl font-bold text-charcoal">
+            {formatPrice(product.price)}{' '}
+            <span className="text-[0.78rem] font-medium tracking-[0.06em] text-charcoal-mute">BDT</span>
+          </p>
+          <p className="text-sm leading-relaxed text-charcoal-soft">{product.description}</p>
+          <p className={`text-sm font-medium ${product.stock === 0 ? 'text-error-text' : 'text-ok-text'}`}>
             {product.stock === 0 ? 'Out of stock' : `${product.stock} in stock`}
           </p>
 
-          <div className="qv__qty-row">
-            <span className="qv__qty-label" id="qv-qty-label">Quantity</span>
+          <div className="mt-4 flex items-center justify-between gap-4 border-t border-divider pt-4">
+            <span className="text-[0.72rem] font-bold uppercase tracking-[0.12em] text-charcoal-mute" id="qv-qty-label">
+              Quantity
+            </span>
             <div className="qty" role="group" aria-labelledby="qv-qty-label">
               <button
                 type="button"
@@ -109,7 +132,7 @@ export default function ProductQuickView({ product, isOpen, onClose, onViewCart 
           </div>
         </div>
 
-        <div className="qv__footer">
+        <div className="border-t border-divider-strong bg-surface px-6 py-5">
           {!added ? (
             <button
               type="button"
@@ -120,9 +143,11 @@ export default function ProductQuickView({ product, isOpen, onClose, onViewCart 
               {product.stock === 0 ? 'Out of Stock' : `Add ${qty} to Cart`}
             </button>
           ) : (
-            <div className="qv__confirm">
-              <p className="qv__confirm-text" role="status">Added to cart</p>
-              <div className="qv__confirm-actions">
+            <div className="flex flex-col gap-3">
+              <p className="m-0 font-semibold text-ok-text" role="status">
+                Added to cart
+              </p>
+              <div className="grid grid-cols-2 gap-2.5">
                 <button type="button" className="btn btn--ghost" onClick={onClose}>
                   Keep shopping
                 </button>

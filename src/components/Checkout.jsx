@@ -3,9 +3,9 @@ import { CartState } from '../lib/cart';
 import { AuthDB } from '../lib/auth';
 import { ProductDB } from '../lib/database';
 import AnimatedIcon from './AnimatedIcon';
+import { formatPrice } from '../lib/format';
 
 export default function Checkout({ isOpen, onClose }) {
-  const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });
   const [justPlaced, setJustPlaced] = useState(null);
   const [loading, setLoading] = useState(false);
 

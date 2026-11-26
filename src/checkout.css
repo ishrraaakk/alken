@@ -523,6 +523,22 @@
   justify-content: center;
   background: var(--color-surface);
   border-radius: 8px;
+  overflow: hidden;
+}
+
+.payment-option__icon--logo {
+  background: transparent;
+  border: none;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.payment-option__logo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: inherit;
 }
 
 .delivery-option__text,
@@ -1511,10 +1527,311 @@
 @media (prefers-reduced-motion: reduce) {
   .modal-overlay,
   .modal-container,
-  .modal-icon {
+  .modal-icon,
+  .mbpay-modal {
     animation: none !important;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ============================================================
+   MOBILE BANKING PAYMENT MODAL (bKash / Nagad)
+   ============================================================ */
+.mbpay-overlay {
+  align-items: flex-start;
+  padding-block: 1.5rem;
+}
+
+.mbpay-modal {
+  width: min(440px, 100%);
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  animation: modalSlideIn 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.mbpay-card {
+  background: var(--color-surface);
+  border: 1px solid rgba(27, 187, 197, 0.35);
+  border-radius: 14px;
+  padding: 1.15rem 1.1rem 1.25rem;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+}
+
+.mbpay-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-bottom: 0.35rem;
+  text-align: center;
+}
+
+.mbpay-card__head h2 {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.mbpay-card__sub {
+  margin: 0 0 0.9rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--color-charcoal-soft);
+  text-align: center;
+}
+
+.mbpay-steps {
+  margin: 0 0 0.85rem;
+  padding-left: 1.15rem;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  color: var(--color-charcoal-soft);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  font-style: italic;
+}
+
+.mbpay-steps li::marker {
+  font-style: normal;
+  color: var(--color-accent);
+}
+
+.mbpay-steps strong {
+  font-style: normal;
+  color: var(--color-charcoal);
+}
+
+.mbpay-note {
+  margin: 0 0 1.1rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+  background: rgba(245, 158, 11, 0.12);
+  color: #fbbf24;
+  font-size: 0.86rem;
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.mbpay-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  margin-bottom: 1.15rem;
+}
+
+.mbpay-meta__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.85rem 0.95rem;
+  border-radius: 10px;
+  background: rgba(18, 15, 23, 0.55);
+  border: 1px solid var(--color-divider);
+}
+
+.mbpay-meta__label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-charcoal-mute);
+  margin-bottom: 0.2rem;
+}
+
+.mbpay-meta__amount {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 800;
+  color: #22c55e !important;
+  letter-spacing: 0.01em;
+}
+
+.mbpay-meta__account {
+  display: block;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--color-charcoal);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.mbpay-meta__badge {
+  flex-shrink: 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(27, 187, 197, 0.18);
+  border: 1px solid rgba(27, 187, 197, 0.45);
+  color: var(--color-accent);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mbpay-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  padding: 0.45rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--color-divider-strong);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--color-charcoal-soft);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.mbpay-copy:hover {
+  border-color: var(--color-accent);
+  color: var(--color-charcoal);
+  background: rgba(27, 187, 197, 0.12);
+}
+
+.mbpay-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.mbpay-fields .field label {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.mbpay-fields input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.mbpay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.mbpay-actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.mbpay-confirm {
+  width: min(400px, 100%);
+  margin: auto;
+  padding: 1.75rem 1.35rem 1.35rem;
+  background: var(--color-surface);
+  border: 1px solid rgba(27, 187, 197, 0.35);
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+  animation: modalSlideIn 350ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.mbpay-confirm__icon {
+  width: 56px;
+  height: 56px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(27, 187, 197, 0.12);
+  border: 1px solid rgba(27, 187, 197, 0.3);
+}
+
+.mbpay-confirm__title {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: var(--tracking-display);
+  color: var(--color-charcoal);
+}
+
+.mbpay-confirm__sub {
+  margin: 0 0 1.35rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--color-charcoal-soft);
+}
+
+.mbpay-confirm__details {
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.35rem;
+  border-radius: 12px;
+  background: rgba(18, 15, 23, 0.55);
+  border: 1px solid var(--color-divider);
+  text-align: left;
+}
+
+.mbpay-confirm__row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.mbpay-confirm__label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-charcoal-mute);
+}
+
+.mbpay-confirm__value {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--color-charcoal);
+  word-break: break-all;
+}
+
+.mbpay-confirm__value--trx {
+  color: var(--color-accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 1rem;
+  letter-spacing: 0.03em;
+}
+
+.mbpay-confirm__divider {
+  height: 1px;
+  margin: 0.85rem 0;
+  background: var(--color-divider);
+}
+
+.mbpay-confirm__actions {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 0.65rem;
+}
+
+.mbpay-confirm__actions .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+@media (max-width: 480px) {
+  .mbpay-meta__row {
+    flex-wrap: wrap;
+  }
+
+  .mbpay-confirm__actions {
+    grid-template-columns: 1fr;
   }
 }
 

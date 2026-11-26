@@ -1,0 +1,180 @@
+/* ============================================================
+   Tailwind CSS v4 — project-wide utilities
+   Preflight is intentionally omitted; Alken already has a
+   custom reset in styles.css. Theme tokens mirror :root brand.
+   ============================================================ */
+
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+/* Scan the whole app for class names */
+@source "../../index.html";
+@source "../**/*.{js,jsx,ts,tsx,html}";
+
+@theme {
+  /* Brand colors → bg-porcelain, text-accent, border-divider, etc. */
+  --color-porcelain: #120f17;
+  --color-porcelain-soft: #1b1721;
+  --color-surface: #241f2b;
+  --color-divider: #342d3b;
+  --color-divider-strong: #3f3547;
+  --color-charcoal: #f5f2f7;
+  --color-charcoal-soft: #b9b0c0;
+  --color-charcoal-mute: #82788a;
+  --color-accent: #1bbbc5;
+  --color-accent-hover: #137e85;
+  --color-success: #22c55e;
+  --color-error: #ef4444;
+  --color-error-text: #fca5a5;
+  --color-warn-text: #fbbf24;
+  --color-info-text: #93c5fd;
+  --color-ok-text: #4ade80;
+
+  /* Typography */
+  --font-sans: "Plus Jakarta Sans", "Outfit", "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+
+  /* Radii used across Alken UI */
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
+
+  /* Layout */
+  --container-content: 1280px;
+  --container-page: 960px;
+  --spacing-gutter: clamp(1.25rem, 4vw, 3.5rem);
+  --spacing-section: clamp(3.5rem, 10vw, 8rem);
+  --text-h1: clamp(2rem, 4vw, 3.25rem);
+  --text-h2: clamp(1.5rem, 2.5vw, 2rem);
+}
+
+/* Shared UI primitives — Tailwind @apply so existing `.btn` usage keeps working */
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2.5 whitespace-nowrap rounded-sm border border-accent
+      px-7 py-3 text-sm font-semibold uppercase tracking-[0.08em]
+      transition-[background,color,transform,border-color] duration-150 ease-out;
+  }
+
+  .btn:active {
+    @apply translate-y-px;
+  }
+
+  .btn--primary {
+    @apply bg-accent text-porcelain border-accent;
+  }
+
+  .btn--primary:hover {
+    @apply bg-accent-hover border-accent-hover text-white;
+  }
+
+  .btn--ghost {
+    @apply border-divider-strong bg-transparent text-charcoal;
+  }
+
+  .btn--ghost:hover {
+    @apply border-accent bg-surface text-accent;
+  }
+
+  .btn--outline {
+    @apply border-error bg-transparent text-error;
+  }
+
+  .btn--outline:hover {
+    @apply bg-error border-error text-porcelain;
+  }
+
+  .btn--large {
+    @apply px-9 py-4 text-[0.9rem];
+  }
+
+  .btn--sm {
+    @apply min-h-11 shrink-0 rounded-full border-charcoal bg-charcoal px-[1.1rem] py-[0.7rem]
+      text-[0.78rem] font-bold tracking-[0.06em] uppercase;
+  }
+
+  .btn--sm.btn--primary {
+    @apply border-accent bg-accent text-porcelain;
+  }
+
+  .btn--sm.btn--primary:hover {
+    @apply border-accent-hover bg-accent-hover text-white;
+  }
+
+  .btn--sm.btn--ghost {
+    @apply border-divider-strong bg-transparent text-charcoal;
+  }
+
+  .btn--sm.btn--ghost:hover {
+    @apply border-accent bg-surface text-accent;
+  }
+
+  .brand {
+    @apply inline-flex items-center text-charcoal no-underline transition-opacity hover:opacity-75;
+  }
+
+  .brand__mark {
+    @apply inline-flex h-9 shrink-0 items-center justify-center rounded-md border border-accent
+      bg-accent/10 px-3.5 text-[0.78rem] font-bold tracking-[0.14em] text-accent;
+  }
+
+  .brand__name {
+    @apply ml-3 whitespace-nowrap text-[0.85rem] font-semibold uppercase tracking-[0.1em];
+  }
+
+  .field {
+    @apply mb-4 flex flex-col gap-1.5;
+  }
+
+  .field label {
+    @apply text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-charcoal-soft;
+  }
+
+  .field input,
+  .field textarea,
+  .field select {
+    @apply w-full min-h-12 rounded-[10px] border border-divider-strong bg-surface px-3.5 py-3 text-sm text-charcoal outline-none transition;
+  }
+
+  .field input:focus,
+  .field textarea:focus,
+  .field select:focus {
+    @apply border-accent shadow-[0_0_0_3px_rgba(27,187,197,0.18)];
+  }
+
+  .field__error {
+    @apply text-xs text-error-text;
+  }
+
+  .qty {
+    @apply inline-flex shrink-0 items-center overflow-hidden rounded-full border border-divider-strong;
+  }
+
+  .qty button {
+    @apply grid h-[30px] w-[30px] place-items-center bg-surface text-base text-charcoal transition-colors hover:bg-accent hover:text-porcelain;
+  }
+
+  .qty span {
+    @apply min-w-7 text-center text-[0.85rem] font-semibold;
+  }
+
+  .btn--checkout {
+    @apply flex w-full items-center justify-center gap-2.5 rounded-sm border border-accent bg-accent px-6 py-[1.05rem]
+      text-[0.85rem] font-bold uppercase tracking-[0.1em] text-porcelain transition hover:bg-accent-hover hover:text-white
+      disabled:cursor-not-allowed disabled:opacity-45;
+  }
+
+  .success__mark {
+    @apply inline-flex;
+  }
+}
+
+@layer base {
+  body.is-locked {
+    @apply overflow-hidden;
+  }
+}

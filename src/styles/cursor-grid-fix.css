@@ -55,12 +55,12 @@ html, body {
   overflow: visible !important;
 }
 
-/* Forms inside main must be clickable — pointer-events:none on grid must not leak */
+/* Forms inside main must be clickable — pointer-events:none on grid must not leak.
+   Do NOT force position/z-index here: that overrides Tailwind absolute pins
+   (e.g. product-card wishlist hearts). */
 main, main * { pointer-events: auto; }
 main select, main input, main textarea, main button, main a {
   pointer-events: auto !important;
-  position: relative;
-  z-index: 3;
 }
 
 /* #root { isolation: isolate; }  -- REMOVED: breaks sticky positioning for header, hero, sidebar */

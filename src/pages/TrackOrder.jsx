@@ -1,75 +1,8 @@
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState } from 'react';
 import AnimatedIcon from '../components/AnimatedIcon';
-
-// Demo Mock Data
-const MOCK_ORDERS = {
-  'CA-ABC123': {
-    id: 'CA-ABC123',
-    status: 'In Transit',
-    currentStep: 3, // 0: Placed, 1: Confirmed, 2: Processing, 3: Out for Delivery, 4: Delivered
-    estimatedDelivery: 'Nov 14, 2026',
-    carrier: 'DHL Express',
-    trackingNumber: 'DHL-8893021948',
-    shippingAddress: '128 Dhanmondi Lake Rd, Dhaka, Bangladesh',
-    items: [
-      {
-        name: 'Monolith 75 Mechanical Keyboard',
-        variant: 'Linear Switches / Tri-Mode',
-        qty: 1,
-        price: '$149.00',
-        img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=300&q=80',
-      },
-      {
-        name: 'Custom Keycap Set - Cyber Cyan',
-        variant: 'PBT Double-shot',
-        qty: 1,
-        price: '$45.00',
-        img: 'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-    timeline: [
-      { title: 'Order Placed', date: 'Nov 09, 2026 - 10:24 AM', completed: true },
-      { title: 'Payment Confirmed', date: 'Nov 09, 2026 - 10:26 AM', completed: true },
-      { title: 'Processing & Packed', date: 'Nov 10, 2026 - 02:15 PM', completed: true },
-      { title: 'Out for Delivery', date: 'Nov 11, 2026 - 08:30 AM', completed: true },
-      { title: 'Delivered', date: 'Estimated Nov 14, 2026', completed: false },
-    ],
-    subtotal: '$194.00',
-    shipping: '$10.00',
-    tax: '$15.00',
-    total: '$219.00',
-  },
-  'CA-GWF4M8': {
-    id: 'CA-GWF4M8',
-    status: 'Delivered',
-    currentStep: 4,
-    estimatedDelivery: 'Nov 10, 2026',
-    carrier: 'FedEx Overseas',
-    trackingNumber: 'FDX-99401284',
-    shippingAddress: '42 Agrabad C/A, Chittagong, Bangladesh',
-    items: [
-      {
-        name: 'RTX 4070 Ti Super 16GB',
-        variant: 'Triple Fan Thermal Design',
-        qty: 1,
-        price: '$849.00',
-        img: 'https://images.unsplash.com/photo-1591799264318-7e6ef8ddb7ea?auto=format&fit=crop&w=300&q=80',
-      },
-    ],
-    timeline: [
-      { title: 'Order Placed', date: 'Nov 05, 2026 - 04:12 PM', completed: true },
-      { title: 'Payment Confirmed', date: 'Nov 05, 2026 - 04:15 PM', completed: true },
-      { title: 'Processing & Packed', date: 'Nov 06, 2026 - 11:00 AM', completed: true },
-      { title: 'Out for Delivery', date: 'Nov 09, 2026 - 09:10 AM', completed: true },
-      { title: 'Delivered', date: 'Nov 10, 2026 - 03:45 PM', completed: true },
-    ],
-    subtotal: '$849.00',
-    shipping: 'FREE',
-    tax: '$42.45',
-    total: '$891.45',
-  },
-};
+import { formatPrice } from '../lib/format';
+import { AuthDB } from '../lib/auth';
+import { ProductDB } from '../lib/database';
 
 const STEPS = [
   'Placed',
@@ -79,10 +12,175 @@ const STEPS = [
   'Delivered',
 ];
 
+const MOCK_ORDERS = {
+  'CA-ABC123': {
+    id: 'CA-ABC123',
+    status: 'In Transit',
+    currentStep: 3,
+    estimatedDelivery: 'Nov 14, 2026',
+    carrier: 'Pathao Courier',
+    trackingNumber: 'ATH-8893021948',
+    shippingAddress: '128 Dhanmondi Lake Rd, Dhaka, Bangladesh',
+    items: [
+      {
+        name: 'Monolith 75 Mechanical Keyboard',
+        variant: 'Linear Switches / Tri-Mode',
+        qty: 1,
+        price: 149,
+        img: 'https://images.unsplash.com/photo-1587829741301-dc798b83add3?auto=format&fit=crop&w=300&q=80',
+      },
+      {
+        name: 'Custom Keycap Set - Cyber Cyan',
+        variant: 'PBT Double-shot',
+        qty: 1,
+        price: 45,
+        img: 'https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?auto=format&fit=crop&w=300&q=80',
+      },
+    ],
+    timeline: [
+      { title: 'Order Placed', date: 'Nov 09 · 10:24 AM', completed: true },
+      { title: 'Payment Confirmed', date: 'Nov 09 · 10:26 AM', completed: true },
+      { title: 'Processing & Packed', date: 'Nov 10 · 02:15 PM', completed: true },
+      { title: 'Out for Delivery', date: 'Nov 11 · 08:30 AM', completed: true },
+      { title: 'Delivered', date: 'Est. Nov 14', completed: false },
+    ],
+    subtotal: 194,
+    shipping: 80,
+    total: 274,
+  },
+  'CA-GWF4M8': {
+    id: 'CA-GWF4M8',
+    status: 'Delivered',
+    currentStep: 4,
+    estimatedDelivery: 'Nov 10, 2026',
+    carrier: 'Sundarban Courier',
+    trackingNumber: 'SUN-99401284',
+    shippingAddress: '42 Agrabad C/A, Chittagong, Bangladesh',
+    items: [
+      {
+        name: 'RTX 4070 Ti Super 16GB',
+        variant: 'Triple Fan Thermal Design',
+        qty: 1,
+        price: 849,
+        img: 'https://images.unsplash.com/photo-1591488328449-1d1ae441d47b?auto=format&fit=crop&w=300&q=80',
+      },
+    ],
+    timeline: [
+      { title: 'Order Placed', date: 'Nov 05 · 04:12 PM', completed: true },
+      { title: 'Payment Confirmed', date: 'Nov 05 · 04:15 PM', completed: true },
+      { title: 'Processing & Packed', date: 'Nov 06 · 11:00 AM', completed: true },
+      { title: 'Out for Delivery', date: 'Nov 09 · 09:10 AM', completed: true },
+      { title: 'Delivered', date: 'Nov 10 · 03:45 PM', completed: true },
+    ],
+    subtotal: 849,
+    shipping: 0,
+    total: 849,
+  },
+};
+
 const QUICK_DEMOS = [
   { id: 'CA-ABC123', label: 'In Transit' },
   { id: 'CA-GWF4M8', label: 'Delivered' },
 ];
+
+const STATUS_STEP = {
+  Processing: 2,
+  Confirmed: 1,
+  'Ready for Dispatch': 3,
+  Shipped: 3,
+  'Out for Delivery': 3,
+  'In Transit': 3,
+  Delivered: 4,
+  Cancelled: -1,
+  'On Hold': 2,
+};
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  try {
+    return new Date(iso).toLocaleDateString('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric',
+    });
+  } catch {
+    return '—';
+  }
+}
+
+function buildTimeline(currentStep, placedAt) {
+  const placed = formatDate(placedAt);
+  return STEPS.map((title, idx) => ({
+    title,
+    date: idx <= currentStep ? (idx === 0 ? placed : 'Updated') : 'Pending',
+    completed: idx <= currentStep,
+  }));
+}
+
+function normalizeStoredOrder(order) {
+  const currentStep = STATUS_STEP[order.status] ?? 2;
+  const items = (order.items || []).map((item) => {
+    const product = ProductDB.getById?.(item.id);
+    return {
+      name: item.title || product?.title || item.id,
+      variant: item.variant || product?.brand || 'Standard',
+      qty: item.qty || 1,
+      price: item.price ?? product?.price ?? 0,
+      img: item.imageUrl || product?.imageUrl || '',
+    };
+  });
+
+  const shippingAddress = order.shipping
+    ? [order.shipping.address, order.shipping.city, order.shipping.country]
+        .filter(Boolean)
+        .join(', ') || 'Customer designated address'
+    : 'Customer designated address';
+
+  return {
+    id: order.orderId,
+    status: order.status || 'Processing',
+    currentStep: Math.max(0, currentStep),
+    estimatedDelivery: formatDate(order.placedAt),
+    carrier: 'Alken Delivery',
+    trackingNumber: order.orderId,
+    shippingAddress,
+    items,
+    timeline: buildTimeline(Math.max(0, currentStep), order.placedAt),
+    subtotal: order.subtotal ?? 0,
+    shipping: typeof order.shipping === 'number' ? order.shipping : (order.shippingCost ?? 0),
+    total: order.total ?? 0,
+  };
+}
+
+function findStoredOrder(orderId) {
+  try {
+    if (AuthDB.isAuthed?.()) {
+      const mine = AuthDB.myOrders?.() || [];
+      const found = mine.find((o) => o.orderId?.toUpperCase() === orderId);
+      if (found) return normalizeStoredOrder(found);
+    }
+  } catch {
+    /* ignore */
+  }
+
+  try {
+    const stored = localStorage.getItem('alken_orders');
+    if (stored) {
+      const orders = JSON.parse(stored);
+      const found = Array.isArray(orders)
+        ? orders.find((o) => o.orderId?.toUpperCase() === orderId)
+        : null;
+      if (found) return normalizeStoredOrder(found);
+    }
+  } catch {
+    /* ignore */
+  }
+
+  return null;
+}
+
+const fieldInput =
+  'box-border min-h-12 w-full rounded-[10px] border border-divider-strong bg-porcelain! px-[0.95rem] py-3 text-[0.9rem] text-charcoal! outline-none transition-[border-color,box-shadow] placeholder:text-charcoal-mute! focus:border-accent focus:shadow-[0_0_0_3px_rgba(27,187,197,0.18)]';
 
 export default function TrackOrderPage({ onNavigate }) {
   const [orderIdInput, setOrderIdInput] = useState('');
@@ -91,11 +189,10 @@ export default function TrackOrderPage({ onNavigate }) {
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [toast, setToast] = useState(null);
-  const [focusedField, setFocusedField] = useState(null);
 
   const showToast = (msg) => {
     setToast(msg);
-    setTimeout(() => setToast(null), 3000);
+    window.setTimeout(() => setToast(null), 2800);
   };
 
   const handleSearch = (e, targetId) => {
@@ -104,531 +201,335 @@ export default function TrackOrderPage({ onNavigate }) {
 
     if (!queryId) {
       setErrorMsg('Please enter a valid Order ID');
+      setActiveOrder(null);
       return;
     }
 
     setErrorMsg('');
     setIsLoading(true);
+    if (targetId) setOrderIdInput(targetId);
 
-    setTimeout(() => {
+    window.setTimeout(() => {
       setIsLoading(false);
-      const found = MOCK_ORDERS[queryId];
+      const found =
+        MOCK_ORDERS[queryId] ||
+        findStoredOrder(queryId);
 
       if (found) {
         setActiveOrder(found);
-      } else {
-        // Fallback dynamic generator for unrecognized IDs
-        setActiveOrder({
-          id: queryId,
-          status: 'Processing',
-          currentStep: 2,
-          estimatedDelivery: 'Nov 16, 2026',
-          carrier: 'Standard Express',
-          trackingNumber: `EXP-${Math.floor(100000 + Math.random() * 900000)}`,
-          shippingAddress: 'Customer Designated Address',
-          items: [
-            {
-              name: 'Custom Order Item',
-              variant: 'Standard Package',
-              qty: 1,
-              price: '$99.00',
-              img: 'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=300&q=80',
-            },
-          ],
-          timeline: [
-            { title: 'Order Placed', date: 'Nov 11, 2026', completed: true },
-            { title: 'Payment Confirmed', date: 'Nov 11, 2026', completed: true },
-            { title: 'Processing & Packed', date: 'Nov 12, 2026', completed: true },
-            { title: 'Out for Delivery', date: 'Pending', completed: false },
-            { title: 'Delivered', date: 'Pending', completed: false },
-          ],
-          subtotal: '$99.00',
-          shipping: '$5.00',
-          tax: '$8.00',
-          total: '$112.00',
-        });
+        return;
       }
-    }, 600);
+
+      setActiveOrder({
+        id: queryId,
+        status: 'Processing',
+        currentStep: 2,
+        estimatedDelivery: 'Within 3–5 days',
+        carrier: 'Standard Express',
+        trackingNumber: `EXP-${Math.floor(100000 + Math.random() * 900000)}`,
+        shippingAddress: 'Customer designated address',
+        items: [
+          {
+            name: 'Order item',
+            variant: 'Standard package',
+            qty: 1,
+            price: 99,
+            img: 'https://images.unsplash.com/photo-1526738549149-8e07eca6c147?auto=format&fit=crop&w=300&q=80',
+          },
+        ],
+        timeline: [
+          { title: 'Order Placed', date: 'Confirmed', completed: true },
+          { title: 'Payment Confirmed', date: 'Confirmed', completed: true },
+          { title: 'Processing & Packed', date: 'In progress', completed: true },
+          { title: 'Out for Delivery', date: 'Pending', completed: false },
+          { title: 'Delivered', date: 'Pending', completed: false },
+        ],
+        subtotal: 99,
+        shipping: 80,
+        total: 179,
+      });
+    }, 450);
   };
 
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text);
-    showToast('Tracking number copied!');
+  const copyToClipboard = async (text) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast('Tracking number copied');
+    } catch {
+      showToast('Could not copy');
+    }
   };
 
   return (
-    <div className="min-h-screen bg-[#120F17] text-[#F3F0F5] font-sans relative overflow-x-hidden">
-      {/* Background Grid Pattern + Vignette - Subtle */}
-      <div className="fixed inset-0 z-0 pointer-events-none" style={{
-        backgroundImage: `
-          radial-gradient(ellipse 80% 50% at 50% 0%, rgba(27,187,197,0.015) 0%, transparent 70%),
-          linear-gradient(rgba(27,187,197,0.008) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(27,187,197,0.008) 1px, transparent 1px)
-        `,
-        backgroundSize: '100% 100%, 60px 60px, 60px 60px',
-        opacity: 0.3,
-      }} />
-
-      {/* Toast Notification */}
-      <AnimatePresence>
-        {toast && (
-          <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
-            className="fixed bottom-6 right-6 z-50 bg-[#1BBBC5] text-[#120F17] font-semibold px-5 py-3 rounded-xl shadow-[0_0_30px_rgba(27,187,197,0.4)]"
-            style={{ boxShadow: '0 10px 40px rgba(27,187,197,0.3), 0 0 30px rgba(27,187,197,0.4)' }}
-          >
-            {toast}
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Navigation Header - Sticky Top Bar */}
-      <header className="relative z-40 border-b border-[#342E3A] bg-[#120F17]/90 backdrop-blur-md sticky top-0">
-        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <span className="bg-[#1BBBC5]/10 border border-[#1BBBC5] text-[#1BBBC5] text-xs font-bold px-2.5 py-0.5 rounded tracking-wider">
-              ALKEN
-            </span>
-            <span className="text-sm font-bold tracking-widest text-[#F3F0F5] uppercase">
-              TECH SERVICES
-            </span>
-          </div>
-
-          <nav className="hidden md:flex items-center gap-8 text-xs font-medium uppercase tracking-wider text-[#F3F0F5]/70">
-            <a href="#home" className="hover:text-[#1BBBC5] transition-colors duration-200">HOME</a>
-            <a href="#shop" className="hover:text-[#1BBBC5] transition-colors duration-200">SHOP</a>
-            <a href="#repair-services" className="hover:text-[#1BBBC5] transition-colors duration-200">REPAIR SERVICES</a>
-            <a href="#about" className="hover:text-[#1BBBC5] transition-colors duration-200">ABOUT US</a>
-            <a href="#contact" className="hover:text-[#1BBBC5] transition-colors duration-200">CONTACT</a>
-          </nav>
+    <div className="box-border mx-auto w-full max-w-[960px] px-gutter pb-16 pt-10 text-charcoal" role="main">
+      {toast && (
+        <div
+          className="fixed bottom-5 right-5 z-[1300] rounded-[10px] bg-accent px-[1.1rem] py-3 text-[0.85rem] font-bold text-porcelain shadow-[0_12px_30px_rgba(27,187,197,0.35)]"
+          role="status"
+        >
+          {toast}
         </div>
+      )}
+
+      <header className="mx-auto mb-8 max-w-xl text-center">
+        <span className="mb-3 inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-[0.3rem] text-[0.7rem] font-bold uppercase tracking-[0.14em] text-accent">
+          Real-time logistics
+        </span>
+        <h1 className="mb-[0.55rem] text-[clamp(1.75rem,4vw,2.35rem)] font-extrabold leading-[1.15] text-charcoal">
+          Track Your Order
+        </h1>
+        <p className="m-0 text-[0.95rem] leading-relaxed text-charcoal-soft">
+          Stay updated on your shipment from confirmation to delivery.
+        </p>
       </header>
 
-      {/* Main Content */}
-      <main className="relative z-10 max-w-5xl mx-auto px-6 py-12">
-        {/* Hero Section & Lookup Card */}
-        <div className="text-center max-w-xl mx-auto mb-10 space-y-3">
-          <motion.span
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1 }}
-            className="text-[#1BBBC5] text-xs font-bold tracking-widest uppercase bg-[#1BBBC5]/10 px-3 py-1 rounded-full border border-[#1BBBC5]/20 inline-block"
-          >
-            REAL-TIME LOGISTICS
-          </motion.span>
-          <motion.h1
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.2 }}
-            className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#F3F0F5]"
-          >
-            Track Your Order
-          </motion.h1>
-          <motion.p
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.3 }}
-            className="text-xs md:text-sm text-[#F3F0F5]/60"
-          >
-            Stay updated on your shipment from confirmation to delivery.
-          </motion.p>
-        </div>
-
-        {/* Form Container */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.4 }}
-          className="bg-[#211D27] border border-[#342E3A] rounded-2xl p-6 md:p-8 shadow-2xl relative overflow-hidden mb-10"
-          style={{ boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5), 0 0 0 1px rgba(52,46,58,1), 0 0 20px rgba(27,187,197,0.08)' }}
+      <section
+        className="relative mb-7 overflow-hidden rounded-[14px] border border-divider-strong bg-surface p-5 shadow-[0_18px_40px_-20px_rgba(0,0,0,0.45)] before:pointer-events-none before:absolute before:-top-12 before:-right-8 before:h-40 before:w-40 before:rounded-full before:bg-accent/8 before:blur-[28px]"
+        aria-label="Order lookup"
+      >
+        <form
+          className="relative grid grid-cols-1 items-end gap-4 min-[720px]:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] min-[720px]:gap-[0.85rem]"
+          onSubmit={(e) => handleSearch(e)}
         >
-          <div className="absolute top-0 right-0 w-32 h-32 bg-[#1BBBC5]/5 rounded-full blur-3xl pointer-events-none" />
+          <div className="flex min-w-0 flex-col gap-[0.4rem]">
+            <label htmlFor="track-order-id" className="text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-charcoal-soft">
+              Order ID
+              <span className="ml-[0.15rem] text-accent" aria-hidden="true">*</span>
+            </label>
+            <input
+              id="track-order-id"
+              type="text"
+              className={fieldInput}
+              placeholder="e.g. CA-ABC123"
+              value={orderIdInput}
+              onChange={(e) => setOrderIdInput(e.target.value)}
+              autoComplete="off"
+              required
+            />
+          </div>
 
-          <form onSubmit={(e) => handleSearch(e)} className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-            {/* Order ID Field */}
-            <div className="md:col-span-5 space-y-1.5">
-              <label className="text-xs font-semibold text-[#F3F0F5]/80 uppercase tracking-wider flex items-center gap-1">
-                Order ID
-                <span className="text-[#1BBBC5]">*</span>
-              </label>
-              <input
-                type="text"
-                placeholder="e.g. CA-ABC123"
-                value={orderIdInput}
-                onChange={(e) => setOrderIdInput(e.target.value)}
-                onFocus={() => setFocusedField('orderId')}
-                onBlur={() => setFocusedField(null)}
-                className="w-full bg-[#120F17] border transition-all duration-200 text-[#F3F0F5] placeholder-[#F3F0F5]/30 px-4 py-3 rounded-xl text-sm outline-none focus:ring-1"
-                style={{
-                  borderColor: focusedField === 'orderId' ? '#1BBBC5' : '#342E3A',
-                  boxShadow: focusedField === 'orderId' ? '0 0 0 2px rgba(27,187,197,0.2), 0 0 20px rgba(27,187,197,0.15)' : 'none',
-                }}
-              />
-            </div>
+          <div className="flex min-w-0 flex-col gap-[0.4rem]">
+            <label htmlFor="track-phone" className="text-[0.72rem] font-semibold uppercase tracking-[0.08em] text-charcoal-soft">
+              Phone Number
+              <span className="ml-[0.35rem] font-medium normal-case tracking-wide text-charcoal-mute">(Optional)</span>
+            </label>
+            <input
+              id="track-phone"
+              type="tel"
+              className={fieldInput}
+              placeholder="+880 1XXX XXXXXX"
+              value={phoneInput}
+              onChange={(e) => setPhoneInput(e.target.value)}
+              autoComplete="tel"
+            />
+          </div>
 
-            {/* Phone Number Field */}
-            <div className="md:col-span-4 space-y-1.5">
-              <label className="text-xs font-semibold text-[#F3F0F5]/80 uppercase tracking-wider flex items-center gap-1">
-                Phone Number
-                <span className="text-[#F3F0F5]/40">(Optional)</span>
-              </label>
-              <input
-                type="text"
-                placeholder="+880 1XXX XXXXXX"
-                value={phoneInput}
-                onChange={(e) => setPhoneInput(e.target.value)}
-                onFocus={() => setFocusedField('phone')}
-                onBlur={() => setFocusedField(null)}
-                className="w-full bg-[#120F17] border transition-all duration-200 text-[#F3F0F5] placeholder-[#F3F0F5]/30 px-4 py-3 rounded-xl text-sm outline-none focus:ring-1"
-                style={{
-                  borderColor: focusedField === 'phone' ? '#1BBBC5' : '#342E3A',
-                  boxShadow: focusedField === 'phone' ? '0 0 0 2px rgba(27,187,197,0.2), 0 0 20px rgba(27,187,197,0.15)' : 'none',
-                }}
-              />
-            </div>
-
-            {/* Track Order Button */}
-            <div className="md:col-span-3">
-              <motion.button
-                type="submit"
-                disabled={isLoading}
-                whileTap={{ scale: 0.98 }}
-                className="w-full bg-[#1BBBC5] hover:bg-[#18a6af] active:bg-[#14999f] text-[#120F17] font-bold py-3 px-6 rounded-xl text-sm transition-all duration-200 flex items-center justify-center gap-2"
-                style={{
-                  boxShadow: '0 0 15px rgba(27,187,197,0.3), 0 4px 12px rgba(27,187,197,0.2)',
-                  transform: isLoading ? 'scale(0.98)' : 'none',
-                }}
-              >
-                {isLoading ? (
-                  <motion.span className="flex items-center gap-2" animate={{ opacity: [1, 0.5, 1] }} transition={{ duration: 1, repeat: Infinity }}>
-                    <svg className="w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
-                    </svg>
-                    Searching...
-                  </motion.span>
-                ) : (
-                  <>
-                    <span>Track Order</span>
-                    <AnimatedIcon name="arrow" size={16} />
-                  </>
-                )}
-              </motion.button>
-            </div>
-          </form>
-
-          {errorMsg && (
-            <motion.p
-              initial={{ opacity: 0, y: -10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="text-red-400 text-xs mt-3"
-            >
-              {errorMsg}
-            </motion.p>
-          )}
-
-          {/* Quick Demo Bar */}
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, delay: 0.5 }}
-            className="mt-6 pt-4 border-t border-[#342E3A]/60 flex flex-wrap items-center gap-2 text-xs text-[#F3F0F5]/50"
+          <button
+            type="submit"
+            className="btn btn--primary box-border h-12 min-h-12 w-full justify-center whitespace-nowrap py-0 min-[720px]:w-auto min-[720px]:min-w-[9.5rem]"
+            disabled={isLoading}
           >
-            <span className="mr-1">Try Quick Demos:</span>
-            {QUICK_DEMOS.map((demo) => (
-              <motion.button
-                key={demo.id}
-                type="button"
-                onClick={() => { setOrderIdInput(demo.id); handleSearch(undefined, demo.id); }}
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.98 }}
-                className="bg-[#120F17] border transition-all duration-200 text-[#1BBBC5] px-3 py-1.5 rounded-lg whitespace-nowrap hover:border-[#1BBBC5] hover:bg-[#1BBBC5]/10"
-                style={{
-                  borderColor: '#342E3A',
-                }}
-              >
-                {demo.id} - {demo.label}
-              </motion.button>
-            ))}
-          </motion.div>
-        </motion.div>
+            {isLoading ? 'Searching…' : (
+              <>
+                Track Order
+                <AnimatedIcon name="arrow" size={16} />
+              </>
+            )}
+          </button>
+        </form>
 
-        {/* Tracking Results Section */}
-        <AnimatePresence mode="wait">
-          {activeOrder && (
-            <motion.div
-              key={activeOrder.id}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -20 }}
-              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-              className="space-y-8"
+        {errorMsg && <p className="mt-[0.85rem] text-[0.82rem] text-error-text">{errorMsg}</p>}
+
+        <div className="relative mt-[1.1rem] flex flex-wrap items-center gap-2 border-t border-divider pt-4 text-[0.78rem] text-charcoal-mute">
+          <span>Try quick demos:</span>
+          {QUICK_DEMOS.map((demo) => (
+            <button
+              key={demo.id}
+              type="button"
+              className="inline-flex cursor-pointer items-center gap-[0.35rem] rounded-lg border border-divider-strong bg-porcelain px-[0.7rem] py-[0.4rem] text-[0.75rem] font-semibold text-accent transition-[border-color,background,color] duration-[160ms] hover:border-accent hover:bg-accent/10 hover:text-charcoal"
+              onClick={() => handleSearch(undefined, demo.id)}
             >
-              {/* Overview Header Bar */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.3, delay: 0.1 }}
-                className="bg-[#211D27] border border-[#342E3A] rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4"
-                style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.4)' }}
-              >
-                <div>
-                  <div className="flex items-center gap-3 mb-1 flex-wrap">
-                    <motion.h2
-                      initial={{ opacity: 0, x: -20 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      className="text-xl font-bold font-mono text-[#F3F0F5]"
-                    >
-                      {activeOrder.id}
-                    </motion.h2>
-                    <motion.span
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="bg-[#1BBBC5]/10 border border-[#1BBBC5] text-[#1BBBC5] text-xs px-3 py-0.5 rounded-full font-semibold whitespace-nowrap"
-                    >
-                      {activeOrder.status}
-                    </motion.span>
-                  </div>
-                  <motion.p
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="text-xs text-[#F3F0F5]/60"
+              {demo.id} — {demo.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {activeOrder && (
+        <div className="flex flex-col gap-[1.15rem]">
+          <section className="box-border rounded-[14px] border border-divider-strong bg-surface p-5 min-[640px]:flex min-[640px]:flex-row min-[640px]:items-center min-[640px]:justify-between min-[640px]:gap-4">
+            <div className="min-w-0">
+              <div className="mb-[0.4rem] flex flex-wrap items-center gap-x-[0.7rem] gap-y-[0.55rem]">
+                <h2 className="m-0 font-mono text-[1.2rem] font-bold tracking-wide text-charcoal">{activeOrder.id}</h2>
+                <span
+                  className={`inline-flex items-center rounded-full border px-[0.65rem] py-1 text-[0.72rem] font-bold uppercase tracking-wide ${
+                    activeOrder.status === 'Delivered'
+                      ? 'border-success/45 bg-success/12 text-ok-text'
+                      : 'border-accent/40 bg-accent/12 text-accent'
+                  }`}
+                >
+                  {activeOrder.status}
+                </span>
+              </div>
+              <p className="m-0 text-[0.85rem] leading-snug text-charcoal-soft">
+                Carrier: <strong className="font-semibold text-charcoal">{activeOrder.carrier}</strong>{' '}
+                <button
+                  type="button"
+                  className="ml-[0.15rem] cursor-pointer border-none bg-transparent p-0 font-mono text-[0.82rem] text-accent underline underline-offset-2 hover:text-charcoal"
+                  onClick={() => copyToClipboard(activeOrder.trackingNumber)}
+                >
+                  {activeOrder.trackingNumber}
+                </button>
+              </p>
+            </div>
+            <div className="text-left min-[640px]:shrink-0 min-[640px]:text-right">
+              <span className="mb-[0.2rem] block text-[0.7rem] font-semibold uppercase tracking-widest text-charcoal-mute">
+                Estimated delivery
+              </span>
+              <p className="m-0 text-[1.1rem] font-bold text-accent">{activeOrder.estimatedDelivery}</p>
+            </div>
+          </section>
+
+          <section className="box-border rounded-[14px] border border-divider-strong bg-surface p-5" aria-label="Shipment progress">
+            <h3 className="mb-[1.15rem] text-[0.75rem] font-bold uppercase tracking-[0.12em] text-charcoal-soft">
+              Shipment Progress
+            </h3>
+            <div className="relative flex justify-between gap-[0.35rem] overflow-x-auto pb-1 [-webkit-overflow-scrolling:touch]">
+              {STEPS.map((step, idx) => {
+                const isDone = idx < activeOrder.currentStep || (
+                  activeOrder.currentStep === STEPS.length - 1 && idx <= activeOrder.currentStep
+                );
+                const isCurrent = idx === activeOrder.currentStep && activeOrder.currentStep < STEPS.length - 1;
+
+                return (
+                  <div
+                    key={step}
+                    className={`relative flex min-w-[4.5rem] flex-1 flex-col items-center gap-2 text-center ${
+                      isDone ? '' : isCurrent ? '' : ''
+                    }`}
                   >
-                    Carrier:{' '}
-                    <span className="text-[#F3F0F5] font-medium">{activeOrder.carrier}</span>{' '}
-                    (<motion.span
-                      className="font-mono text-[#F3F0F5]/80 cursor-pointer hover:text-[#1BBBC5] transition-colors"
-                      onClick={() => copyToClipboard(activeOrder.trackingNumber)}
-                      style={{ userSelect: 'all' }}
-                    >
-                      {activeOrder.trackingNumber}
-                    </motion.span>)
-                  </motion.p>
-                </div>
-
-                <motion.div
-                  initial={{ opacity: 0, y: 20 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                  className="text-left md:text-right"
-                >
-                  <p className="text-xs text-[#F3F0F5]/60 uppercase tracking-wider">Estimated Delivery</p>
-                  <p className="text-lg font-bold text-[#1BBBC5]">{activeOrder.estimatedDelivery}</p>
-                </motion.div>
-              </motion.div>
-
-              {/* Visual Milestone Stepper */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 }}
-                className="bg-[#211D27] border border-[#342E3A] rounded-2xl p-6 md:p-8"
-                style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.4)' }}
-              >
-                <motion.h3
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  className="text-sm font-bold uppercase tracking-wider text-[#F3F0F5]/80 mb-8"
-                >
-                  Shipment Progress
-                </motion.h3>
-
-                {/* Progress Line & Steps */}
-                <div className="relative mb-10">
-                  {/* Background Track */}
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{ width: '100%' }}
-                    transition={{ duration: 0.8, delay: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-1/2 left-0 right-0 h-1 bg-[#342E3A] -translate-y-1/2 z-0"
-                  />
-
-                  {/* Animated Progress Fill */}
-                  <motion.div
-                    initial={{ width: 0 }}
-                    animate={{
-                      width: `${(activeOrder.currentStep / (STEPS.length - 1)) * 100}%`
-                    }}
-                    transition={{ duration: 0.8, delay: 0.5, ease: [0.22, 1, 0.36, 1] }}
-                    className="absolute top-1/2 left-0 h-1 bg-[#1BBBC5] -translate-y-1/2 z-0"
-                    style={{
-                      boxShadow: '0 0 10px #1BBBC5, 0 0 20px rgba(27,187,197,0.5)',
-                    }}
-                  />
-
-                  {/* Step Nodes */}
-                  <div className="relative z-10 flex justify-between">
-                    {STEPS.map((step, idx) => {
-                      const isPassed = idx <= activeOrder.currentStep;
-                      const isCurrent = idx === activeOrder.currentStep && activeOrder.currentStep < STEPS.length - 1;
-                      const isCompleted = idx < activeOrder.currentStep;
-
-                      return (
-                        <motion.div
-                          key={idx}
-                          initial={{ opacity: 0, y: 20 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          transition={{ delay: 0.3 + idx * 0.1, duration: 0.3 }}
-                          className="flex flex-col items-center"
-                        >
-                          <motion.div
-                            whileHover={{ scale: 1.15 }}
-                            whileTap={{ scale: 0.9 }}
-                            className={`w-8 h-8 rounded-full flex items-center justify-center border-2 transition-all duration-300 ${
-                              isPassed
-                                ? 'bg-[#1BBBC5] border-[#1BBBC5] text-[#120F17]'
-                                : 'bg-[#120F17] border-[#342E3A] text-[#F3F0F5]/30'
-                            }`}
-                            style={{
-                              boxShadow: isPassed
-                                ? '0 0 12px rgba(27,187,197,0.8), 0 0 24px rgba(27,187,197,0.4), 0 4px 12px rgba(27,187,197,0.3)'
-                                : 'none',
-                              transform: isCurrent ? 'scale(1.05)' : 'scale(1)',
-                            }}
-                          >
-                            {isCompleted ? (
-                              <AnimatedIcon name="check" size={20} color="currentColor" />
-                            ) : isCurrent ? (
-                              <motion.div
-                                animate={{ scale: [1, 1.2, 1] }}
-                                transition={{ duration: 1.5, repeat: Infinity }}
-                                className="w-2 h-2 rounded-full bg-[#120F17]"
-                              />
-                            ) : (
-                              <span className="text-xs font-bold">{idx + 1}</span>
-                            )}
-                          </motion.div>
-                          <motion.span
-                            className={`text-[11px] font-semibold mt-3 text-center ${isPassed ? 'text-[#F3F0F5]' : 'text-[#F3F0F5]/40'}`}
-                          >
-                            {step}
-                          </motion.span>
-                          <span className="text-[10px] text-[#F3F0F5]/40 mt-0.5 hidden sm:block">
-                            {activeOrder.timeline[idx]?.date}
-                          </span>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Order Items & Breakdown Grid */}
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
-                className="grid grid-cols-1 md:grid-cols-12 gap-6"
-              >
-                {/* Items Card */}
-                <motion.div
-                  className="md:col-span-7 bg-[#211D27] border border-[#342E3A] rounded-2xl p-6"
-                  style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.4)' }}
-                >
-                  <motion.h3
-                    initial={{ opacity: 0, x: -20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="text-sm font-bold uppercase tracking-wider text-[#F3F0F5]/80 mb-4"
-                  >
-                    Items in Package
-                  </motion.h3>
-                  <div className="divide-y divide-[#342E3A]/60">
-                    {activeOrder.items.map((item, i) => (
-                      <motion.div
-                        key={i}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        transition={{ delay: 0.3 + i * 0.1 }}
-                        className="py-4 flex items-center gap-4 first:pt-0 last:pb-0"
+                    <div className="relative flex h-[34px] w-full items-center">
+                      <span
+                        className={`relative z-[1] mx-auto flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full border-2 text-[0.72rem] font-bold ${
+                          isDone
+                            ? 'border-accent bg-accent text-porcelain'
+                            : isCurrent
+                              ? 'border-accent text-accent shadow-[0_0_0_4px_rgba(27,187,197,0.16)]'
+                              : 'border-divider-strong bg-porcelain text-charcoal-mute'
+                        }`}
+                        aria-hidden="true"
                       >
-                        <motion.div
-                          whileHover={{ scale: 1.05 }}
-                          className="relative w-14 h-14 flex-shrink-0"
-                        >
-                          <img
-                            src={item.img}
-                            alt={item.name}
-                            className="w-full h-full object-cover rounded-lg border border-[#342E3A]"
-                          />
-                        </motion.div>
-                        <div className="flex-1 min-w-0">
-                          <h4 className="text-sm font-semibold text-[#F3F0F5] truncate">{item.name}</h4>
-                          <p className="text-xs text-[#F3F0F5]/50 truncate">{item.variant}</p>
-                          <motion.p
-                            initial={{ opacity: 0, x: -10 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            className="text-xs text-[#1BBBC5] font-medium mt-1"
-                          >
-                            Qty: {item.qty}
-                          </motion.p>
-                        </div>
-                        <motion.span
-                          initial={{ opacity: 0, x: 20 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          className="font-semibold text-sm text-[#F3F0F5] whitespace-nowrap"
-                        >
-                          {item.price}
-                        </motion.span>
-                      </motion.div>
-                    ))}
+                        {isDone ? (
+                          <AnimatedIcon name="check" size={16} color="#120F17" />
+                        ) : (
+                          idx + 1
+                        )}
+                      </span>
+                      {idx < STEPS.length - 1 && (
+                        <span
+                          className={`absolute top-1/2 right-[calc(-50%+17px)] left-[calc(50%+17px)] z-0 h-0.5 -translate-y-1/2 rounded-sm ${
+                            isDone ? 'bg-accent' : 'bg-divider'
+                          }`}
+                          aria-hidden="true"
+                        />
+                      )}
+                    </div>
+                    <span
+                      className={`px-[0.15rem] text-[0.72rem] font-semibold leading-snug ${
+                        isDone || isCurrent ? 'text-charcoal' : 'text-charcoal-mute'
+                      }`}
+                    >
+                      {step}
+                    </span>
+                    <span className="max-w-[9ch] text-[0.65rem] leading-snug text-charcoal-mute">
+                      {activeOrder.timeline[idx]?.date}
+                    </span>
                   </div>
-                </motion.div>
+                );
+              })}
+            </div>
+          </section>
 
-                {/* Summary Breakdown */}
-                <motion.div
-                  className="md:col-span-5 bg-[#211D27] border border-[#342E3A] rounded-2xl p-6 space-y-4"
-                  style={{ boxShadow: '0 10px 30px -10px rgba(0,0,0,0.4)' }}
+          <div className="grid grid-cols-1 gap-[1.15rem] min-[720px]:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+            <section className="box-border rounded-[14px] border border-divider-strong bg-surface p-5">
+              <h3 className="mb-[1.15rem] text-[0.75rem] font-bold uppercase tracking-[0.12em] text-charcoal-soft">
+                Items in Package
+              </h3>
+              <div className="flex flex-col">
+                {activeOrder.items.map((item, i) => (
+                  <article
+                    key={`${item.name}-${i}`}
+                    className="grid grid-cols-[56px_minmax(0,1fr)_auto] items-center gap-[0.85rem] border-b border-divider py-[0.9rem] first:pt-0 last:border-b-0 last:pb-0"
+                  >
+                    {item.img ? (
+                      <img
+                        className="h-14 w-14 rounded-lg border border-divider bg-porcelain object-cover"
+                        src={item.img}
+                        alt=""
+                      />
+                    ) : (
+                      <div className="h-14 w-14 rounded-lg border border-divider bg-porcelain" aria-hidden="true" />
+                    )}
+                    <div>
+                      <h4 className="m-0 mb-[0.15rem] truncate text-[0.9rem] font-semibold text-charcoal">{item.name}</h4>
+                      <p className="m-0 text-[0.78rem] text-charcoal-mute">{item.variant}</p>
+                      <p className="m-0 mt-1 text-[0.75rem] font-semibold text-accent">Qty: {item.qty}</p>
+                    </div>
+                    <span className="whitespace-nowrap text-[0.9rem] font-bold text-charcoal">{formatPrice(item.price)}</span>
+                  </article>
+                ))}
+              </div>
+              <p className="mt-[0.85rem] border-t border-divider pt-[0.85rem] text-[0.82rem] leading-normal text-charcoal-soft">
+                <strong className="mb-1 block text-[0.7rem] font-bold uppercase tracking-[0.08em] text-charcoal-mute">
+                  Shipping address
+                </strong>
+                {activeOrder.shippingAddress}
+              </p>
+            </section>
+
+            <section className="box-border rounded-[14px] border border-divider-strong bg-surface p-5">
+              <h3 className="mb-[1.15rem] text-[0.75rem] font-bold uppercase tracking-[0.12em] text-charcoal-soft">
+                Payment Summary
+              </h3>
+              <div className="flex flex-col gap-[0.55rem] text-[0.85rem]">
+                <div className="flex justify-between gap-4 text-charcoal-soft">
+                  <span>Subtotal</span>
+                  <span>{formatPrice(activeOrder.subtotal)}</span>
+                </div>
+                <div className="flex justify-between gap-4 text-charcoal-soft">
+                  <span>Shipping</span>
+                  <span>
+                    {activeOrder.shipping === 0 || activeOrder.shipping === 'FREE'
+                      ? 'Free'
+                      : formatPrice(activeOrder.shipping)}
+                  </span>
+                </div>
+                <div className="my-[0.35rem] h-px bg-divider" />
+                <div className="flex justify-between gap-4 text-[0.95rem] font-bold text-charcoal">
+                  <span>Total Paid</span>
+                  <strong className="text-accent">{formatPrice(activeOrder.total)}</strong>
+                </div>
+              </div>
+              <button
+                type="button"
+                className="btn btn--ghost mt-[1.1rem] w-full justify-center"
+                onClick={() => showToast('Invoice download coming soon')}
+              >
+                Download Invoice (PDF)
+              </button>
+              {typeof onNavigate === 'function' && (
+                <button
+                  type="button"
+                  className="btn btn--ghost mt-[0.65rem] w-full justify-center"
+                  onClick={() => onNavigate('shop')}
                 >
-                  <motion.h3
-                    initial={{ opacity: 0, x: 20 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    className="text-sm font-bold uppercase tracking-wider text-[#F3F0F5]/80"
-                  >
-                    Payment Summary
-                  </motion.h3>
-                  <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.1 }}
-                    className="space-y-2 text-xs"
-                  >
-                    <div className="flex justify-between text-[#F3F0F5]/70">
-                      <span>Subtotal</span>
-                      <span>{activeOrder.subtotal}</span>
-                    </div>
-                    <div className="flex justify-between text-[#F3F0F5]/70">
-                      <span>Shipping</span>
-                      <span>{activeOrder.shipping}</span>
-                    </div>
-                    <div className="flex justify-between text-[#F3F0F5]/70">
-                      <span>Estimated Tax</span>
-                      <span>{activeOrder.tax}</span>
-                    </div>
-                    <div className="h-[1px] bg-[#342E3A] my-2" />
-                    <div className="flex justify-between text-sm font-bold text-[#F3F0F5]">
-                      <span>Total Paid</span>
-                      <span className="text-[#1BBBC5]">{activeOrder.total}</span>
-                    </div>
-                  </motion.div>
-
-                  <motion.button
-                    onClick={() => showToast('Downloading PDF Invoice...')}
-                    whileHover={{ y: -2, backgroundColor: '#2A2533' }}
-                    whileTap={{ scale: 0.98 }}
-                    className="w-full mt-4 bg-[#120F17] hover:bg-[#2A2533] border border-[#342E3A] text-[#F3F0F5] text-xs font-semibold py-2.5 rounded-xl transition-all duration-200"
-                    style={{ borderColor: '#342E3A' }}
-                  >
-                    Download Invoice (PDF)
-                  </motion.button>
-                </motion.div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </main>
+                  Continue Shopping
+                </button>
+              )}
+            </section>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

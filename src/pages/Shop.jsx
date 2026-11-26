@@ -5,6 +5,7 @@ import { WishlistState } from '../wishlist';
 import FilterSidebar, { DEFAULT_PRICE_RANGE } from '../components/FilterSidebar';
 import GlideSelect from '../components/GlideSelect';
 import AnimatedIcon from '../components/AnimatedIcon';
+import { formatPrice } from '../lib/format';
 
 const PAGE_SIZE_OPTIONS = [20, 60, 90];
 const PAGE_SIZE_KEY = 'alken_shop_page_size';
@@ -165,8 +166,6 @@ export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartCl
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const formatPrice = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 0 });
-
   const clearFilters = () => {
     setCategory('All');
     setPriceRange(DEFAULT_PRICE_RANGE);
@@ -196,10 +195,17 @@ export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartCl
     maxPrice,
   };
 
+  const filtersActive =
+    category !== 'All' || inStockOnly || selectedBrands.length > 0
+    || priceRange.min > 0 || priceRange.max < maxPrice;
+
+  const glideToolbar =
+    '[&_.glide-select]:[--gs-chip:40px] [&_.glide-select]:[--gs-row:40px] [&_.glide-select]:[--gs-font:0.875rem] [&_.glide-select__menu]:z-[60]';
+
   return (
-    <main className="shop-page-redesign" aria-labelledby="shop-title">
-      <div className="shop-layout-container">
-        <div className="shop-layout__sidebar-desktop">
+    <main className="box-border block min-h-[calc(100dvh-92px)] w-full bg-transparent text-charcoal" aria-labelledby="shop-title">
+      <div className="box-border grid min-h-[calc(100dvh-92px)] w-full grid-cols-1 items-start gap-0 max-lg:min-h-0 lg:grid-cols-[300px_minmax(0,1fr)] max-xl:lg:grid-cols-[270px_minmax(0,1fr)]">
+        <div className="hidden min-w-0 self-stretch border-r border-divider bg-surface/90 lg:block">
           <FilterSidebar {...sidebarProps} />
         </div>
 
@@ -211,104 +217,144 @@ export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartCl
           />
         )}
 
-        <div className="shop-layout__content">
-          <div className="shop-toolbar">
-            <div className="shop-toolbar__left">
+        <div className="box-border flex w-full min-w-0 flex-col gap-[1.15rem] px-[clamp(1.25rem,2.5vw,2.5rem)] pt-6 pb-16 max-lg:px-[clamp(1.25rem,4vw,3.5rem)] max-lg:pt-5 max-lg:pb-14 max-sm:px-4 max-sm:pb-12 max-sm:pt-4">
+          <div className="box-border flex flex-wrap items-center justify-between gap-4 rounded-md border border-divider bg-surface/90 px-[1.15rem] py-3.5 max-sm:px-3.5 max-sm:py-3">
+            <div className="flex min-w-0 items-center gap-3.5">
               <button
                 type="button"
-                className="mobile-filter-trigger"
+                className="hidden max-lg:inline-flex cursor-pointer items-center gap-2 rounded-sm border border-divider-strong bg-porcelain-soft px-3.5 py-2 text-sm font-semibold text-charcoal hover:border-accent"
                 onClick={() => setMobileFilterOpen(true)}
                 aria-label="Open filter menu"
               >
                 <AnimatedIcon name="filter" size={18} />
                 <span>Filters</span>
-                {(category !== 'All' || inStockOnly || selectedBrands.length > 0 || priceRange.min > 0 || priceRange.max < maxPrice) && (
-                  <span className="filter-badge-dot" />
-                )}
+                {filtersActive && <span className="h-2 w-2 shrink-0 rounded-full bg-accent" />}
               </button>
-              <span className="shop-toolbar__count">
+              <span className="text-sm text-charcoal-soft">
                 {items.length === 0 ? (
                   <>No products found</>
                 ) : (
                   <>
-                    Showing <strong>{rangeStart}–{rangeEnd}</strong> of <strong>{items.length}</strong>
+                    Showing <strong className="font-bold text-charcoal">{rangeStart}–{rangeEnd}</strong> of{' '}
+                    <strong className="font-bold text-charcoal">{items.length}</strong>
                   </>
                 )}
               </span>
             </div>
 
-            <div className="shop-toolbar__right">
-              <div className="shop-sort-wrap shop-sort-wrap--page-size">
-                <span className="shop-sort-label" id="page-size-label">Per page:</span>
+            <div className={`ml-auto flex flex-wrap items-center gap-4 ${glideToolbar}`}>
+              <div className={`flex min-w-0 items-center gap-2.5 [&_.glide-select]:w-24`}>
+                <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.08em] text-charcoal-mute" id="page-size-label">
+                  Per page:
+                </span>
                 <GlideSelect
                   options={PAGE_SIZE_SELECT_OPTIONS}
                   value={String(pageSize)}
                   onChange={(val) => setPageSize(Number(val))}
                   ariaLabel="Products per page"
                   placeholder="Per page"
-                  className="shop-glide-select"
                 />
               </div>
-              <div className="shop-sort-wrap shop-sort-wrap--sort">
-                <span className="shop-sort-label" id="sort-label">Sort by:</span>
+              <div className={`flex min-w-0 flex-1 items-center gap-2.5 [&_.glide-select]:w-[min(220px,42vw)]`}>
+                <span className="whitespace-nowrap text-xs font-semibold uppercase tracking-[0.08em] text-charcoal-mute" id="sort-label">
+                  Sort by:
+                </span>
                 <GlideSelect
                   options={SORT_OPTIONS}
                   value={sortBy}
                   onChange={(val) => setSortBy(val)}
                   ariaLabel="Sort products"
                   placeholder="Sort by"
-                  className="shop-glide-select"
                 />
               </div>
             </div>
           </div>
 
-          {(category !== 'All' || inStockOnly || selectedBrands.length > 0 || priceRange.min > 0 || priceRange.max < maxPrice || search) && (
-            <div className="active-filters-bar" aria-label="Active filters">
+          {(filtersActive || search) && (
+            <div className="flex flex-wrap items-center gap-2 px-0 pt-0.5 pb-1" aria-label="Active filters">
               {category !== 'All' && (
-                <span className="filter-chip">
+                <span className="inline-flex items-center gap-2 rounded-full border border-accent/55 bg-surface px-2.5 py-1.5 text-[0.8125rem] font-medium text-charcoal">
                   Category: {category}
-                  <button type="button" onClick={() => setCategory('All')} aria-label={`Remove category filter ${category}`}>×</button>
+                  <button
+                    type="button"
+                    className="flex cursor-pointer items-center border-none bg-transparent p-0 text-base leading-none text-charcoal-mute hover:text-error-text"
+                    onClick={() => setCategory('All')}
+                    aria-label={`Remove category filter ${category}`}
+                  >
+                    ×
+                  </button>
                 </span>
               )}
               {selectedBrands.map((brand) => (
-                <span key={brand} className="filter-chip">
+                <span key={brand} className="inline-flex items-center gap-2 rounded-full border border-accent/55 bg-surface px-2.5 py-1.5 text-[0.8125rem] font-medium text-charcoal">
                   Brand: {brand}
-                  <button type="button" onClick={() => setSelectedBrands((prev) => prev.filter((b) => b !== brand))} aria-label={`Remove brand filter ${brand}`}>×</button>
+                  <button
+                    type="button"
+                    className="flex cursor-pointer items-center border-none bg-transparent p-0 text-base leading-none text-charcoal-mute hover:text-error-text"
+                    onClick={() => setSelectedBrands((prev) => prev.filter((b) => b !== brand))}
+                    aria-label={`Remove brand filter ${brand}`}
+                  >
+                    ×
+                  </button>
                 </span>
               ))}
               {(priceRange.min > 0 || priceRange.max < maxPrice) && (
-                <span className="filter-chip">
-                  Price: ${priceRange.min} - ${priceRange.max}
-                  <button type="button" onClick={() => setPriceRange(DEFAULT_PRICE_RANGE)} aria-label="Reset price filter">×</button>
+                <span className="inline-flex items-center gap-2 rounded-full border border-accent/55 bg-surface px-2.5 py-1.5 text-[0.8125rem] font-medium text-charcoal">
+                  Price: {formatPrice(priceRange.min)} - {formatPrice(priceRange.max)}
+                  <button
+                    type="button"
+                    className="flex cursor-pointer items-center border-none bg-transparent p-0 text-base leading-none text-charcoal-mute hover:text-error-text"
+                    onClick={() => setPriceRange(DEFAULT_PRICE_RANGE)}
+                    aria-label="Reset price filter"
+                  >
+                    ×
+                  </button>
                 </span>
               )}
               {inStockOnly && (
-                <span className="filter-chip">
+                <span className="inline-flex items-center gap-2 rounded-full border border-accent/55 bg-surface px-2.5 py-1.5 text-[0.8125rem] font-medium text-charcoal">
                   In Stock Only
-                  <button type="button" onClick={() => setInStockOnly(false)} aria-label="Remove stock filter">×</button>
+                  <button
+                    type="button"
+                    className="flex cursor-pointer items-center border-none bg-transparent p-0 text-base leading-none text-charcoal-mute hover:text-error-text"
+                    onClick={() => setInStockOnly(false)}
+                    aria-label="Remove stock filter"
+                  >
+                    ×
+                  </button>
                 </span>
               )}
               {search && (
-                <span className="filter-chip">
+                <span className="inline-flex items-center gap-2 rounded-full border border-accent/55 bg-surface px-2.5 py-1.5 text-[0.8125rem] font-medium text-charcoal">
                   Search: &ldquo;{search}&rdquo;
-                  <button type="button" onClick={() => setSearch('')} aria-label="Clear search filter">×</button>
+                  <button
+                    type="button"
+                    className="flex cursor-pointer items-center border-none bg-transparent p-0 text-base leading-none text-charcoal-mute hover:text-error-text"
+                    onClick={() => setSearch('')}
+                    aria-label="Clear search filter"
+                  >
+                    ×
+                  </button>
                 </span>
               )}
-              <button type="button" className="clear-all-chips" onClick={clearFilters}>
+              <button
+                type="button"
+                className="cursor-pointer border-none bg-transparent px-2 py-1.5 text-[0.8125rem] font-semibold text-accent underline underline-offset-2 hover:text-accent-hover"
+                onClick={clearFilters}
+              >
                 Clear All
               </button>
             </div>
           )}
 
-          <div className="product-grid-premium">
+          <div className="box-border grid w-full grid-cols-1 gap-4 min-[641px]:max-[1024px]:grid-cols-2 min-[1025px]:grid-cols-3 min-[1440px]:grid-cols-4 min-[1025px]:gap-5">
             {pageItems.map((p) => {
               const isWishlisted = wishlist.includes(p.id);
               const brandName = productBrand(p);
               return (
                 <article
                   key={p.id}
-                  className="product-card-premium"
+                  className="group relative box-border flex min-w-0 cursor-pointer flex-col overflow-hidden rounded-md border border-divider bg-surface transition-[border-color,transform,box-shadow] duration-[180ms] ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-divider-strong hover:shadow-[0_12px_28px_rgba(0,0,0,0.28)]"
                   role="link"
                   tabIndex={0}
                   aria-label={`View ${p.title}`}
@@ -320,11 +366,15 @@ export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartCl
                     }
                   }}
                 >
-                  <div className="product-card__image-container">
-                    <span className="product-card__brand-badge">{p.category}</span>
+                  <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden bg-porcelain-soft p-[1.15rem]">
+                    <span className="absolute top-3 left-3 z-[2] rounded-full border border-divider bg-porcelain/85 px-2.5 py-1 text-[0.68rem] font-semibold uppercase tracking-[0.12em] text-accent">
+                      {p.category}
+                    </span>
                     <button
                       type="button"
-                      className={`product-card__wishlist-btn ${isWishlisted ? 'is-wishlisted' : ''}`}
+                      className={`absolute top-2.5 right-2.5 z-[2] flex h-[34px] w-[34px] cursor-pointer items-center justify-center border-none bg-transparent transition-[color,transform] duration-[180ms] ease-in-out hover:scale-110 ${
+                        isWishlisted ? 'text-error' : 'text-charcoal'
+                      } [filter:drop-shadow(0_1px_2px_rgba(0,0,0,0.5))]`}
                       onClick={(e) => toggleWishlist(p.id, e)}
                       aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
                     >
@@ -335,32 +385,40 @@ export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartCl
                       />
                     </button>
                     <img
-                      className="product-card__img"
+                      className="h-full w-full object-contain transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
                       src={p.imageUrl}
                       alt={p.title}
                       loading="lazy"
                     />
                   </div>
 
-                  <div className="product-card__content">
-                    <div className="product-card__meta-top">
-                      <span className="product-card__brand">{brandName}</span>
-                      <span className={`product-card__stock-status ${p.stock === 0 ? 'is-out' : 'is-in'}`}>
+                  <div className="box-border flex min-w-0 flex-1 flex-col gap-2 px-[1.1rem] pt-[1.05rem] pb-[1.15rem]">
+                    <div className="flex items-center justify-between gap-3 text-[0.72rem]">
+                      <span className="min-w-0 truncate font-semibold uppercase tracking-[0.08em] text-charcoal-mute">
+                        {brandName}
+                      </span>
+                      <span
+                        className={`shrink-0 font-medium tracking-[0.04em] ${
+                          p.stock === 0 ? 'font-semibold text-error-text' : 'text-ok-text'
+                        }`}
+                      >
                         {p.stock === 0 ? 'Out of Stock' : `In stock · ${p.stock}`}
                       </span>
                     </div>
 
-                    <h3 className="product-card__name" title={p.title}>{p.title}</h3>
-                    <p className="product-card__desc">{p.description}</p>
+                    <h3 className="m-0 line-clamp-2 text-[0.98rem] font-semibold leading-[1.35] text-charcoal" title={p.title}>
+                      {p.title}
+                    </h3>
+                    <p className="m-0 line-clamp-2 text-sm leading-normal text-charcoal-soft">{p.description}</p>
 
-                    <div className="product-card__footer">
-                      <div className="product-card__price-wrap">
-                        <span className="product-card__current-price">{formatPrice(p.price)}</span>
-                        <span className="product-card__currency">USD</span>
+                    <div className="mt-auto flex items-center justify-between gap-3 border-t border-divider pt-3.5 max-sm:flex-wrap">
+                      <div className="flex min-w-0 items-baseline gap-1">
+                        <span className="text-[1.1rem] font-bold text-charcoal">{formatPrice(p.price)}</span>
+                        <span className="text-[0.72rem] font-medium text-charcoal-mute">BDT</span>
                       </div>
                       <button
                         type="button"
-                        className="product-card__add-btn"
+                        className="shrink-0 cursor-pointer rounded-sm border-none bg-accent px-3.5 py-2 text-[0.72rem] font-bold uppercase tracking-[0.06em] text-porcelain transition-[background,color,transform] duration-[180ms] hover:bg-accent-hover hover:text-white disabled:cursor-not-allowed disabled:border disabled:border-divider disabled:bg-surface disabled:text-charcoal-mute max-sm:w-full"
                         disabled={p.stock === 0}
                         onClick={(e) => {
                           e.stopPropagation();
@@ -381,12 +439,14 @@ export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartCl
           </div>
 
           {items.length === 0 && (
-            <div className="catalog-empty-state">
-              <div className="empty-state-icon">
+            <div className="flex flex-col items-center justify-center gap-3.5 rounded-md border border-divider bg-surface/90 px-8 py-16 text-center">
+              <div className="mb-1 text-charcoal-mute">
                 <AnimatedIcon name="emptySearch" size={56} />
               </div>
-              <h3>No products found</h3>
-              <p>Try adjusting your filters, clearing search criteria, or selecting another category.</p>
+              <h3 className="m-0 text-2xl font-bold text-charcoal">No products found</h3>
+              <p className="m-0 mb-3 max-w-[40ch] text-charcoal-soft">
+                Try adjusting your filters, clearing search criteria, or selecting another category.
+              </p>
               <button type="button" className="btn btn--primary" onClick={clearFilters}>
                 Reset All Filters
               </button>
@@ -394,26 +454,39 @@ export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartCl
           )}
 
           {items.length > 0 && (
-            <nav className="shop-pagination" aria-label="Catalog pagination">
+            <nav
+              className="mt-2 flex flex-wrap items-center justify-between gap-4 border-t border-divider pt-3.5 max-sm:justify-center"
+              aria-label="Catalog pagination"
+            >
               <button
                 type="button"
-                className="shop-pagination__btn"
+                className="min-h-[38px] cursor-pointer appearance-none rounded-sm border border-divider-strong bg-surface/90 px-3.5 text-[0.82rem] font-semibold text-charcoal-soft transition-colors hover:border-accent hover:text-charcoal disabled:cursor-not-allowed disabled:opacity-40 max-sm:flex-1"
                 disabled={page <= 1}
                 onClick={() => goToPage(page - 1)}
               >
                 Previous
               </button>
 
-              <div className="shop-pagination__pages" role="list">
+              <div className="flex flex-1 flex-wrap items-center justify-center gap-1.5" role="list">
                 {pageList.map((entry, idx) => (
                   entry === '…' ? (
-                    <span key={`ellipsis-${idx}`} className="shop-pagination__ellipsis" aria-hidden="true">…</span>
+                    <span
+                      key={`ellipsis-${idx}`}
+                      className="select-none px-1 text-charcoal-mute"
+                      aria-hidden="true"
+                    >
+                      …
+                    </span>
                   ) : (
                     <button
                       key={entry}
                       type="button"
                       role="listitem"
-                      className={`shop-pagination__page ${page === entry ? 'is-active' : ''}`}
+                      className={`min-h-[38px] min-w-[38px] cursor-pointer appearance-none rounded-sm border px-2 text-[0.82rem] font-semibold transition-colors hover:border-accent hover:text-charcoal ${
+                        page === entry
+                          ? 'border-accent/55 bg-accent/20 text-charcoal'
+                          : 'border-divider-strong bg-surface/90 text-charcoal-soft'
+                      }`}
                       aria-current={page === entry ? 'page' : undefined}
                       onClick={() => goToPage(entry)}
                     >
@@ -425,7 +498,7 @@ export default function Shop({ onNavigate, onOpenProduct, categoryHint, onCartCl
 
               <button
                 type="button"
-                className="shop-pagination__btn"
+                className="min-h-[38px] cursor-pointer appearance-none rounded-sm border border-divider-strong bg-surface/90 px-3.5 text-[0.82rem] font-semibold text-charcoal-soft transition-colors hover:border-accent hover:text-charcoal disabled:cursor-not-allowed disabled:opacity-40 max-sm:flex-1"
                 disabled={page >= totalPages}
                 onClick={() => goToPage(page + 1)}
               >

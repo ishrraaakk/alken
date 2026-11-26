@@ -67,86 +67,84 @@
   --shadow-subtle: 0 1px 2px rgba(26, 26, 30, 0.04);
 }
 
-/* ---------- Base / Reset ---------- */
+/* ---------- Base / Reset ----------
+   MUST live in @layer base. An unlayered universal margin/padding reset
+   beats Tailwind utilities and zeros spacing classes site-wide. */
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
 
-*, *::before, *::after {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    scroll-behavior: smooth;
+    overflow-x: hidden;  /* prevents extra page width on the right side */
+  }
 
-html {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  scroll-behavior: smooth;
-  overflow-x: hidden;  /* prevents extra page width on the right side */
-}
+  body {
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+    color: var(--color-charcoal);
+    background-color: var(--color-porcelain); /* Alken main background */
+    overflow-x: hidden;  /* hard lock against horizontal scroll */
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 
-body {
-  font-family: var(--font-sans);
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-  color: var(--color-charcoal);
-  background-color: var(--color-porcelain); /* Alken main background */
-  overflow-x: hidden;  /* hard lock against horizontal scroll */
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-}
+  h1, h2, h3, h4 { line-height: var(--leading-display); } /* explicit ratio, no crowding */
+  h1 { font-size: var(--text-display); }
+  h2 { font-size: var(--text-h2); }
+  h3 { font-size: var(--text-h3); }
 
-h1, h2, h3, h4 { line-height: var(--leading-display); } /* explicit ratio, no crowding */
-h1 { font-size: var(--text-display); }
-h2 { font-size: var(--text-h2); }
-h3 { font-size: var(--text-h3); }
+  /* Form controls: typed text must be high-contrast on dark surfaces */
+  input, select, textarea {
+    color: var(--color-charcoal) !important;
+    background-color: var(--color-surface) !important;
+  }
+  input::placeholder, textarea::placeholder {
+    color: var(--color-charcoal-mute) !important;
+  }
+  input:autofill, textarea:autofill, select:autofill {
+    -webkit-text-fill-color: var(--color-charcoal) !important;
+    -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
+    caret-color: var(--color-charcoal) !important;
+  }
+  input[type="number"] { color-scheme: light; }
 
-/* ---------- Form controls: typed text must be high-contrast ----------
-   Backgrounds are porcelain/surface — inputs inherit the page's charcoal
-   slate text color unless a browser default (often a pale gray or even
-   white-on-light) washes it out. These rules pin every input type. */
-input, select, textarea {
-  color: var(--color-charcoal) !important;
-  background-color: var(--color-surface) !important;
-}
-input::placeholder, textarea::placeholder {
-  color: var(--color-charcoal-mute) !important; /* visible faint hint, not invisible */
-}
-input:autofill, textarea:autofill, select:autofill {
-  -webkit-text-fill-color: var(--color-charcoal) !important;
-  -webkit-box-shadow: 0 0 0 1000px var(--color-surface) inset !important;
-  caret-color: var(--color-charcoal) !important;
-}
-input[type="number"] { color-scheme: light; }
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 
-a {
-  color: inherit;
-  text-decoration: none;
-}
+  button {
+    font: inherit;
+    cursor: pointer;
+    background: none;
+    border: none;
+    color: inherit;
+  }
 
-button {
-  font: inherit;
-  cursor: pointer;
-  background: none;
-  border: none;
-  color: inherit;
-}
+  img, svg { display: block; max-width: 100%; }
+  ul, ol { list-style: none; }
 
-img, svg { display: block; max-width: 100%; }
-ul, ol { list-style: none; }
+  :focus-visible {
+    outline: 2px solid var(--color-charcoal);
+    outline-offset: 3px;
+  }
 
-/* ---------- Accessibility ---------- */
-
-:focus-visible {
-  outline: 2px solid var(--color-charcoal);
-  outline-offset: 3px;
-}
-
-.sr-only {
-  position: absolute;
-  width: 1px; height: 1px;
-  padding: 0; margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
+  .sr-only {
+    position: absolute;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }

@@ -34,6 +34,15 @@ const HANDOVER_OPTIONS = [
 ];
 
 /* Pro Max Fix C: map form field -> focus target for the error summary. */
+const REPAIR_SHELL =
+  'relative z-[2] mx-auto max-w-[var(--max-width-content)] bg-porcelain px-gutter py-[clamp(2.5rem,6vw,5rem)] max-[640px]:px-4 max-[640px]:pb-12';
+const REPAIR_NAV =
+  'mt-7 flex w-full flex-wrap items-center justify-end gap-3 max-[540px]:flex-col-reverse max-[540px]:items-stretch max-[540px]:[&_.btn]:w-full [&_.btn]:min-h-11';
+const STEP_TITLE =
+  'mx-auto mb-6 max-w-[720px] text-center text-[clamp(1.25rem,2.4vw,1.5rem)] font-semibold leading-snug tracking-[-0.02em] text-charcoal';
+const SUMMARY_ROW =
+  'flex justify-between gap-4 border-b border-white/8 py-2.5 text-[0.92rem] [&>span]:text-charcoal-soft/55 [&>strong]:text-right';
+
 const FIELD_ANCHORS = {
   category: 'book-category',
   brand: 'book-brand',
@@ -306,7 +315,7 @@ export default function BookRepair({ onNavigate }) {
       // Include estimated price from shared state
       const estimatedPrice = repairSelection.hasExactPrice ? repairSelection.estimatedPrice : null;
       const priceDisplay = estimatedPrice !== null
-        ? `৳${estimatedPrice.toLocaleString()}`
+        ? `${Number(estimatedPrice).toLocaleString()}৳`
         : 'Custom Diagnostic Quote';
 
       tickets.unshift({
@@ -334,13 +343,13 @@ export default function BookRepair({ onNavigate }) {
 
   if (submittedId) {
     return (
-      <main className="repair-page">
-        <div className="book-success">
+      <main className={REPAIR_SHELL}>
+        <div className="mx-auto mt-12 max-w-[640px] text-center">
           <div className="success__mark" aria-hidden="true"><AnimatedIcon name="check" size={28} color="#1BBBC5" /></div>
-          <h2 className="repair-hero__title">Your Repair Request Has Been Received!</h2>
-          <p className="success__order">Repair Request {submittedId}</p>
-          <p className="success__body">The ALKEN team will contact you shortly to confirm diagnosis, pricing, and repair arrangements. Keep this ID for tracking.</p>
-          <div className="dash__actions" style={{ justifyContent: 'center' }}>
+          <h2 className="mb-3 text-[clamp(2rem,4vw,2.75rem)] font-bold tracking-[var(--tracking-display)] text-charcoal">Your Repair Request Has Been Received!</h2>
+          <p className="mb-4 text-[0.85rem] tracking-[0.08em] uppercase text-charcoal-mute">Repair Request {submittedId}</p>
+          <p className="mb-8 text-[0.95rem] text-charcoal-soft">The ALKEN team will contact you shortly to confirm diagnosis, pricing, and repair arrangements. Keep this ID for tracking.</p>
+          <div className="flex flex-wrap justify-center gap-3">
             <button className="btn btn--primary btn--large" onClick={() => onNavigate('home')}>Back to Home</button>
             <button className="btn btn--ghost btn--large" onClick={() => onNavigate('repair')}>See Repair Services</button>
           </div>
@@ -350,48 +359,33 @@ export default function BookRepair({ onNavigate }) {
   }
 
   return (
-    <main className="repair-page" aria-labelledby="book-heading">
-      <div className="repair-hero">
-        <p className="account__eyebrow">ALKEN TECH SERVICES — Book a Repair</p>
-        <h2 className="repair-hero__title" id="book-heading">Book a Repair</h2>
-        <p className="repair-hero__sub">Skip the price checker — send us your device details and our team will confirm diagnosis and pricing.</p>
+    <main className={REPAIR_SHELL} aria-labelledby="book-heading">
+      <div className="mx-auto mb-12 text-center">
+        <p className="mb-3 text-[var(--text-caption)] font-semibold tracking-[0.18em] uppercase text-charcoal-mute">ALKEN TECH SERVICES — Book a Repair</p>
+        <h2 className="mb-3 text-[clamp(2rem,4vw,2.75rem)] font-bold tracking-[var(--tracking-display)] text-charcoal" id="book-heading">Book a Repair</h2>
+        <p className="mx-auto max-w-[52ch] text-base leading-[1.65] text-charcoal-soft/55">Skip the price checker — send us your device details and our team will confirm diagnosis and pricing.</p>
       </div>
 
       {/* Summary Strip - shown when device is pre-filled from wizard */}
       {formData.category && (
-        <div
-          className="repair-summary-strip"
-          style={{
-            background: 'var(--color-surface)',
-            border: '1px solid rgba(27, 187, 197, 0.35)',
-            borderRadius: '4px',
-            padding: '12px 16px',
-            marginBottom: '1.5rem',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            flexWrap: 'wrap',
-            gap: '12px',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded border border-accent/35 bg-surface px-4 py-3">
+          <div className="flex items-center gap-3">
+            <span className="text-xs text-charcoal-soft/55">
               {categories.find((c) => c.id === formData.category)?.name || formData.category}
               {formData.brand && <span> / {formData.brand}</span>}
               {formData.model && <span> / {formData.model}</span>}
               {formData.issue && <span> — {formData.issue}</span>}
             </span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--color-accent)' }}>
+          <div className="flex items-center gap-3">
+            <span className="text-sm font-semibold text-accent">
               {repairSelection.hasExactPrice && repairSelection.estimatedPrice
-                ? `৳${repairSelection.estimatedPrice.toLocaleString()}`
+                ? `${Number(repairSelection.estimatedPrice).toLocaleString()}৳`
                 : 'Custom Diagnostic Quote'}
             </span>
             <button
               type="button"
-              className="btn btn--ghost"
-              style={{ padding: '6px 12px', fontSize: '10px' }}
+              className="btn btn--ghost !px-3 !py-1.5 !text-[10px]"
               onClick={() => {
                 setFormData({
                   category: '', brand: '', model: '', serial: '', age: '',
@@ -409,17 +403,26 @@ export default function BookRepair({ onNavigate }) {
         </div>
       )}
 
-      <div className="repair-progress" aria-label={`Step ${step} of 5: ${STEPS[step - 1]}`}>
+      <div className="mx-auto mb-3 flex max-w-[720px] items-center justify-center gap-2" aria-label={`Step ${step} of 5: ${STEPS[step - 1]}`}>
         {STEPS.map((label, i) => (
           <span key={label} style={{ display: 'contents' }}>
-            <span className={`repair-progress__dot${i + 1 <= step ? ' is-active' : ''}`} title={label}>{i + 1}</span>
-            {i < STEPS.length - 1 && <span className={`repair-progress__bar${i + 1 < step ? ' is-done' : ''}`} />}
+            <span
+              className={`grid size-[30px] place-items-center rounded-full border text-[0.8rem] font-bold ${
+                i + 1 <= step ? 'border-accent bg-accent text-porcelain' : 'border-white/8 text-charcoal-soft/55'
+              }`}
+              title={label}
+            >
+              {i + 1}
+            </span>
+            {i < STEPS.length - 1 && (
+              <span className={`h-px w-9 ${i + 1 < step ? 'bg-accent' : 'bg-white/8'}`} />
+            )}
           </span>
         ))}
       </div>
-      <p className="repair-progress__label">Step {step} of 5 — {STEPS[step - 1]}</p>
+      <p className="mx-auto mb-9 max-w-[720px] text-center text-[0.8rem] tracking-[0.1em] uppercase text-charcoal-soft/55">Step {step} of 5 — {STEPS[step - 1]}</p>
 
-      <form id="book-form" onSubmit={handleSubmit}>
+      <form id="book-form" className="mx-auto max-w-[720px]" onSubmit={handleSubmit}>
         {summaryErrors.length > 0 && (
           <div
             className="field__summary"
@@ -440,7 +443,7 @@ export default function BookRepair({ onNavigate }) {
         )}
         {step === 1 && (
           <section>
-            <h3 className="repair-step__title">Step 1 — Device Information</h3>
+            <h3 className={STEP_TITLE}>Step 1 — Device Information</h3>
             <div className="field">
               <label htmlFor="book-category">Device category *</label>
               <GlideSelect
@@ -480,13 +483,13 @@ export default function BookRepair({ onNavigate }) {
               <div className="field"><label>Serial number (optional)</label><input key="serial-input" type="text" value={formData.serial} onChange={(e) => update('serial', e.target.value)} /></div>
               <div className="field"><label>Device age (optional)</label><input key="age-input" type="text" placeholder="e.g. 2 years" value={formData.age} onChange={(e) => update('age', e.target.value)} /></div>
             </div>
-            <div className="repair-nav"><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(1)) setStep(2); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
+            <div className={REPAIR_NAV}><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(1)) setStep(2); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
           </section>
         )}
 
         {step === 2 && (
           <section>
-            <h3 className="repair-step__title">Step 2 — Repair Information</h3>
+            <h3 className={STEP_TITLE}>Step 2 — Repair Information</h3>
             <div className="field">
               <label htmlFor="book-issue">What is the problem? *</label>
               <GlideSelect
@@ -526,12 +529,12 @@ export default function BookRepair({ onNavigate }) {
                 ariaLabel="What is the current status?"
               />
             </div>
-            <div className="field book-upload">
+            <div className="field relative">
               <label id="book-upload-label">Upload photos (optional)</label>
               <input
                 ref={fileInputRef}
                 id="book-photos"
-                className="book-upload__input"
+                className="pointer-events-none absolute size-0 opacity-0"
                 type="file"
                 accept="image/*"
                 multiple
@@ -540,7 +543,9 @@ export default function BookRepair({ onNavigate }) {
               />
               <button
                 type="button"
-                className={`book-upload__dropzone${uploadDragOver ? ' is-dragover' : ''}${formData.images?.length ? ' has-files' : ''}`}
+                className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-accent/45 bg-gradient-to-b from-accent/6 to-accent/[0.02] px-5 py-6 text-center text-charcoal transition-all hover:border-accent hover:from-accent/10 ${
+                  uploadDragOver ? '-translate-y-px border-accent from-accent/10' : ''
+                }`}
                 onClick={() => fileInputRef.current?.click()}
                 onDragEnter={(e) => { e.preventDefault(); setUploadDragOver(true); }}
                 onDragOver={(e) => { e.preventDefault(); setUploadDragOver(true); }}
@@ -551,12 +556,12 @@ export default function BookRepair({ onNavigate }) {
                   readImageFiles(e.dataTransfer.files);
                 }}
               >
-                <span className="book-upload__icon" aria-hidden="true">
+                <span className="mb-1 inline-flex size-12 items-center justify-center rounded-full bg-accent/12" aria-hidden="true">
                   <AnimatedIcon name="imageAdd" size={28} color="#1BBBC5" />
                 </span>
-                <span className="book-upload__title">Drop photos here or browse</span>
-                <span className="book-upload__hint">JPG, PNG, or WEBP · up to 6 photos · 5MB each</span>
-                <span className="book-upload__cta">
+                <span className="text-[0.95rem] font-semibold text-charcoal">Drop photos here or browse</span>
+                <span className="text-[0.78rem] leading-snug text-charcoal-soft/55">JPG, PNG, or WEBP · up to 6 photos · 5MB each</span>
+                <span className="mt-2 inline-flex items-center justify-center gap-1.5 self-center rounded border border-accent/45 bg-porcelain/55 px-3.5 py-2 text-[0.78rem] font-bold tracking-[0.08em] uppercase text-accent">
                   <AnimatedIcon name="upload" size={16} />
                   Choose files
                 </span>
@@ -565,18 +570,18 @@ export default function BookRepair({ onNavigate }) {
               {uploadError && <p className="field__error" role="alert">{uploadError}</p>}
 
               {formData.images?.length > 0 && (
-                <div className="book-upload__preview-wrap">
-                  <p className="book-upload__status">
+                <div className="mt-3.5">
+                  <p className="mb-3 inline-flex items-center gap-1.5 text-[0.8rem] text-accent">
                     <AnimatedIcon name="check" size={14} color="#1BBBC5" />
                     {formData.images.length} photo{formData.images.length > 1 ? 's' : ''} attached
                   </p>
-                  <ul className="book-upload__grid" aria-label="Attached photos">
+                  <ul className="m-0 grid list-none grid-cols-3 gap-2.5 p-0 max-[540px]:grid-cols-2" aria-label="Attached photos">
                     {formData.images.map((img) => (
-                      <li key={img.id} className="book-upload__thumb">
-                        <img src={img.dataUrl || img} alt={img.name || 'Repair photo'} />
+                      <li key={img.id} className="relative aspect-square overflow-hidden rounded-lg border border-white/8 bg-surface">
+                        <img className="size-full object-cover" src={img.dataUrl || img} alt={img.name || 'Repair photo'} />
                         <button
                           type="button"
-                          className="book-upload__remove"
+                          className="absolute right-1.5 top-1.5 inline-flex size-7 items-center justify-center rounded-full border-0 bg-porcelain/82 text-charcoal hover:bg-error/90"
                           aria-label={`Remove ${img.name || 'photo'}`}
                           onClick={() => removeImage(img.id || img)}
                         >
@@ -588,13 +593,13 @@ export default function BookRepair({ onNavigate }) {
                 </div>
               )}
             </div>
-            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(1)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(2)) setStep(3); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
+            <div className={`${REPAIR_NAV} justify-between`}><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(1)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(2)) setStep(3); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
           </section>
         )}
 
         {step === 3 && (
           <section>
-            <h3 className="repair-step__title">Step 3 — Your Contact Information</h3>
+            <h3 className={STEP_TITLE}>Step 3 — Your Contact Information</h3>
             <div className="field">
               <label htmlFor="book-name">Full name *</label>
               <input key="name-input" id="book-name" type="text" autoComplete="name" ref={nameInputRef} value={formData.name} onChange={(e) => update('name', e.target.value)} />
@@ -610,38 +615,48 @@ export default function BookRepair({ onNavigate }) {
             </div>
             <div className="field"><label>Email (optional)</label><input key="email-input" type="email" placeholder="you@example.com" value={formData.email} onChange={(e) => update('email', e.target.value)} /></div>
             <div className="field"><label>Additional notes (optional)</label><textarea key="notes-input" rows="2" value={formData.notes} onChange={(e) => update('notes', e.target.value)} /></div>
-            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(2)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(3)) setStep(4); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
+            <div className={`${REPAIR_NAV} justify-between`}><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(2)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => { if (validateStep(3)) setStep(4); }}>Continue <AnimatedIcon name="arrow" size={18} /></button></div>
           </section>
         )}
 
         {step === 4 && (
           <section>
-            <h3 className="repair-step__title">Step 4 — Handover Method</h3>
-            <fieldset className="handover-options" id="book-handover">
-              <legend className="handover-options__legend">How should we receive the device?</legend>
-              <div className="handover-options__grid" role="radiogroup" aria-label="Handover method">
+            <h3 className={STEP_TITLE}>Step 4 — Handover Method</h3>
+            <fieldset className="m-0 min-w-0 border-0 p-0" id="book-handover">
+              <legend className="mb-3.5 p-0 text-[0.72rem] font-semibold tracking-[0.12em] uppercase text-charcoal-soft/55">How should we receive the device?</legend>
+              <div className="grid grid-cols-1 gap-3 min-[720px]:grid-cols-2" role="radiogroup" aria-label="Handover method">
                 {HANDOVER_OPTIONS.map((option) => {
                   const selected = formData.handover === option.id;
                   return (
                     <label
                       key={option.id}
-                      className={`handover-option${selected ? ' is-selected' : ''}`}
+                      className={`relative m-0 grid cursor-pointer grid-cols-[2.75rem_minmax(0,1fr)_1.5rem] items-center gap-3.5 rounded-lg border px-4 py-4 font-normal normal-case tracking-normal text-charcoal transition-all ${
+                        selected
+                          ? 'border-accent bg-accent/8 shadow-[inset_0_0_0_1px_rgba(27,187,197,0.25)]'
+                          : 'border-white/8 bg-surface hover:border-accent/45 hover:bg-accent/5'
+                      }`}
                     >
                       <input
                         type="radio"
                         name="handover"
+                        className="pointer-events-none absolute size-0 opacity-0"
                         value={option.id}
                         checked={selected}
                         onChange={() => update('handover', option.id)}
                       />
-                      <span className="handover-option__icon" aria-hidden="true">
+                      <span className="inline-flex size-11 shrink-0 items-center justify-center rounded bg-accent/12" aria-hidden="true">
                         <AnimatedIcon name={option.icon} size={22} color="#1BBBC5" />
                       </span>
-                      <span className="handover-option__copy">
-                        <strong>{option.title}</strong>
-                        <span>{option.description}</span>
+                      <span className="flex min-w-0 flex-col gap-1">
+                        <strong className="text-[0.95rem] font-semibold tracking-tight text-charcoal">{option.title}</strong>
+                        <span className="text-[0.82rem] leading-snug text-charcoal-soft/55">{option.description}</span>
                       </span>
-                      <span className={`handover-option__check${selected ? ' is-on' : ''}`} aria-hidden="true">
+                      <span
+                        className={`inline-flex size-5 shrink-0 items-center justify-center rounded-full border ${
+                          selected ? 'border-accent bg-accent' : 'border-white/14'
+                        }`}
+                        aria-hidden="true"
+                      >
                         {selected ? <AnimatedIcon name="check" size={14} color="#120F17" /> : null}
                       </span>
                     </label>
@@ -649,24 +664,24 @@ export default function BookRepair({ onNavigate }) {
                 })}
               </div>
             </fieldset>
-            <div className="repair-nav"><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(3)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => setStep(5)}>Review <AnimatedIcon name="arrow" size={18} /></button></div>
+            <div className={`${REPAIR_NAV} justify-between`}><button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(3)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button><button type="button" className="btn btn--primary btn--large" onClick={() => setStep(5)}>Review <AnimatedIcon name="arrow" size={18} /></button></div>
           </section>
         )}
 
         {step === 5 && (
           <section>
-            <h3 className="repair-step__title">Step 5 — Review &amp; Submit</h3>
-            <div className="book-summary">
-              <div className="repair-result__row"><span>Device</span><strong>{categories.find((c) => c.id === formData.category)?.name || formData.category}</strong></div>
-              <div className="repair-result__row"><span>Brand</span><strong>{formData.brand}</strong></div>
-              <div className="repair-result__row"><span>Model</span><strong>{formData.model}</strong></div>
-              <div className="repair-result__row"><span>Problem</span><strong>{formData.issue}</strong></div>
-              <div className="repair-result__row"><span>Description</span><strong>{formData.description}</strong></div>
-              <div className="repair-result__row"><span>Customer</span><strong>{formData.name} · {formData.phone}</strong></div>
-              <div className="repair-result__row"><span>Location</span><strong>{formData.district}, {formData.area}</strong></div>
-              <div className="repair-result__row"><span>Handover</span><strong>{HANDOVER_OPTIONS.find((o) => o.id === formData.handover)?.title || formData.handover}</strong></div>
+            <h3 className={STEP_TITLE}>Step 5 — Review &amp; Submit</h3>
+            <div className="border border-white/8 bg-surface p-[1.6rem]">
+              <div className={SUMMARY_ROW}><span>Device</span><strong>{categories.find((c) => c.id === formData.category)?.name || formData.category}</strong></div>
+              <div className={SUMMARY_ROW}><span>Brand</span><strong>{formData.brand}</strong></div>
+              <div className={SUMMARY_ROW}><span>Model</span><strong>{formData.model}</strong></div>
+              <div className={SUMMARY_ROW}><span>Problem</span><strong>{formData.issue}</strong></div>
+              <div className={SUMMARY_ROW}><span>Description</span><strong>{formData.description}</strong></div>
+              <div className={SUMMARY_ROW}><span>Customer</span><strong>{formData.name} · {formData.phone}</strong></div>
+              <div className={SUMMARY_ROW}><span>Location</span><strong>{formData.district}, {formData.area}</strong></div>
+              <div className={SUMMARY_ROW}><span>Handover</span><strong>{HANDOVER_OPTIONS.find((o) => o.id === formData.handover)?.title || formData.handover}</strong></div>
             </div>
-            <div className="repair-nav">
+            <div className={`${REPAIR_NAV} justify-between`}>
               <button type="button" className="btn btn--ghost btn--large" onClick={() => setStep(4)}><AnimatedIcon name="arrowLeft" size={18} /> Back</button>
               <button type="submit" className="btn btn--primary btn--large">Submit Repair Request</button>
             </div>
