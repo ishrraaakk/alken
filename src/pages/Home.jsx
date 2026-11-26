@@ -262,41 +262,60 @@ export default function Home({ onNavigate, onOpenProduct }) {
             Questions about a build, a repair, or an order? Reach us on any channel below — we
             reply within one business day.
           </p>
-          <div className="grid grid-cols-4 gap-px border border-divider bg-divider max-[960px]:grid-cols-2 max-[520px]:grid-cols-1">
-            <a
-              className="flex flex-col gap-1.5 bg-[rgba(36,31,43,0.72)] p-7 transition-colors duration-150 hover:bg-[rgba(45,39,54,0.88)]"
-              href="https://wa.me/15550123456?text=Hi%20ALKEN%20TECH%20SERVICES"
-              target="_blank"
-              rel="noopener"
+          <div
+            className="grid grid-cols-4 gap-px border border-divider bg-divider max-[960px]:grid-cols-2 max-[520px]:grid-cols-1"
+            aria-label="Contact channels"
+          >
+            {[
+              {
+                label: 'WhatsApp',
+                icon: 'chat',
+                value: 'Fastest response — chat now',
+                href: 'https://wa.me/15550123456?text=Hi%20ALKEN%20TECH%20SERVICES',
+              },
+              {
+                label: 'Email',
+                icon: 'mail',
+                value: 'hello@almentech.example',
+                href: 'mailto:hello@almentech.example',
+              },
+              {
+                label: 'Phone',
+                icon: 'phone',
+                value: '+1 (555) 012-3456',
+                href: 'tel:+15550123456',
+              },
+            ].map((c) => (
+              <a
+                key={c.label}
+                className="flex flex-col items-start gap-3 bg-[rgba(36,31,43,0.72)] p-7 text-inherit no-underline transition-colors duration-150 hover:bg-[rgba(45,39,54,0.88)]"
+                href={c.href}
+                aria-label={`${c.label}: ${c.value}`}
+                target={c.href.startsWith('http') ? '_blank' : undefined}
+                rel={c.href.startsWith('http') ? 'noopener' : undefined}
+              >
+                <span className="inline-flex size-10 shrink-0 items-center justify-center text-accent" aria-hidden="true">
+                  <AnimatedIcon name={c.icon} size={28} color="#1BBBC5" />
+                </span>
+                <strong className="text-[0.95rem] font-bold tracking-wide text-charcoal uppercase">
+                  {c.label}
+                </strong>
+                <span className="text-sm leading-snug text-charcoal-soft [overflow-wrap:anywhere]">{c.value}</span>
+              </a>
+            ))}
+            <div
+              className="flex flex-col items-start gap-3 bg-[rgba(36,31,43,0.72)] p-7"
+              aria-label="Offline Store: 12 Porcelain Lane, New York, NY 10001"
             >
+              <span className="inline-flex size-10 shrink-0 items-center justify-center text-accent" aria-hidden="true">
+                <AnimatedIcon name="office" size={28} color="#1BBBC5" />
+              </span>
               <strong className="text-[0.95rem] font-bold tracking-wide text-charcoal uppercase">
-                WhatsApp
+                Offline Store
               </strong>
-              <span className="text-sm text-charcoal-soft">Fastest response — chat now</span>
-            </a>
-            <a
-              className="flex flex-col gap-1.5 bg-[rgba(36,31,43,0.72)] p-7 transition-colors duration-150 hover:bg-[rgba(45,39,54,0.88)]"
-              href="mailto:hello@almentech.example"
-            >
-              <strong className="text-[0.95rem] font-bold tracking-wide text-charcoal uppercase">
-                Email
-              </strong>
-              <span className="text-sm text-charcoal-soft">hello@almentech.example</span>
-            </a>
-            <a
-              className="flex flex-col gap-1.5 bg-[rgba(36,31,43,0.72)] p-7 transition-colors duration-150 hover:bg-[rgba(45,39,54,0.88)]"
-              href="tel:+15550123456"
-            >
-              <strong className="text-[0.95rem] font-bold tracking-wide text-charcoal uppercase">
-                Phone
-              </strong>
-              <span className="text-sm text-charcoal-soft">+1 (555) 012-3456</span>
-            </a>
-            <div className="flex flex-col gap-1.5 bg-[rgba(36,31,43,0.72)] p-7">
-              <strong className="text-[0.95rem] font-bold tracking-wide text-charcoal uppercase">
-                Studio
-              </strong>
-              <span className="text-sm text-charcoal-soft">12 Porcelain Lane, New York, NY 10001</span>
+              <span className="text-sm leading-snug text-charcoal-soft [overflow-wrap:anywhere]">
+                12 Porcelain Lane, New York, NY 10001
+              </span>
             </div>
           </div>
         </div>
